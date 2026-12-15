@@ -84,7 +84,7 @@ export function Login() {
             TU PRÓXIMO<br />VEHÍCULO<br /><span style={{ color: 'var(--accent)' }}>TE ESPERA</span>
           </div>
           <p style={{ fontSize: '15px', color: 'var(--gray4)', maxWidth: '340px', lineHeight: 1.7 }}>
-            La plataforma de concesionarias más avanzada de Argentina.
+            La plataforma de vehículos del NOA.
           </p>
         </div>
       </div>
@@ -242,8 +242,8 @@ export function Registro() {
         </div>
         <p style={{ fontSize: '15px', color: 'var(--gray4)', maxWidth: '340px', lineHeight: 1.7 }}>
           {tipo === 'concesionaria'
-            ? 'Registrate gratis y empezá a recibir consultas de compradores de todo el país.'
-            : 'Miles de vehículos nuevos y usados de las mejores concesionarias de Argentina.'}
+            ? 'Registrate gratis y empezá a recibir consultas de compradores de Salta y el NOA.'
+            : 'Autos y motos de concesionarias verificadas de Salta y el NOA.'}
         </p>
       </div>
     </div>
@@ -374,7 +374,7 @@ export function Registro() {
             onMouseLeave={e => e.currentTarget.style.borderColor = 'var(--gray2)'}>
             <div style={{ fontSize: '18px', fontWeight: 700, color: 'var(--white)', marginBottom: '6px' }}>Soy gestor/a, mecánico/a, escribano/a...</div>
             <div style={{ fontSize: '13px', color: 'var(--gray4)' }}>
-              Publicá tu perfil profesional y conectá con compradores y vendedores de toda Argentina.
+              Publicá tu perfil profesional y conectá con compradores y vendedores de Salta y el NOA.
             </div>
           </button>
         </div>

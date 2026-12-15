@@ -34,7 +34,7 @@ export function Concesionarias() {
   const [busqueda, setBusqueda] = useState('')
 
   useEffect(() => {
-    setPageMeta({ title: 'Concesionarias', description: 'Encontrá la concesionaria ideal. Red de agencias verificadas en toda Argentina con catálogo online, reseñas y contacto directo.', path: '/concesionarias' })
+    setPageMeta({ title: 'Concesionarias', description: 'Encontrá la concesionaria ideal. Agencias verificadas de Salta y el NOA con catálogo online, reseñas y contacto directo.', path: '/concesionarias' })
     supabase
       .from('concesionarias')
       .select('*, autos(count)')

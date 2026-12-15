@@ -194,7 +194,7 @@ export default function Planes() {
         <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '.15em', color: 'var(--accent)', textTransform: 'uppercase', marginBottom: '1rem' }}>Para gestores, mecánicos, escribanos y más</div>
         <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(24px,4vw,48px)', lineHeight: 1, marginBottom: '.75rem' }}>PLANES PROFESIONALES</h2>
         <p style={{ fontSize: '14px', color: 'var(--gray4)', marginBottom: '3rem', lineHeight: 1.7, maxWidth: '520px' }}>
-          Publicá tu perfil en el directorio de profesionales y conectá con compradores y vendedores de toda Argentina.
+          Publicá tu perfil en el directorio de profesionales y conectá con compradores y vendedores de Salta y el NOA.
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))', gap: '1.5rem', maxWidth: '700px' }}>
 

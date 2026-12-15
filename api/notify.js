@@ -106,8 +106,8 @@ async function sendWelcome(req, res) {
               </div>
               <p style="color:#888;font-size:14px;line-height:1.7;margin-bottom:24px">
                 ${esConcesionaria
-                  ? `Tu concesionaria ya está activa en la plataforma. Podés empezar a publicar vehículos y recibir consultas de compradores de todo el país.`
-                  : `Tu cuenta fue creada exitosamente. Ya podés explorar miles de vehículos, guardar tus favoritos y contactar concesionarias directamente.`
+                  ? `Tu concesionaria ya está activa en la plataforma. Podés empezar a publicar vehículos y recibir consultas de compradores de Salta y el NOA.`
+                  : `Tu cuenta fue creada exitosamente. Ya podés explorar el catálogo, guardar tus favoritos y contactar concesionarias directamente.`
                 }
               </p>
               ${esConcesionaria ? `
@@ -125,7 +125,7 @@ async function sendWelcome(req, res) {
               `}
             </div>
             <div style="padding:16px 32px;border-top:1px solid #1a1a1a;font-size:11px;color:#555">
-              FIORA MARKET — La plataforma de vehículos más avanzada de Argentina
+              FIORA MARKET — La plataforma de vehículos del NOA
             </div>
           </div>
         `,

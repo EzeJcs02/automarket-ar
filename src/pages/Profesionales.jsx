@@ -182,7 +182,7 @@ export default function Profesionales() {
   useEffect(() => {
     setPageMeta({
       title: 'Profesionales',
-      description: 'Encontrá gestores, escribanos, mecánicos, seguros y más profesionales del ecosistema automotor en Argentina.',
+      description: 'Encontrá gestores, escribanos, mecánicos, seguros y más profesionales del rubro automotor en Salta y el NOA.',
       path: '/profesionales'
     })
     supabase.from('profesionales')
@@ -327,7 +327,7 @@ export default function Profesionales() {
               SOS UN PROFESIONAL?
             </div>
             <p style={{ color: 'var(--gray4)', fontSize: '13px', margin: 0 }}>
-              Sumá tu perfil y llegá a compradores y vendedores de toda Argentina.
+              Sumá tu perfil y llegá a compradores y vendedores de Salta y el NOA.
             </p>
           </div>
           <a href="/registro" className="btn-primary" style={{ display: 'inline-block', padding: '10px 24px', fontSize: '13px', textDecoration: 'none', whiteSpace: 'nowrap' }}>

@@ -34,7 +34,7 @@ const PLANES_PUB = [
 ]
 
 export default function PublicitateAqui() {
-  useEffect(() => { setPageMeta({ title: 'Publicitá aquí', description: 'Anunciá tu negocio frente a miles de compradores de vehículos. Banners laterales, inferiores y premium en FIORA MARKET.', path: '/publicitate' }) }, [])
+  useEffect(() => { setPageMeta({ title: 'Publicitá aquí', description: 'Anunciá tu negocio frente a quienes buscan vehículos en Salta y el NOA. Banners laterales, inferiores y premium en FIORA MARKET.', path: '/publicitate' }) }, [])
 
   return (
     <div className="page-wrapper">

@@ -158,6 +158,33 @@ export default function Home() {
 
       <HomeHero />
 
+      {/* EXPLORAR POR TIPO */}
+      <div className="animate-fade-in home-section responsive-section" style={{ padding: '4rem', borderTop: '1px solid var(--gray2)', background: 'var(--gray1)' }}>
+        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1.5rem', marginBottom: '2.5rem' }}>
+          <div>
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '.15em', color: 'var(--accent)', textTransform: 'uppercase', marginBottom: '1rem' }}>Catálogo</div>
+            <RevealTitle as="h2" style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(24px,3vw,36px)', lineHeight: 1.1, margin: 0 }}>EXPLORAR POR TIPO DE VEHÍCULO</RevealTitle>
+          </div>
+          <div className="market-type-tabs">
+            {[['autos', 'Autos'], ['motos', 'Motos'], ['nautica', 'Náutica']].map(([key, label]) => (
+              <button key={key} onClick={() => setTipoCategoria(key)} className={tipoCategoria === key ? 'is-active' : ''}>{label}</button>
+            ))}
+          </div>
+        </div>
+        <div data-reveal-stagger style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+          {TIPOS[tipoCategoria].map(({ tipo, img }) => (
+            <button key={tipo} onClick={() => navigate(`/catalogo?categoria=${encodeURIComponent(tipo)}`)}
+              className="type-card"
+              style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', padding: '1.5rem 2rem', background: 'var(--black)', borderRadius: 'var(--radius-lg)', cursor: 'pointer', minWidth: '130px', color: 'var(--white)', flex: '1 1 130px' }}>
+              <div style={{ height: '75px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <img src={img} alt={tipo} width="75" height="75" loading="lazy" decoding="async" style={{ maxWidth: '110px', maxHeight: '100%', objectFit: 'contain', filter: 'drop-shadow(0 8px 16px rgba(0,0,0,0.8))', borderRadius: '8px' }} />
+              </div>
+              <span style={{ fontSize: '12px', fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase' }}>{tipo}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
       {(rightAds.length > 0 || banners.length > 0) && (
         <aside data-reveal="up" className="market-partners" aria-label="Publicidad">
           <div className="market-partners-label"><span>ESPACIO PUBLICITARIO</span><strong>Conectá con los que <br />conocen el camino.</strong><Link to="/publicitate">Tu marca, acá ↗</Link>
@@ -345,33 +372,6 @@ export default function Home() {
               })}
             </div>
         }
-      </div>
-
-      {/* EXPLORAR POR TIPO */}
-      <div className="animate-fade-in home-section responsive-section" style={{ padding: '4rem', borderTop: '1px solid var(--gray2)', background: 'var(--gray1)' }}>
-        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1.5rem', marginBottom: '2.5rem' }}>
-          <div>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '.15em', color: 'var(--accent)', textTransform: 'uppercase', marginBottom: '1rem' }}>Catálogo</div>
-            <RevealTitle as="h2" style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(24px,3vw,36px)', lineHeight: 1.1, margin: 0 }}>EXPLORAR POR TIPO DE VEHÍCULO</RevealTitle>
-          </div>
-          <div className="market-type-tabs">
-            {[['autos', 'Autos'], ['motos', 'Motos'], ['nautica', 'Náutica']].map(([key, label]) => (
-              <button key={key} onClick={() => setTipoCategoria(key)} className={tipoCategoria === key ? 'is-active' : ''}>{label}</button>
-            ))}
-          </div>
-        </div>
-        <div data-reveal-stagger style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
-          {TIPOS[tipoCategoria].map(({ tipo, img }) => (
-            <button key={tipo} onClick={() => navigate(`/catalogo?categoria=${encodeURIComponent(tipo)}`)}
-              className="type-card"
-              style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', padding: '1.5rem 2rem', background: 'var(--black)', borderRadius: 'var(--radius-lg)', cursor: 'pointer', minWidth: '130px', color: 'var(--white)', flex: '1 1 130px' }}>
-              <div style={{ height: '75px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <img src={img} alt={tipo} width="75" height="75" loading="lazy" decoding="async" style={{ maxWidth: '110px', maxHeight: '100%', objectFit: 'contain', filter: 'drop-shadow(0 8px 16px rgba(0,0,0,0.8))', borderRadius: '8px' }} />
-              </div>
-              <span style={{ fontSize: '12px', fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase' }}>{tipo}</span>
-            </button>
-          ))}
-        </div>
       </div>
     </div>
   )

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { RevealTitle } from './Reveal'
+import HomeSearch from './HomeSearch'
 
 export default function HomeHero() {
   return (
@@ -26,6 +27,8 @@ export default function HomeHero() {
         <p data-reveal="up" style={{ fontSize: '16px', color: 'var(--white)', maxWidth: '440px', lineHeight: 1.7, marginBottom: '2.25rem' }}>
           Autos, motos y náutica. Explorá, compará y conectá con concesionarias de toda Argentina.
         </p>
+
+        <HomeSearch />
 
         <div className="home-hero-cta" style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
           <Link to="/catalogo"><button className="btn-primary" style={{ padding: '12px 26px', fontSize: '14px' }}>Explorar Catálogo</button></Link>

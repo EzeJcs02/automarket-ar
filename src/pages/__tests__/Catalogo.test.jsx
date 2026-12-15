@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { render, screen, waitFor, cleanup } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 
@@ -39,9 +39,12 @@ vi.mock('../../context/AuthContext', () => ({
 
 import Catalogo from '../Catalogo.jsx'
 
-function renderCatalogo() {
+// Sin globals de vitest, RTL no limpia solo el DOM entre tests.
+afterEach(cleanup)
+
+function renderCatalogo(url = '/catalogo') {
   return render(
-    <MemoryRouter initialEntries={['/catalogo']}>
+    <MemoryRouter initialEntries={[url]}>
       <Catalogo />
     </MemoryRouter>
   )
@@ -77,5 +80,20 @@ describe('Catalogo — botón Limpiar', () => {
       const ultima = autosCalls[autosCalls.length - 1]
       expect(ultima.filtros).not.toContainEqual(['eq', 'tipo', 'nuevo'])
     })
+  })
+})
+
+describe('Catalogo — ciudad desde la URL', () => {
+  beforeEach(() => {
+    autosCalls.length = 0
+  })
+
+  it('aplica el filtro de ciudad de ?ciudad= en la primera carga', async () => {
+    renderCatalogo('/catalogo?ciudad=Salta')
+
+    await waitFor(() => expect(autosCalls.length).toBeGreaterThan(0))
+
+    expect(autosCalls[0].filtros).toContainEqual(['ilike', 'concesionarias.ciudad', '%Salta%'])
+    expect(screen.getByLabelText('Ciudad o localidad')).toHaveValue('Salta')
   })
 })

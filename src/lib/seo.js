@@ -21,7 +21,7 @@ export function setCanonical(path) {
 
 export function setPageMeta({ title, description, image, path }) {
   const t = title ? `${title} — FIORA MARKET` : 'FIORA MARKET — Vehículos nuevos y usados en Argentina'
-  const d = description || 'La plataforma de vehículos más avanzada de Argentina. Autos, motos y náutica de concesionarias verificadas.'
+  const d = description || 'La plataforma de vehículos del NOA. Autos y motos de concesionarias verificadas de Salta.'
   const img = image || DEFAULT_IMG
   document.title = t
   setMeta('og:title', t)

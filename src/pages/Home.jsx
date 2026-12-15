@@ -45,6 +45,8 @@ export default function Home() {
   const [concesionarias, setConcesionarias] = useState([])
   const [tabGuia, setTabGuia] = useState('comprar')
   const [tipoCategoria, setTipoCategoria] = useState('autos')
+  // null = todavía no sabemos qué hay en stock: se muestran todos los tipos
+  const [categoriasConStock, setCategoriasConStock] = useState(null)
   const [banners, setBanners] = useState([])
   const [rightAds, setRightAds] = useState([])
   const [autoFijado, setAutoFijado] = useState(null)
@@ -59,7 +61,7 @@ export default function Home() {
   const [cargaError, setCargaError] = useState(false)
 
   useEffect(() => {
-    setPageMeta({ title: null, description: 'La plataforma de vehículos más avanzada de Argentina. Miles de autos, motos y náutica de concesionarias verificadas.', path: '/' })
+    setPageMeta({ title: null, description: 'La plataforma de vehículos del NOA. Autos y motos de concesionarias verificadas de Salta: filtrá, compará y contactá directo.', path: '/' })
     fetchAll()
   }, [])
 
@@ -67,20 +69,19 @@ export default function Home() {
       setLoading(true)
       setCargaError(false)
       try {
-        const [rAutos, rConc, rBanners, rAds, rFijado] = await Promise.all([
-          supabase.from('autos').select('*, concesionarias(nombre, ciudad)').eq('activo', true).or('urgente.eq.true,destacado.eq.true').limit(6).order('created_at', { ascending: false }),
+        const [rAutos, rConc, rBanners, rAds, rFijado, rCategorias] = await Promise.all([
+          // Los pagos (urgente/destacado) van primero; después lo más nuevo, para que la sección nunca quede casi vacía.
+          supabase.from('autos').select('*, concesionarias(nombre, ciudad)').eq('activo', true).order('urgente', { ascending: false, nullsFirst: false }).order('destacado', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false }).limit(6),
           supabase.from('concesionarias').select('*').eq('aprobada', true).limit(6),
           supabase.from('concesionarias').select('id, nombre, portada_url').eq('banner_activo', true).limit(10),
           supabase.from('publicidades').select('id, nombre, imagen_url, link_url, fondo').eq('activo', true).order('created_at', { ascending: false }),
-          supabase.from('autos').select('*, concesionarias(nombre, ciudad)').eq('fijado_home', true).eq('activo', true).limit(20)
+          supabase.from('autos').select('*, concesionarias(nombre, ciudad)').eq('fijado_home', true).eq('activo', true).limit(20),
+          supabase.from('autos').select('categoria').eq('activo', true)
         ])
         if (rAutos.error || rConc.error) throw rAutos.error || rConc.error
 
-        const sorted = (rAutos.data || []).sort((a, b) => {
-          if (a.urgente !== b.urgente) return (b.urgente ? 1 : 0) - (a.urgente ? 1 : 0)
-          return new Date(b.created_at) - new Date(a.created_at)
-        })
-        setAutos(sorted)
+        setAutos(rAutos.data || [])
+        if (!rCategorias.error) setCategoriasConStock(new Set((rCategorias.data || []).map(a => a.categoria)))
         setConcesionarias(rConc.data || [])
         setBanners(rBanners.data || [])
         setRightAds(rAds.data || [])
@@ -136,16 +137,21 @@ export default function Home() {
     },
     vender: {
       para: 'Para vendedores',
-      headline: 'Publicá tu vehículo y llegá a miles de compradores',
+      headline: 'Publicá tu vehículo y llegá a compradores de todo el NOA',
       cta: 'Publicar vehículo →',
       steps: [
         { num: '01', title: 'Ingresá los datos', desc: 'Completá los detalles de tu vehículo: marca, modelo, año, km y estado.' },
-        { num: '02', title: 'Publicá tu vehículo', desc: 'Sumá fotos y precio. Tu publicación llega a miles de compradores en minutos.' },
+        { num: '02', title: 'Publicá tu vehículo', desc: 'Sumá fotos y precio. Tu publicación queda online en minutos.' },
         { num: '03', title: 'Coordiná la venta', desc: 'Respondé consultas y cerrá el trato directamente con el interesado.' },
       ],
     },
   }
   const guiaActual = guiaData[tabGuia]
+
+  // Solo tipos con vehículos publicados, para no mandar a nadie a un catálogo vacío.
+  const conStock = ({ tipo }) => !categoriasConStock || categoriasConStock.has(tipo)
+  const tabsTipo = [['autos', 'Autos'], ['motos', 'Motos'], ['nautica', 'Náutica']].filter(([key]) => TIPOS[key].some(conStock))
+  const tabTipo = tabsTipo.some(([key]) => key === tipoCategoria) ? tipoCategoria : tabsTipo[0]?.[0]
   const isComprar = tabGuia === 'comprar'
 
   return (
@@ -159,31 +165,35 @@ export default function Home() {
       <HomeHero />
 
       {/* EXPLORAR POR TIPO */}
-      <div className="animate-fade-in home-section responsive-section" style={{ padding: '4rem', borderTop: '1px solid var(--gray2)', background: 'var(--gray1)' }}>
-        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1.5rem', marginBottom: '2.5rem' }}>
-          <div>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '.15em', color: 'var(--accent)', textTransform: 'uppercase', marginBottom: '1rem' }}>Catálogo</div>
-            <RevealTitle as="h2" style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(24px,3vw,36px)', lineHeight: 1.1, margin: 0 }}>EXPLORAR POR TIPO DE VEHÍCULO</RevealTitle>
+      {tabTipo && (
+        <div className="animate-fade-in home-section responsive-section" style={{ padding: '4rem', borderTop: '1px solid var(--gray2)', background: 'var(--gray1)' }}>
+          <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1.5rem', marginBottom: '2.5rem' }}>
+            <div>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '.15em', color: 'var(--accent)', textTransform: 'uppercase', marginBottom: '1rem' }}>Catálogo</div>
+              <RevealTitle as="h2" style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(24px,3vw,36px)', lineHeight: 1.1, margin: 0 }}>EXPLORAR POR TIPO DE VEHÍCULO</RevealTitle>
+            </div>
+            {tabsTipo.length > 1 && (
+              <div className="market-type-tabs">
+                {tabsTipo.map(([key, label]) => (
+                  <button key={key} onClick={() => setTipoCategoria(key)} className={tabTipo === key ? 'is-active' : ''}>{label}</button>
+                ))}
+              </div>
+            )}
           </div>
-          <div className="market-type-tabs">
-            {[['autos', 'Autos'], ['motos', 'Motos'], ['nautica', 'Náutica']].map(([key, label]) => (
-              <button key={key} onClick={() => setTipoCategoria(key)} className={tipoCategoria === key ? 'is-active' : ''}>{label}</button>
+          <div data-reveal-stagger style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+            {TIPOS[tabTipo].filter(conStock).map(({ tipo, img }) => (
+              <button key={tipo} onClick={() => navigate(`/catalogo?categoria=${encodeURIComponent(tipo)}`)}
+                className="type-card"
+                style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', padding: '1.5rem 2rem', background: 'var(--black)', borderRadius: 'var(--radius-lg)', cursor: 'pointer', minWidth: '130px', color: 'var(--white)', flex: '1 1 130px' }}>
+                <div style={{ height: '75px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <img src={img} alt={tipo} width="75" height="75" loading="lazy" decoding="async" style={{ maxWidth: '110px', maxHeight: '100%', objectFit: 'contain', filter: 'drop-shadow(0 8px 16px rgba(0,0,0,0.8))', borderRadius: '8px' }} />
+                </div>
+                <span style={{ fontSize: '12px', fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase' }}>{tipo}</span>
+              </button>
             ))}
           </div>
         </div>
-        <div data-reveal-stagger style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
-          {TIPOS[tipoCategoria].map(({ tipo, img }) => (
-            <button key={tipo} onClick={() => navigate(`/catalogo?categoria=${encodeURIComponent(tipo)}`)}
-              className="type-card"
-              style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', padding: '1.5rem 2rem', background: 'var(--black)', borderRadius: 'var(--radius-lg)', cursor: 'pointer', minWidth: '130px', color: 'var(--white)', flex: '1 1 130px' }}>
-              <div style={{ height: '75px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <img src={img} alt={tipo} width="75" height="75" loading="lazy" decoding="async" style={{ maxWidth: '110px', maxHeight: '100%', objectFit: 'contain', filter: 'drop-shadow(0 8px 16px rgba(0,0,0,0.8))', borderRadius: '8px' }} />
-              </div>
-              <span style={{ fontSize: '12px', fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase' }}>{tipo}</span>
-            </button>
-          ))}
-        </div>
-      </div>
+      )}
 
       {(rightAds.length > 0 || banners.length > 0) && (
         <aside data-reveal="up" className="market-partners" aria-label="Publicidad">
@@ -251,7 +261,7 @@ export default function Home() {
         ) : cargaError ? (
           <ErrorState onRetry={fetchAll} />
         ) : autos.length === 0 ? (
-          <p style={{ color: 'var(--gray4)', fontSize: '15px' }}>Por ahora no hay vehículos destacados. Mirá todo el stock en el catálogo.</p>
+          <p style={{ color: 'var(--gray4)', fontSize: '15px' }}>Todavía no hay vehículos publicados.</p>
         ) : (
           <div className="market-vehicle-grid" data-reveal-stagger>
             {autos.map(a => <CarCard key={a.id} auto={a} />)}

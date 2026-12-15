@@ -11,8 +11,15 @@ export default function Navbar() {
   const [noLeidas, setNoLeidas] = useState(0)
   const [sugerencias, setSugerencias] = useState([])
   const [showSug, setShowSug] = useState(false)
+  // El directorio de profesionales solo aparece en el menú cuando hay alguno publicado.
+  const [hayProfesionales, setHayProfesionales] = useState(false)
   const debounceRef = useRef(null)
   const searchRef = useRef(null)
+
+  useEffect(() => {
+    supabase.from('profesionales').select('id', { count: 'exact', head: true }).eq('activo', true)
+      .then(({ count }) => setHayProfesionales(count > 0))
+  }, [])
 
   useEffect(() => {
     if (!concesionaria) return
@@ -109,7 +116,7 @@ export default function Navbar() {
           </div>
           <Link to="/catalogo" style={{ fontSize: '13px', color: 'var(--gray4)', fontWeight: 500, textDecoration: 'none', whiteSpace: 'nowrap' }}>Catálogo</Link>
           <Link to="/concesionarias" style={{ fontSize: '13px', color: 'var(--gray4)', fontWeight: 500, textDecoration: 'none', whiteSpace: 'nowrap' }}>Concesionarias</Link>
-          <Link to="/profesionales" style={{ fontSize: '13px', color: 'var(--gray4)', fontWeight: 500, textDecoration: 'none', whiteSpace: 'nowrap' }}>Profesionales</Link>
+          {hayProfesionales && <Link to="/profesionales" style={{ fontSize: '13px', color: 'var(--gray4)', fontWeight: 500, textDecoration: 'none', whiteSpace: 'nowrap' }}>Profesionales</Link>}
           <Link to="/planes" style={{ fontSize: '13px', color: 'var(--accent)', fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap' }}>Planes</Link>
           {user ? (
             <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
@@ -160,7 +167,7 @@ export default function Navbar() {
           </form>
           <Link to="/catalogo" onClick={() => setMenuOpen(false)} style={{ fontSize: '18px', color: 'var(--white)', fontWeight: 500, textDecoration: 'none', padding: '12px 0', borderBottom: '1px solid var(--gray2)' }}>Catálogo</Link>
           <Link to="/concesionarias" onClick={() => setMenuOpen(false)} style={{ fontSize: '18px', color: 'var(--white)', fontWeight: 500, textDecoration: 'none', padding: '12px 0', borderBottom: '1px solid var(--gray2)' }}>Concesionarias</Link>
-          <Link to="/profesionales" onClick={() => setMenuOpen(false)} style={{ fontSize: '18px', color: 'var(--white)', fontWeight: 500, textDecoration: 'none', padding: '12px 0', borderBottom: '1px solid var(--gray2)' }}>Profesionales</Link>
+          {hayProfesionales && <Link to="/profesionales" onClick={() => setMenuOpen(false)} style={{ fontSize: '18px', color: 'var(--white)', fontWeight: 500, textDecoration: 'none', padding: '12px 0', borderBottom: '1px solid var(--gray2)' }}>Profesionales</Link>}
           <Link to="/planes" onClick={() => setMenuOpen(false)} style={{ fontSize: '18px', color: 'var(--accent)', fontWeight: 700, textDecoration: 'none', padding: '12px 0', borderBottom: '1px solid var(--gray2)' }}>Planes</Link>
           {user ? (
             <>

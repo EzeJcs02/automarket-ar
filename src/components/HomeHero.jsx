@@ -22,10 +22,10 @@ export default function HomeHero() {
           Tu próxima historia empieza acá
         </div>
         <RevealTitle as="h1" id="market-title" style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(30px,4vw,52px)', color: 'var(--white)', lineHeight: 1.1, margin: '0 0 1.2rem' }}>
-          EL ECOSISTEMA<br />DE VEHÍCULOS<br />DE ARGENTINA
+          LA PLATAFORMA<br />DE VEHÍCULOS<br />DEL NOA
         </RevealTitle>
         <p data-reveal="up" style={{ fontSize: '16px', color: 'var(--white)', maxWidth: '440px', lineHeight: 1.7, marginBottom: '2.25rem' }}>
-          Autos, motos y náutica. Explorá, compará y conectá con concesionarias de toda Argentina.
+          Autos y motos de concesionarias verificadas de Salta y el NOA. Explorá, compará y contactá directo, sin comisiones.
         </p>
 
         <HomeSearch />

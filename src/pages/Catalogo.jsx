@@ -53,7 +53,7 @@ export default function Catalogo() {
 
   const esParticular = user && !concesionaria && !isAdmin
 
-  useEffect(() => { setPageMeta({ title: 'Catálogo de vehículos', description: 'Buscá entre miles de autos, motos y náutica nuevos y usados. Filtrá por marca, precio, año, ciudad y más.', path: '/catalogo' }) }, [])
+  useEffect(() => { setPageMeta({ title: 'Catálogo de vehículos', description: 'Autos y motos nuevos y usados en Salta y el NOA. Filtrá por marca, precio, año, ciudad y más.', path: '/catalogo' }) }, [])
 
   useEffect(() => {
     supabase.from('concesionarias').select('id, nombre').eq('aprobada', true).then(({ data }) => setConcesionarias(data || []))
@@ -180,7 +180,7 @@ export default function Catalogo() {
             <GuiaBoton seccion="compradores" style={{ marginBottom: '6px' }} />
           </div>
           <p style={{ fontSize: '15px', color: 'var(--gray4)', maxWidth: '480px', lineHeight: 1.7, marginBottom: '1rem' }}>
-            Miles de autos, motos y náutica de concesionarias verificadas y particulares.
+            Autos y motos de concesionarias verificadas y particulares de Salta y el NOA.
           </p>
           <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--gray4)' }}>
             {loading ? 'Cargando...' : `${totalCount} resultado${totalCount !== 1 ? 's' : ''}${totalPages > 1 ? ` · Página ${page} de ${totalPages}` : ''}`}

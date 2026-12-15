@@ -15,7 +15,7 @@ export default function Footer() {
               </div>
             </div>
             <p style={{ fontSize: '13px', color: 'var(--gray4)', lineHeight: 1.7, maxWidth: '220px' }}>
-              La plataforma de vehículos más avanzada de Argentina.
+              La plataforma de vehículos del NOA.
             </p>
           </div>
 

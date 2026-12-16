@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
@@ -6,59 +6,20 @@ import { useToast } from '../context/ToastContext'
 import { setPageMeta } from '../lib/seo'
 import PageHeader from '../components/PageHeader'
 
-const BOOSTS = [
-  {
-    nombre: 'Destacado individual',
-    precio: '15.000',
-    desc: 'Destacá un vehículo en particular por 30 días con fondo diferenciado.',
-    icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>,
-  },
-  {
-    nombre: 'Urgente',
-    precio: '20.000',
-    desc: 'Máxima visibilidad. Badge rojo "URGENTE" en tu publicación.',
-    icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>,
-  },
-  {
-    nombre: 'Subir al tope',
-    precio: '10.000',
-    desc: 'Tu publicación vuelve al primer lugar dentro de su categoría.',
-    icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>,
-  },
+const EXTRAS_AGENCIA = [
+  { tipo: 'banner_home', nombre: 'Tu agencia en la home', precio: '50.000', dur: '/ 30 días', desc: 'Tu showroom y tu logo en el inicio, con botón directo a tu stock.', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg> },
+  { tipo: 'fijado_home', nombre: 'Vehículo fijado en la home', precio: '25.000', dur: '/ 30 días', desc: 'Uno de tus vehículos fijo en la sección destacada del inicio.', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg> },
+  { tipo: 'destacado', nombre: 'Destacado', precio: '15.000', dur: '/ 30 días', desc: 'Fondo diferenciado y sello en el catálogo.', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> },
+  { tipo: 'urgente', nombre: 'Urgente', precio: '20.000', dur: '/ 30 días', desc: 'Sello rojo “Urgente” en tu publicación.', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> },
+  { tipo: 'subir_tope', nombre: 'Subir al tope', precio: '10.000', dur: '/ cada vez', desc: 'Tu vehículo vuelve al primer lugar del catálogo.', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg> },
 ]
 
-const PUBLICIDAD = [
-  {
-    nombre: 'Banner en Home',
-    tipo: 'banner_home',
-    precio: '50.000',
-    desc: 'Tu banner publicitario visible en la página de inicio por 30 días.',
-    icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>,
-  },
-  {
-    nombre: 'Vehículo fijado en Home',
-    tipo: 'fijado_home',
-    precio: '25.000',
-    desc: 'Tu vehículo aparece fijo en la sección destacada del inicio por 30 días.',
-    icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>,
-  },
+const EXTRAS_PARTICULAR = [
+  { nombre: 'Subir al tope', precio: '10.000', desc: 'Tu publicación vuelve al primer lugar.' },
+  { nombre: 'Destacado', precio: '15.000', desc: 'Fondo diferenciado y sello en el catálogo.' },
+  { nombre: 'Urgente', precio: '20.000', desc: 'Sello rojo “Urgente”, máxima visibilidad.' },
+  { nombre: 'Renovar 30 días', precio: '10.000', desc: 'Extendé tu publicación y volvé arriba.' },
 ]
-
-function CheckIcon({ color = '#15803d' }) {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: '1px' }}>
-      <polyline points="20 6 9 17 4 12"/>
-    </svg>
-  )
-}
-
-function XIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--gray3)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: '1px' }}>
-      <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-    </svg>
-  )
-}
 
 async function pagarConMP(tipo, { profesional_id = null, concesionaria_id = null, user_id = null, user_email = null, origen = 'planes' } = {}, onError = (m) => console.error(m)) {
   try {
@@ -121,282 +82,140 @@ export default function Planes() {
     <div className="page-wrapper">
 
       <PageHeader etiqueta="Planes y precios" titulo={<>Visibilidad <span>que vende</span></>}>
-        <p>Publicaciones de <strong style={{ color: '#fff' }}>30 días</strong> con renovación paga. Sin contratos. Sin permanencia.</p>
-        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-          <div style={{ background: 'rgba(74,222,128,.07)', border: '1px solid rgba(74,222,128,.2)', borderRadius: 'var(--radius-lg)', padding: '.75rem 1.25rem', fontSize: '13px', color: 'var(--gray4)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <CheckIcon /> Compradores particulares — <strong style={{ color: 'var(--white)' }}>Gratis</strong>
-          </div>
-          <div style={{ background: 'rgba(99,102,241,.07)', border: '1px solid rgba(99,102,241,.25)', borderRadius: 'var(--radius-lg)', padding: '.75rem 1.25rem', fontSize: '13px', color: 'var(--gray4)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#818cf8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            Profesionales — desde <strong style={{ color: 'var(--white)' }}>$10.000/mes</strong>
-          </div>
-        </div>
+        <p>Publicar es gratis. Pagás sólo si querés más visibilidad, por 30 días y sin contratos ni permanencia.</p>
+        <nav className="pl-saltos" aria-label="Ir a los precios de">
+          <a href="#agencias" className="pill-btn pill-btn--blanco">Concesionarias</a>
+          <a href="#particulares" className="pill-btn pill-btn--blanco">Particulares</a>
+          <a href="#profesionales" className="pill-btn pill-btn--blanco">Profesionales</a>
+        </nav>
       </PageHeader>
 
-      {/* PLAN INDIVIDUAL */}
-      <div className="planes-section" style={{ borderBottom: '1px solid var(--gray2)' }}>
-        <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent)', marginBottom: '1rem' }}>Para compradores / particulares</div>
-        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(24px,3vw,36px)', lineHeight: 1, marginBottom: '2.5rem' }}>Plan individual</h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))', gap: '1.5rem', maxWidth: '860px' }}>
-          <div className="plan-card plan-card-individual-free" style={{ background: 'var(--gray1)', border: '1px solid rgba(74,222,128,.25)', borderRadius: 'var(--radius-lg)', padding: '2.5rem' }}>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', letterSpacing: '.15em', color: '#15803d', marginBottom: '.75rem' }}>BASE</div>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: '36px', color: '#15803d', lineHeight: 1, marginBottom: '1.5rem' }}>Gratis</div>
-            <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 2rem', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              {['Hasta 4 publicaciones activas por 30 días', 'Sin prioridad en resultados', 'Acceso al catálogo completo', 'Consultas directas a agencias', 'Guardado de favoritos'].map(b => (
-                <li key={b} style={{ fontSize: '13px', color: 'var(--gray4)', display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                  <CheckIcon /> {b}
-                </li>
-              ))}
-            </ul>
-            <button className="btn-secondary" style={{ width: '100%' }} onClick={() => navigate('/registro')}>Registrarse gratis</button>
-          </div>
+      <div className="cat-contenedor">
 
-          <div className="plan-card plan-card-individual-extra" style={{ background: 'var(--gray1)', border: '1px solid var(--gray2)', borderRadius: 'var(--radius-lg)', padding: '2.5rem' }}>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', letterSpacing: '.15em', color: 'var(--white)', marginBottom: '1.5rem' }}>EXTRAS PAGOS</div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '2rem' }}>
-              {[
-                { nombre: 'Subir al tope', precio: '10.000', desc: 'Tu publicación vuelve al primer lugar.' },
-                { nombre: 'Destacado', precio: '15.000', desc: 'Fondo diferenciado y badge en el catálogo.' },
-                { nombre: 'Urgente', precio: '20.000', desc: 'Badge rojo "URGENTE" máxima visibilidad.' },
-                { nombre: 'Renovar 30 días', precio: '10.000', desc: 'Extendé tu publicación y volvé arriba.' },
-              ].map(b => (
-                <div key={b.nombre} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: '1px solid var(--gray2)' }}>
-                  <div>
-                    <div style={{ fontSize: '13px', color: 'var(--white)', fontWeight: 600 }}>{b.nombre}</div>
-                    <div style={{ fontSize: '11px', color: 'var(--gray4)', marginTop: '2px' }}>{b.desc}</div>
+        {/* CONCESIONARIAS */}
+        <section id="agencias" className="pl-seccion">
+          <h2 className="pub-titulo">Para concesionarias</h2>
+          <p className="pub-bajada">Tu agencia con página propia y todo el stock en el catálogo, sin costo. Los extras se pagan con MercadoPago y se activan solos.</p>
+          <div className="pl-agencias">
+            <article className="pub-producto pub-producto--principal">
+              <span className="pub-producto__tag">Para empezar</span>
+              <h3>Publicar tu stock</h3>
+              <div className="pub-precio">Gratis</div>
+              <ul className="pub-lista">
+                <li>Página de tu agencia con portada y logo</li>
+                <li>Todos tus vehículos en el catálogo</li>
+                <li>Consultas por WhatsApp, teléfono y email</li>
+                <li>Reseñas de tus clientes</li>
+              </ul>
+              <button className="pill-btn pill-btn--negro" onClick={() => navigate(concesionaria ? '/panel' : '/registro')}>
+                {concesionaria ? 'Ir a mi panel →' : 'Sumar mi agencia →'}
+              </button>
+            </article>
+
+            <div className="pl-extras">
+              {EXTRAS_AGENCIA.map(x => (
+                <article key={x.tipo} className="pl-extra">
+                  <div className="pl-extra__icono" aria-hidden="true">{x.icon}</div>
+                  <div className="pl-extra__texto">
+                    <h3>{x.nombre}</h3>
+                    <p>{x.desc}</p>
                   </div>
-                  <div style={{ fontFamily: 'var(--font-display)', fontSize: '14px', color: 'var(--accent)', whiteSpace: 'nowrap', marginLeft: '12px' }}>${b.precio}</div>
-                </div>
+                  <div className="pl-extra__precio">${x.precio}<small>{x.dur}</small></div>
+                  <button className="pill-btn pill-btn--borde" onClick={() => x.tipo === 'banner_home' ? handleBannerHome() : x.tipo === 'fijado_home' ? handleFijadoHome() : handleBoost()}>
+                    {concesionaria ? (x.tipo === 'banner_home' ? 'Contratar' : 'Desde mi panel') : 'Iniciar sesión'}
+                  </button>
+                </article>
               ))}
             </div>
-            <button
-              onClick={handleExtrasIndividual}
-              style={{ width: '100%', padding: '12px', borderRadius: 'var(--radius)', border: '1px solid var(--gray3)', background: 'transparent', color: 'var(--gray4)', fontSize: '13px', cursor: 'pointer', transition: 'all .2s' }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--accent)'; e.currentTarget.style.color = 'var(--accent)' }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--gray3)'; e.currentTarget.style.color = 'var(--gray4)' }}>
-              {user ? 'Ir a Mi Cuenta →' : 'Iniciar sesión para comprar →'}
-            </button>
           </div>
-        </div>
-      </div>
+        </section>
 
-      {/* PLANES PROFESIONALES */}
-      <div className="planes-section" style={{ borderBottom: '1px solid var(--gray2)', background: 'var(--gray1)' }}>
-        <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent)', marginBottom: '1rem' }}>Para gestores, mecánicos, escribanos y más</div>
-        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(24px,3vw,36px)', lineHeight: 1, marginBottom: '.75rem' }}>Planes profesionales</h2>
-        <p style={{ fontSize: '14px', color: 'var(--gray4)', marginBottom: '3rem', lineHeight: 1.7, maxWidth: '520px' }}>
-          Publicá tu perfil en el directorio de profesionales y conectá con compradores y vendedores de Salta y el NOA.
-        </p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))', gap: '1.5rem', maxWidth: '700px' }}>
-
-          {/* Plan Base */}
-          <div className="plan-card plan-card-prof-base" style={{ background: 'var(--black)', border: '1px solid var(--gray2)', borderRadius: 'var(--radius-lg)', padding: '2.5rem', display: 'flex', flexDirection: 'column' }}>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', letterSpacing: '.15em', color: 'var(--gray4)', marginBottom: '.75rem' }}>BASE</div>
-            <div style={{ marginBottom: '1.5rem' }}>
-              <span style={{ fontFamily: 'var(--font-display)', fontSize: '41px', color: 'var(--white)', lineHeight: 1 }}>$10.000</span>
-              <span style={{ fontSize: '13px', color: 'var(--gray4)', marginLeft: '6px' }}>ARS/mes</span>
-            </div>
-            <div style={{ fontSize: '13px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', paddingBottom: '1.5rem', borderBottom: '1px solid var(--gray2)', marginBottom: '2rem' }}>
-              Perfil activo en el directorio
-            </div>
-            <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 2rem', display: 'flex', flexDirection: 'column', gap: '12px', flex: 1 }}>
-              {[
-                'Perfil visible en /profesionales',
-                'Posición estándar en tu categoría',
-                'WhatsApp, teléfono y email visible',
-                'Descripción y horarios',
-              ].map(b => (
-                <li key={b} style={{ fontSize: '13px', color: 'var(--gray4)', display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                  <CheckIcon color="var(--gray4)" /> {b}
-                </li>
-              ))}
-              {['Badge Recomendado', 'Prioridad en resultados'].map(b => (
-                <li key={b} style={{ fontSize: '13px', color: '#8a8782', display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                  <XIcon /> {b}
-                </li>
-              ))}
-            </ul>
-            <button
-              onClick={() => handlePlanProfesional('plan_profesional_base')}
-              style={{ width: '100%', padding: '14px', borderRadius: 'var(--radius)', fontSize: '13px', fontWeight: 700, cursor: 'pointer', background: 'var(--gray2)', color: 'var(--white)', border: 'none', transition: 'opacity .2s' }}
-              onMouseEnter={e => e.currentTarget.style.opacity = '.8'}
-              onMouseLeave={e => e.currentTarget.style.opacity = '1'}>
-              {profesional ? 'Contratar con MercadoPago →' : 'Registrarme como profesional →'}
-            </button>
-          </div>
-
-          {/* Plan Destacado */}
-          <div className="plan-card plan-card-prof-dest" style={{ background: 'rgba(201,168,76,.04)', border: '1px solid rgba(201,168,76,.45)', borderRadius: 'var(--radius-lg)', padding: '2.5rem', display: 'flex', flexDirection: 'column', position: 'relative', overflow: 'hidden', boxShadow: '0 0 40px rgba(201,168,76,.08)' }}>
-            <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(circle at top center, rgba(201,168,76,.07) 0%, transparent 60%)', pointerEvents: 'none' }} />
-            <div style={{ position: 'absolute', top: '1.5rem', right: '1.5rem', background: '#a07a1c', color: '#000', fontSize: '10px', fontWeight: 800, padding: '4px 10px', borderRadius: '100px', letterSpacing: '.1em' }}>MÁS VISIBLE</div>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', letterSpacing: '.15em', color: '#a07a1c', marginBottom: '.75rem' }}>DESTACADO</div>
-            <div style={{ marginBottom: '1.5rem' }}>
-              <span style={{ fontFamily: 'var(--font-display)', fontSize: '41px', color: 'var(--white)', lineHeight: 1 }}>$20.000</span>
-              <span style={{ fontSize: '13px', color: 'var(--gray4)', marginLeft: '6px' }}>ARS/mes</span>
-            </div>
-            <div style={{ fontSize: '13px', color: '#a07a1c', fontFamily: 'var(--font-mono)', paddingBottom: '1.5rem', borderBottom: '1px solid rgba(201,168,76,.2)', marginBottom: '2rem' }}>
-              Primero en tu categoría
-            </div>
-            <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 2rem', display: 'flex', flexDirection: 'column', gap: '12px', flex: 1 }}>
-              {[
-                'Todo lo del plan Base',
-                'Aparecés primero en tu categoría',
-                'Badge "Recomendado" visible',
-                'Borde dorado diferenciado en tu card',
-                '30 días de vigencia',
-              ].map(b => (
-                <li key={b} style={{ fontSize: '13px', color: 'var(--gray4)', display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                  <CheckIcon color="#a07a1c" /> {b}
-                </li>
-              ))}
-            </ul>
-            <button
-              onClick={() => handlePlanProfesional('plan_profesional_destacado')}
-              style={{ width: '100%', padding: '14px', borderRadius: 'var(--radius)', fontSize: '13px', fontWeight: 700, cursor: 'pointer', border: 'none', background: 'linear-gradient(135deg, #b8860b, #a07a1c)', color: '#000', transition: 'opacity .2s' }}
-              onMouseEnter={e => e.currentTarget.style.opacity = '.85'}
-              onMouseLeave={e => e.currentTarget.style.opacity = '1'}>
-              {profesional ? 'Contratar con MercadoPago →' : 'Registrarme como profesional →'}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* BOOSTS */}
-      <div className="planes-section" style={{ borderBottom: '1px solid var(--gray2)', background: 'var(--gray1)' }}>
-        <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent)', marginBottom: '1rem' }}>Complementos</div>
-        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(24px,3vw,36px)', lineHeight: 1, marginBottom: '.75rem' }}>Destacados y boosts</h2>
-        <p style={{ fontSize: '14px', color: 'var(--gray4)', marginBottom: '3rem', lineHeight: 1.7 }}>Aumentá la visibilidad de tus publicaciones más allá de tu plan.</p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1px', background: 'var(--gray2)' }}>
-          {BOOSTS.map(b => (
-            <div key={b.nombre} className="boost-card" style={{ background: 'var(--black)', padding: '2rem' }}>
-              <div style={{ color: 'var(--accent)', marginBottom: '1.25rem' }}>{b.icon}</div>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: '17px', color: 'var(--white)', marginBottom: '6px' }}>{b.nombre}</div>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: '26px', color: 'var(--accent)', marginBottom: '1rem', lineHeight: 1 }}>${b.precio}</div>
-              <div style={{ fontSize: '13px', color: 'var(--gray4)', lineHeight: 1.7, marginBottom: '1.5rem' }}>{b.desc}</div>
-              <button
-                onClick={handleBoost}
-                style={{ background: 'transparent', border: '1px solid var(--gray3)', color: 'var(--gray4)', padding: '8px 18px', borderRadius: 'var(--radius)', fontSize: '12px', cursor: 'pointer', transition: 'all .2s' }}
-                onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--accent)'; e.currentTarget.style.color = 'var(--accent)' }}
-                onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--gray3)'; e.currentTarget.style.color = 'var(--gray4)' }}>
-                {user ? 'Ir a Mi Cuenta →' : 'Iniciar sesión →'}
+        {/* PARTICULARES */}
+        <section id="particulares" className="pl-seccion">
+          <h2 className="pub-titulo">Para particulares</h2>
+          <p className="pub-bajada">¿Vendés tu auto? Publicalo gratis. Si querés que se vea más, sumale un extra.</p>
+          <div className="pub-productos">
+            <article className="pub-producto">
+              <span className="pub-producto__tag">Cuenta particular</span>
+              <h3>Publicación básica</h3>
+              <div className="pub-precio">Gratis</div>
+              <ul className="pub-lista">
+                <li>Hasta 4 publicaciones activas por 30 días</li>
+                <li>Consultas directas de compradores</li>
+                <li>Favoritos y comparador</li>
+              </ul>
+              <button className="pill-btn pill-btn--negro" onClick={() => navigate(user ? '/mi-cuenta' : '/registro')}>
+                {user ? 'Ir a Mi Cuenta →' : 'Crear cuenta gratis →'}
               </button>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* PUBLICIDAD */}
-      <div className="planes-section" style={{ borderBottom: '1px solid var(--gray2)' }}>
-        <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent)', marginBottom: '1rem' }}>Publicidad</div>
-        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(24px,3vw,36px)', lineHeight: 1, marginBottom: '.75rem' }}>Publicidad en la plataforma</h2>
-        <p style={{ fontSize: '14px', color: 'var(--gray4)', marginBottom: '3rem', lineHeight: 1.7 }}>Espacios exclusivos dentro de FIORA MARKET para máxima exposición.</p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))', gap: '1.5rem' }}>
-          {PUBLICIDAD.map(p => (
-            <div key={p.nombre} className="plan-card pub-card" style={{ background: 'var(--gray1)', border: '1px solid var(--gray2)', borderRadius: 'var(--radius-lg)', padding: '2.5rem' }}>
-              <div style={{ color: 'var(--accent)', marginBottom: '1.25rem' }}>{p.icon}</div>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: '19px', color: 'var(--white)', marginBottom: '8px' }}>{p.nombre}</div>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: '31px', color: 'var(--accent)', marginBottom: '1rem', lineHeight: 1 }}>
-                ${p.precio}<span style={{ fontSize: '14px', color: 'var(--gray4)', marginLeft: '6px' }}>/mes</span>
-              </div>
-              <div style={{ fontSize: '13px', color: 'var(--gray4)', lineHeight: 1.7, marginBottom: '2rem' }}>{p.desc}</div>
-              <button
-                onClick={() => p.tipo === 'banner_home' ? handleBannerHome() : handleFijadoHome()}
-                className="btn-primary"
-                style={{ width: '100%' }}
-                onMouseEnter={e => e.currentTarget.style.opacity = '.85'}
-                onMouseLeave={e => e.currentTarget.style.opacity = '1'}>
-                {concesionaria
-                  ? p.tipo === 'banner_home' ? 'Contratar con MercadoPago →' : 'Seleccionar vehículo en Panel →'
-                  : 'Iniciar sesión para contratar →'}
+            </article>
+            <article className="pub-producto pub-producto--dealer">
+              <span className="pub-producto__tag">Extras por publicación</span>
+              <h3>Más visibilidad</h3>
+              <ul className="pl-tabla">
+                {EXTRAS_PARTICULAR.map(x => (
+                  <li key={x.nombre}>
+                    <div><strong>{x.nombre}</strong><span>{x.desc}</span></div>
+                    <b>${x.precio}</b>
+                  </li>
+                ))}
+              </ul>
+              <button className="pill-btn pill-btn--borde" onClick={handleExtrasIndividual}>
+                {user ? 'Comprar desde Mi Cuenta →' : 'Iniciar sesión para comprar →'}
               </button>
-            </div>
-          ))}
+            </article>
+          </div>
+        </section>
+
+        {/* PROFESIONALES */}
+        <section id="profesionales" className="pl-seccion">
+          <h2 className="pub-titulo">Para profesionales</h2>
+          <p className="pub-bajada">Gestores, mecánicos, escribanos, aseguradoras y más: aparecé en el directorio que consultan compradores y vendedores de Salta y el NOA.</p>
+          <div className="pl-prof">
+            <article className="pub-producto">
+              <span className="pub-producto__tag">Base</span>
+              <div className="pub-precio">$10.000 <small>/ mes</small></div>
+              <p>Tu perfil activo en el directorio.</p>
+              <ul className="pub-lista">
+                <li>Perfil visible en Profesionales</li>
+                <li>WhatsApp, teléfono y email visibles</li>
+                <li>Descripción y horarios</li>
+                <li className="pl-no">Sin prioridad en los resultados</li>
+              </ul>
+              <button className="pill-btn pill-btn--borde" onClick={() => handlePlanProfesional('plan_profesional_base')}>
+                {profesional ? 'Contratar con MercadoPago →' : 'Registrarme como profesional →'}
+              </button>
+            </article>
+            <article className="pub-producto pub-producto--principal">
+              <span className="pub-producto__tag">Destacado · más visible</span>
+              <div className="pub-precio">$20.000 <small>/ mes</small></div>
+              <p>Primero en tu categoría.</p>
+              <ul className="pub-lista">
+                <li>Todo lo del plan Base</li>
+                <li>Aparecés primero en tu categoría</li>
+                <li>Sello “Recomendado” en tu perfil</li>
+                <li>Tarjeta con borde diferenciado</li>
+              </ul>
+              <button className="pill-btn pill-btn--negro" onClick={() => handlePlanProfesional('plan_profesional_destacado')}>
+                {profesional ? 'Contratar con MercadoPago →' : 'Registrarme como profesional →'}
+              </button>
+            </article>
+          </div>
+        </section>
+
+        <p className="pl-nota">Precios en pesos argentinos, se pagan con MercadoPago. ¿Tenés un comercio y querés anunciar en la home? Mirá <Link to="/publicitate">Publicitá acá</Link>.</p>
+
+        {/* CIERRE */}
+        <div className="pub-cierre">
+          <div>
+            <h2>¿Dudas con los planes?</h2>
+            <p>Escribinos a contacto@fioramarket.store y te respondemos.</p>
+          </div>
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+            <a href="mailto:contacto@fioramarket.store?subject=Consulta%20por%20planes" className="pill-btn pill-btn--blanco">Escribinos</a>
+            {!user && <button className="pill-btn pill-btn--negro" onClick={() => navigate('/registro')}>Crear cuenta gratis</button>}
+          </div>
         </div>
       </div>
-
-      {/* CTA */}
-      <div className="planes-section planes-cta" style={{ textAlign: 'center', background: 'var(--black)', position: 'relative', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', bottom: '-100px', left: '50%', transform: 'translateX(-50%)', width: '600px', height: '400px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(230,51,41,.08) 0%, transparent 70%)', pointerEvents: 'none' }} />
-        <div style={{ position: 'relative' }}>
-          <div style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(24px,3.8vw,55px)', lineHeight: 1, marginBottom: '1.5rem' }}>
-            ¿Listo para<br /><span style={{ color: 'var(--accent)' }}>empezar?</span>
-          </div>
-          <p style={{ fontSize: '16px', color: 'var(--gray4)', marginBottom: '2.5rem', maxWidth: '480px', margin: '0 auto 2.5rem', lineHeight: 1.7 }}>
-            Creá tu cuenta y empezá a vender hoy mismo.
-          </p>
-          <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <button className="btn-primary" style={{ fontSize: '15px', padding: '15px 36px' }} onClick={() => navigate('/login')}>
-              Iniciar sesión →
-            </button>
-            <button className="btn-secondary" style={{ fontSize: '15px', padding: '15px 36px' }} onClick={() => navigate('/registro')}>
-              Crear cuenta gratis
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <style>{`
-        .planes-section {
-          padding: 5rem 4rem;
-        }
-        .planes-cta {
-          padding: 6rem 4rem;
-        }
-
-        @media (hover: hover) {
-          .plan-card {
-            transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
-          }
-          .plan-card:hover {
-            transform: translateY(-8px);
-          }
-          .plan-card-individual-free:hover {
-            box-shadow: 0 16px 48px rgba(74,222,128,.15);
-            border-color: rgba(74,222,128,.6) !important;
-          }
-          .plan-card-individual-extra:hover {
-            box-shadow: 0 16px 40px rgba(0,0,0,.1);
-            border-color: var(--gray3) !important;
-          }
-          .plan-card-prof-base:hover {
-            box-shadow: 0 16px 40px rgba(0,0,0,.1);
-            border-color: var(--gray3) !important;
-          }
-          .plan-card-prof-dest:hover {
-            box-shadow: 0 24px 64px rgba(201,168,76,.28) !important;
-            border-color: rgba(201,168,76,.9) !important;
-          }
-          .boost-card {
-            transition: background 0.2s ease, transform 0.2s ease;
-          }
-          .boost-card:hover {
-            background: var(--gray1) !important;
-            transform: translateY(-4px);
-          }
-          .pub-card:hover {
-            box-shadow: 0 16px 48px rgba(230,51,41,.18) !important;
-            border-color: rgba(230,51,41,.4) !important;
-          }
-        }
-
-        @media (max-width: 640px) {
-          .planes-section {
-            padding: 3rem 1.25rem !important;
-          }
-          .planes-cta {
-            padding: 3.5rem 1.25rem !important;
-          }
-        }
-
-        @media (max-width: 768px) and (min-width: 641px) {
-          .planes-section {
-            padding: 4rem 2rem !important;
-          }
-          .planes-cta {
-            padding: 4.5rem 2rem !important;
-          }
-        }
-      `}</style>
     </div>
   )
 }

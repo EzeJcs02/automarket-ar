@@ -46,7 +46,7 @@ export default function ResetPassword() {
   return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem', background: 'var(--black)' }}>
       <div style={{ width: '100%', maxWidth: '380px' }}>
-        <Link to="/" style={{ fontFamily: 'var(--font-display)', fontSize: '24px', letterSpacing: '3px', display: 'block', marginBottom: '2.5rem', textAlign: 'center' }}>
+        <Link to="/" style={{ fontFamily: 'var(--font-logo)', fontSize: '24px', letterSpacing: '3px', display: 'block', marginBottom: '2.5rem', textAlign: 'center' }}>
           FIORA<span style={{ color: 'var(--accent)' }}> MARKET</span>
         </Link>
 
@@ -54,7 +54,7 @@ export default function ResetPassword() {
           <div className="spinner" style={{ margin: '0 auto' }} />
         ) : done ? (
           <>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: '32px', lineHeight: 1, marginBottom: '1rem', textAlign: 'center' }}>LISTO</div>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: '24px', lineHeight: 1, marginBottom: '1rem', textAlign: 'center' }}>Listo</div>
             <p style={{ color: 'var(--gray4)', fontSize: '14px', lineHeight: 1.7, marginBottom: '1.5rem', textAlign: 'center' }}>
               Tu contraseña fue actualizada. Ya podés seguir usando tu cuenta.
             </p>
@@ -62,7 +62,7 @@ export default function ResetPassword() {
           </>
         ) : !validLink ? (
           <>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: '32px', lineHeight: 1, marginBottom: '1rem', textAlign: 'center' }}>ENLACE INVÁLIDO</div>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: '24px', lineHeight: 1, marginBottom: '1rem', textAlign: 'center' }}>Enlace inválido</div>
             <p style={{ color: 'var(--gray4)', fontSize: '14px', lineHeight: 1.7, marginBottom: '1.5rem', textAlign: 'center' }}>
               Este enlace de recuperación no es válido o ya venció. Pedí uno nuevo desde la pantalla de ingreso.
             </p>
@@ -70,7 +70,7 @@ export default function ResetPassword() {
           </>
         ) : (
           <>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: '32px', lineHeight: 1, marginBottom: '.5rem', textAlign: 'center' }}>NUEVA CONTRASEÑA</div>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: '24px', lineHeight: 1, marginBottom: '.5rem', textAlign: 'center' }}>Nueva contraseña</div>
             <div style={{ fontSize: '14px', color: 'var(--gray4)', marginBottom: '2rem', textAlign: 'center' }}>Elegí una nueva contraseña para tu cuenta</div>
             <form onSubmit={handleSubmit}>
               <div className="form-field">

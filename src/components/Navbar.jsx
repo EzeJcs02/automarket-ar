@@ -78,7 +78,7 @@ export default function Navbar() {
       }}>
         <Link to="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '10px', whiteSpace: 'nowrap' }}>
           <img className="marca-logo" src="/fiora_logo.png" alt="Fiora Market Logo" style={{ height: '36px', mixBlendMode: 'lighten', borderRadius: '2px' }} />
-          <span style={{ fontFamily: 'var(--font-display)', fontSize: '22px', letterSpacing: '2px', color: 'var(--white)' }}>
+          <span style={{ fontFamily: 'var(--font-logo)', fontSize: '22px', letterSpacing: '2px', color: 'var(--white)' }}>
             FIORA<span style={{ color: 'var(--accent)' }}> MARKET</span>
           </span>
         </Link>

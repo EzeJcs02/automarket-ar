@@ -188,7 +188,7 @@ function IconClose() {
 function SeccionGuia({ s }) {
   return (
     <div style={{ marginBottom: '2.25rem', paddingBottom: '2.25rem', borderBottom: '1px solid var(--gray2)' }}>
-      <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '26px', color: 'var(--white)', marginBottom: '0.75rem', letterSpacing: '0.5px' }}>
+      <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '22px', color: 'var(--white)', marginBottom: '0.75rem', letterSpacing: '0.5px' }}>
         {s.titulo}
       </h3>
       {s.texto && (
@@ -220,7 +220,7 @@ function SeccionGuia({ s }) {
       )}
       {s.recomendacion && (
         <div style={{ background: 'rgba(230,51,41,0.08)', border: '1px solid rgba(230,51,41,0.2)', borderRadius: 'var(--radius)', padding: '12px 16px', marginTop: '1rem' }}>
-          <span style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--accent)', letterSpacing: '.1em', textTransform: 'uppercase', marginRight: '6px' }}>Recomendación:</span>
+          <span style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent)', marginRight: '6px' }}>Recomendación:</span>
           <span style={{ fontSize: '14px', color: 'var(--gray4)', lineHeight: 1.65 }}>{s.recomendacion}</span>
         </div>
       )}
@@ -266,7 +266,7 @@ export function GuiaBoton({ seccion, style = {} }) {
           padding: '8px 16px',
           background: 'transparent',
           border: '1px solid var(--gray3)',
-          borderRadius: 'var(--radius)',
+          borderRadius: '100px',
           color: 'var(--gray4)',
           fontSize: '13px', fontWeight: 500,
           cursor: 'pointer',
@@ -296,11 +296,11 @@ export function GuiaBoton({ seccion, style = {} }) {
             {/* Header */}
             <div style={{ padding: '2rem 2.5rem', borderBottom: '1px solid var(--gray2)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexShrink: 0 }}>
               <div>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--accent)', letterSpacing: '.15em', textTransform: 'uppercase', marginBottom: '6px' }}>
+                <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent)', marginBottom: '6px' }}>
                   Guía FIORA
                 </div>
-                <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '34px', lineHeight: 1, margin: 0 }}>
-                  {data?.titulo?.toUpperCase()}
+                <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '29px', lineHeight: 1, margin: 0 }}>
+                  {data?.titulo}
                 </h2>
               </div>
               <button

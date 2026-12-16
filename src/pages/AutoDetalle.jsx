@@ -196,7 +196,7 @@ export default function AutoDetalle() {
   if (loading) return <div className="page-wrapper"><div className="responsive-section" style={{ padding: '0 4rem' }}><DetalleSkeleton /></div></div>
   if (fetchError) return (
     <div className="page-wrapper" style={{ padding: '4rem', textAlign: 'center' }}>
-      <p style={{ color: '#f87171', marginBottom: '1rem' }}>⚠ {fetchError}</p>
+      <p style={{ color: '#dc2626', marginBottom: '1rem' }}>⚠ {fetchError}</p>
       <button className="btn-secondary" onClick={() => window.location.reload()}>Reintentar</button>
     </div>
   )
@@ -209,7 +209,7 @@ export default function AutoDetalle() {
     <div className="page-wrapper">
       {/* ZOOM MODAL */}
       {zoom && (
-        <div onClick={() => setZoom(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.92)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'zoom-out' }}>
+        <div className="zona-oscura" onClick={() => setZoom(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.92)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'zoom-out' }}>
           <img src={fotos[fotoIdx]} alt={auto.modelo} style={{ maxWidth: '90vw', maxHeight: '90vh', objectFit: 'contain', borderRadius: 'var(--radius-lg)' }} />
           <div style={{ position: 'absolute', top: '2rem', right: '2rem', color: 'var(--white)', fontSize: '28px', cursor: 'pointer', background: 'rgba(255,255,255,.1)', width: '44px', height: '44px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>✕</div>
           {fotos.length > 1 && (
@@ -238,13 +238,13 @@ export default function AutoDetalle() {
             role={fotos.length > 0 ? 'button' : undefined}
             tabIndex={fotos.length > 0 ? 0 : undefined}
             aria-label={fotos.length > 0 ? 'Ampliar foto' : undefined}
-            style={{ width: '100%', height: 'clamp(200px, 45vw, 450px)', background: 'linear-gradient(135deg, var(--gray2), var(--gray1))', borderRadius: 'var(--radius-lg)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem', overflow: 'hidden', boxShadow: '0 10px 30px rgba(0,0,0,0.5)', cursor: fotos.length > 0 ? 'zoom-in' : 'default', position: 'relative' }}>
+            style={{ width: '100%', height: 'clamp(200px, 45vw, 450px)', background: 'linear-gradient(135deg, var(--gray2), var(--gray1))', borderRadius: 'var(--radius-lg)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem', overflow: 'hidden', boxShadow: '0 10px 30px rgba(0,0,0,0.08)', cursor: fotos.length > 0 ? 'zoom-in' : 'default', position: 'relative' }}>
             {fotos.length > 0
               ? <img src={fotos[fotoIdx]} alt={auto.modelo} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-              : <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" opacity=".2"><path d="M5 17H3a2 2 0 01-2-2v-4l2.5-6h13L19 11v4a2 2 0 01-2 2h-2"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="17.5" r="2.5"/></svg></div>
+              : <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="var(--gray3)" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" opacity=".2"><path d="M5 17H3a2 2 0 01-2-2v-4l2.5-6h13L19 11v4a2 2 0 01-2 2h-2"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="17.5" r="2.5"/></svg></div>
             }
             {fotos.length > 0 && (
-              <div style={{ position: 'absolute', bottom: '12px', right: '12px', background: 'rgba(0,0,0,.6)', color: 'var(--white)', fontSize: '10px', padding: '4px 12px', borderRadius: '100px', fontFamily: 'var(--font-mono)', letterSpacing: '.1em', textTransform: 'uppercase' }}>
+              <div style={{ position: 'absolute', bottom: '12px', right: '12px', background: 'rgba(0,0,0,.6)', color: '#fff', fontSize: '10px', padding: '4px 12px', borderRadius: '100px', fontFamily: 'var(--font-mono)', letterSpacing: '.1em', textTransform: 'uppercase' }}>
                 Ampliar
               </div>
             )}
@@ -317,7 +317,7 @@ export default function AutoDetalle() {
             {auto.tipo === 'nuevo' ? 'Nuevo' : 'Usado'}
           </span>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', letterSpacing: '.15em', color: 'var(--accent)', textTransform: 'uppercase', marginBottom: '8px' }}>{auto.marca}</div>
+            <div style={{ fontSize: '13px', color: 'var(--accent)', marginBottom: '8px' }}>{auto.marca}</div>
             {esParticular && (
               <button onClick={toggleFavorito}
                 style={{ background: isFavorito ? 'var(--accent)' : 'var(--gray2)', border: 'none', borderRadius: '50%', width: '38px', height: '38px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontSize: '18px', transition: 'all .2s', flexShrink: 0 }}
@@ -326,7 +326,7 @@ export default function AutoDetalle() {
               </button>
             )}
           </div>
-          <div style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(24px, 3vw, 42px)', lineHeight: 1.1, marginBottom: '1.5rem', wordBreak: 'break-word', overflowWrap: 'break-word' }}>{auto.modelo.toUpperCase()}</div>
+          <div style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(26px, 2.6vw, 36px)', lineHeight: 1.1, marginBottom: '1.5rem', wordBreak: 'break-word', overflowWrap: 'break-word' }}>{auto.modelo}</div>
 
           {/* PUBLICADO POR */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', background: 'var(--gray1)', border: '1px solid var(--gray2)', borderRadius: 'var(--radius-lg)', padding: '12px 14px', marginBottom: '1.5rem' }}>
@@ -334,7 +334,7 @@ export default function AutoDetalle() {
               <>
                 {c.logo
                   ? <img src={c.logo} alt={c.nombre} style={{ width: '40px', height: '40px', borderRadius: '50%', objectFit: 'cover', flexShrink: 0, border: '1px solid var(--gray3)' }} />
-                  : <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'var(--gray2)', border: '1px solid var(--gray3)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontFamily: 'var(--font-display)', fontSize: '18px', color: 'var(--accent)' }}>
+                  : <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'var(--gray2)', border: '1px solid var(--gray3)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontFamily: 'var(--font-display)', fontSize: '15px', color: 'var(--accent)' }}>
                       {c.nombre?.[0]?.toUpperCase() || 'C'}
                     </div>
                 }
@@ -370,7 +370,7 @@ export default function AutoDetalle() {
               navigator.clipboard.writeText(window.location.href)
               setLinkCopiado(true)
               setTimeout(() => setLinkCopiado(false), 2000)
-            }} style={{ flex: 1, padding: '8px', background: 'var(--gray2)', border: '1px solid var(--gray3)', borderRadius: 'var(--radius)', color: linkCopiado ? '#4ade80' : 'var(--white)', fontSize: '12px', cursor: 'pointer', fontFamily: 'var(--font-body)', transition: 'color .2s' }}>
+            }} style={{ flex: 1, padding: '8px', background: 'var(--gray2)', border: '1px solid var(--gray3)', borderRadius: 'var(--radius)', color: linkCopiado ? '#15803d' : 'var(--white)', fontSize: '12px', cursor: 'pointer', fontFamily: 'var(--font-body)', transition: 'color .2s' }}>
               {linkCopiado ? '✓ Copiado' : 'Copiar link'}
             </button>
             <button onClick={() => window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(`${auto.marca} ${auto.modelo} ${auto.anio} en FIORA MARKET`)}&url=${encodeURIComponent(window.location.href)}`, '_blank')}
@@ -383,7 +383,7 @@ export default function AutoDetalle() {
             <div style={{ padding: '1.25rem', background: 'var(--gray1)', borderRadius: 'var(--radius-lg)', marginTop: '2rem', marginBottom: '2rem', border: '1px solid var(--gray2)' }}>
               <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--gray4)', marginBottom: '8px', letterSpacing: '.1em', textTransform: 'uppercase' }}>PRECIO DE LISTA</div>
               {Number(auto.precio_ars) > 0 && (
-                <div style={{ fontFamily: 'var(--font-display)', fontSize: '40px', color: 'var(--white)', lineHeight: 1 }}>
+                <div style={{ fontFamily: 'var(--font-display)', fontSize: '34px', color: 'var(--white)', lineHeight: 1 }}>
                   {formatPrice(auto.precio_ars)}
                 </div>
               )}
@@ -409,7 +409,7 @@ export default function AutoDetalle() {
           <div style={{ marginBottom: '1.5rem' }}>
             {estaEnLista(auto.id) ? (
               <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                <span style={{ fontSize: '13px', color: '#4ade80' }}>✓ Agregado al comparador</span>
+                <span style={{ fontSize: '13px', color: '#15803d' }}>✓ Agregado al comparador</span>
                 <button onClick={() => quitar(auto.id)} style={{ fontSize: '12px', color: 'var(--gray4)', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }}>Quitar</button>
                 {lista.length >= 2 && (
                   <button onClick={() => navigate('/comparador')} style={{ fontSize: '12px', color: 'var(--accent)', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }}>Ver comparación →</button>
@@ -456,9 +456,9 @@ export default function AutoDetalle() {
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--gray2)', padding: '12px 14px', borderRadius: 'var(--radius)' }}>
                   <div style={{ fontSize: '12px', color: 'var(--gray4)' }}>{cuotasMeses} cuotas de</div>
-                  <div style={{ fontFamily: 'var(--font-display)', fontSize: '24px', color: 'var(--white)' }}>{cuotaDisplay}</div>
+                  <div style={{ fontFamily: 'var(--font-display)', fontSize: '20px', color: 'var(--white)' }}>{cuotaDisplay}</div>
                 </div>
-                <div style={{ fontSize: '10px', color: 'var(--gray3)', marginTop: '6px' }}>Estimación orientativa. Consultá con tu banco o financiera.</div>
+                <div style={{ fontSize: '10px', color: '#8a8782', marginTop: '6px' }}>Estimación orientativa. Consultá con tu banco o financiera.</div>
               </div>
             )
           })()}
@@ -487,7 +487,7 @@ export default function AutoDetalle() {
                     WhatsApp
                   </button>
                   <button onClick={() => { navigator.clipboard.writeText(c.whatsapp); setTelCopiado(true); setTimeout(() => setTelCopiado(false), 2000) }}
-                    style={{ padding: '0 14px', borderRadius: 'var(--radius)', border: '1px solid var(--gray3)', background: 'transparent', color: telCopiado ? '#4ade80' : 'var(--gray4)', fontSize: '12px', cursor: 'pointer', whiteSpace: 'nowrap', transition: 'color .2s' }}>
+                    style={{ padding: '0 14px', borderRadius: 'var(--radius)', border: '1px solid var(--gray3)', background: 'transparent', color: telCopiado ? '#15803d' : 'var(--gray4)', fontSize: '12px', cursor: 'pointer', whiteSpace: 'nowrap', transition: 'color .2s' }}>
                     {telCopiado ? '✓ Copiado' : '📋 Número'}
                   </button>
                 </div>
@@ -501,7 +501,7 @@ export default function AutoDetalle() {
                     WhatsApp
                   </button>
                   <button onClick={() => { navigator.clipboard.writeText(c.telefono); setTelCopiado(true); setTimeout(() => setTelCopiado(false), 2000) }}
-                    style={{ padding: '0 14px', borderRadius: 'var(--radius)', border: '1px solid var(--gray3)', background: 'transparent', color: telCopiado ? '#4ade80' : 'var(--gray4)', fontSize: '12px', cursor: 'pointer', whiteSpace: 'nowrap', transition: 'color .2s' }}>
+                    style={{ padding: '0 14px', borderRadius: 'var(--radius)', border: '1px solid var(--gray3)', background: 'transparent', color: telCopiado ? '#15803d' : 'var(--gray4)', fontSize: '12px', cursor: 'pointer', whiteSpace: 'nowrap', transition: 'color .2s' }}>
                     {telCopiado ? '✓ Copiado' : '📋 Número'}
                   </button>
                 </div>
@@ -512,17 +512,17 @@ export default function AutoDetalle() {
           <div>
             <div style={{ fontSize: '13px', color: 'var(--gray4)', textTransform: 'uppercase', letterSpacing: '.1em', marginBottom: '1rem' }}>Enviar Mensaje</div>
             {enviado
-              ? <div style={{ padding: '1rem', background: 'rgba(74,222,128,0.1)', color: '#4ade80', borderRadius: 'var(--radius)', border: '1px solid rgba(74,222,128,0.2)', textAlign: 'center' }}>✓ Mensaje enviado con éxito.</div>
+              ? <div style={{ padding: '1rem', background: 'rgba(74,222,128,0.1)', color: '#15803d', borderRadius: 'var(--radius)', border: '1px solid rgba(74,222,128,0.2)', textAlign: 'center' }}>✓ Mensaje enviado con éxito.</div>
               : <>
                   <div className="form-field">
                     <label>Nombre *</label>
-                    <input aria-label="Nombre" type="text" placeholder="Ej: Juan Pérez" value={consulta.nombre} onChange={e => { setConsulta(p => ({ ...p, nombre: e.target.value })); setErroresConsulta(p => ({ ...p, nombre: '' })) }} style={erroresConsulta.nombre ? { borderColor: '#f87171' } : {}} />
-                    {erroresConsulta.nombre && <div style={{ color: '#f87171', fontSize: '12px', marginTop: '4px' }}>⚠ {erroresConsulta.nombre}</div>}
+                    <input aria-label="Nombre" type="text" placeholder="Ej: Juan Pérez" value={consulta.nombre} onChange={e => { setConsulta(p => ({ ...p, nombre: e.target.value })); setErroresConsulta(p => ({ ...p, nombre: '' })) }} style={erroresConsulta.nombre ? { borderColor: '#dc2626' } : {}} />
+                    {erroresConsulta.nombre && <div style={{ color: '#dc2626', fontSize: '12px', marginTop: '4px' }}>⚠ {erroresConsulta.nombre}</div>}
                   </div>
                   <div className="form-field">
                     <label>Email *</label>
-                    <input aria-label="Email" type="email" placeholder="tu@email.com" value={consulta.email} onChange={e => { setConsulta(p => ({ ...p, email: e.target.value })); setErroresConsulta(p => ({ ...p, email: '' })) }} style={erroresConsulta.email ? { borderColor: '#f87171' } : {}} />
-                    {erroresConsulta.email && <div style={{ color: '#f87171', fontSize: '12px', marginTop: '4px' }}>⚠ {erroresConsulta.email}</div>}
+                    <input aria-label="Email" type="email" placeholder="tu@email.com" value={consulta.email} onChange={e => { setConsulta(p => ({ ...p, email: e.target.value })); setErroresConsulta(p => ({ ...p, email: '' })) }} style={erroresConsulta.email ? { borderColor: '#dc2626' } : {}} />
+                    {erroresConsulta.email && <div style={{ color: '#dc2626', fontSize: '12px', marginTop: '4px' }}>⚠ {erroresConsulta.email}</div>}
                   </div>
                   <div className="form-field">
                     <label>Teléfono (opcional)</label>
@@ -530,14 +530,14 @@ export default function AutoDetalle() {
                   </div>
                   <div className="form-field">
                     <label>Mensaje *</label>
-                    <textarea aria-label="Mensaje" placeholder="Hola, me interesa este vehículo..." value={consulta.mensaje} onChange={e => { setConsulta(p => ({ ...p, mensaje: e.target.value })); setErroresConsulta(p => ({ ...p, mensaje: '' })) }} style={{ minHeight: '100px', ...(erroresConsulta.mensaje ? { borderColor: '#f87171' } : {}) }} />
-                    {erroresConsulta.mensaje && <div style={{ color: '#f87171', fontSize: '12px', marginTop: '4px' }}>⚠ {erroresConsulta.mensaje}</div>}
+                    <textarea aria-label="Mensaje" placeholder="Hola, me interesa este vehículo..." value={consulta.mensaje} onChange={e => { setConsulta(p => ({ ...p, mensaje: e.target.value })); setErroresConsulta(p => ({ ...p, mensaje: '' })) }} style={{ minHeight: '100px', ...(erroresConsulta.mensaje ? { borderColor: '#dc2626' } : {}) }} />
+                    {erroresConsulta.mensaje && <div style={{ color: '#dc2626', fontSize: '12px', marginTop: '4px' }}>⚠ {erroresConsulta.mensaje}</div>}
                   </div>
                   <button className="btn-primary" onClick={enviarConsulta} disabled={enviando} style={{ marginTop: '0.5rem', width: '100%' }}>
                     {enviando ? 'Enviando...' : 'Enviar consulta'}
                   </button>
                   {errorConsulta && (
-                    <div style={{ color: '#f87171', fontSize: '13px', marginTop: '8px' }}>⚠ {errorConsulta}</div>
+                    <div style={{ color: '#dc2626', fontSize: '13px', marginTop: '8px' }}>⚠ {errorConsulta}</div>
                   )}
                 </>
             }

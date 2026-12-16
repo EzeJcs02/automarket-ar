@@ -26,12 +26,12 @@ export default function CarCard({ auto, isFavorito = false, onToggleFavorito }) 
     >
       {/* BADGE BOOST — arriba izquierda, flush con el borde */}
       {auto.urgente ? (
-        <div style={{ position: 'absolute', top: 0, left: 0, zIndex: 10, background: 'var(--accent)', color: '#fff', fontSize: '10px', fontWeight: 800, padding: '5px 13px', fontFamily: 'var(--font-mono)', letterSpacing: '.14em', textTransform: 'uppercase' }}>
-          URGENTE
+        <div style={{ position: 'absolute', top: '12px', left: '12px', zIndex: 10, fontSize: '12px', fontWeight: 700, padding: '5px 10px', borderRadius: '100px', background: 'var(--accent)', color: '#fff' }}>
+          Urgente
         </div>
       ) : auto.destacado ? (
-        <div style={{ position: 'absolute', top: 0, left: 0, zIndex: 10, background: '#c9a84c', color: '#000', fontSize: '10px', fontWeight: 800, padding: '5px 13px', fontFamily: 'var(--font-mono)', letterSpacing: '.14em', textTransform: 'uppercase' }}>
-          DESTACADO
+        <div style={{ position: 'absolute', top: '12px', left: '12px', zIndex: 10, fontSize: '12px', fontWeight: 700, padding: '5px 10px', borderRadius: '100px', background: '#141414', color: '#fff' }}>
+          Destacado
         </div>
       ) : null}
 
@@ -47,12 +47,12 @@ export default function CarCard({ auto, isFavorito = false, onToggleFavorito }) 
 
       <div style={{ position: 'relative' }}>
         {foto
-          ? <img className="car-img-real" src={foto} alt={`${auto.marca} ${auto.modelo} ${auto.anio}`} loading="lazy" decoding="async" style={{ outline: auto.urgente ? '2px solid var(--accent)' : auto.destacado ? '2px solid #c9a84c' : 'none' }} />
+          ? <img className="car-img-real" src={foto} alt={`${auto.marca} ${auto.modelo} ${auto.anio}`} loading="lazy" decoding="async" style={{ outline: auto.urgente ? '2px solid var(--accent)' : auto.destacado ? '2px solid #a07a1c' : 'none' }} />
           : <div className="car-img-placeholder"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" opacity=".3"><path d="M5 17H3a2 2 0 01-2-2v-4l2.5-6h13L19 11v4a2 2 0 01-2 2h-2"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="17.5" r="2.5"/></svg></div>
         }
 
         <span className={`car-badge ${auto.tipo === 'nuevo' ? 'badge-new' : 'badge-used'}`}>
-          {auto.tipo === 'nuevo' ? 'NUEVO' : 'USADO'}
+          {auto.tipo === 'nuevo' ? 'Nuevo' : 'Usado'}
         </span>
 
         {/* BOTÓN COMPARADOR — posicionado sobre la imagen */}
@@ -60,8 +60,8 @@ export default function CarCard({ auto, isFavorito = false, onToggleFavorito }) 
           onClick={e => { e.stopPropagation(); enComparador ? quitar(auto.id) : agregar(auto) }}
           disabled={!enComparador && lista.length >= 3}
           title={enComparador ? 'Quitar del comparador' : lista.length >= 3 ? 'Comparador lleno (máx. 3)' : 'Agregar al comparador'}
-          style={{ position: 'absolute', bottom: '10px', right: '10px', zIndex: 10, background: enComparador ? 'var(--accent)' : 'rgba(0,0,0,.55)', border: 'none', borderRadius: '6px', padding: '4px 8px', display: 'flex', alignItems: 'center', gap: '4px', cursor: !enComparador && lista.length >= 3 ? 'not-allowed' : 'pointer', fontSize: '10px', color: '#fff', fontWeight: 700, letterSpacing: '.05em', backdropFilter: 'blur(4px)', opacity: !enComparador && lista.length >= 3 ? 0.4 : 1, transition: 'all .2s' }}>
-          ⇄ {enComparador ? 'EN COMP.' : 'COMPARAR'}
+          style={{ position: 'absolute', bottom: '10px', right: '10px', zIndex: 10, background: enComparador ? 'var(--accent)' : 'rgba(0,0,0,.55)', border: 'none', borderRadius: '100px', padding: '5px 10px', display: 'flex', alignItems: 'center', gap: '4px', cursor: !enComparador && lista.length >= 3 ? 'not-allowed' : 'pointer', fontSize: '12px', color: '#fff', fontWeight: 700, backdropFilter: 'blur(4px)', opacity: !enComparador && lista.length >= 3 ? 0.4 : 1, transition: 'all .2s' }}>
+          ⇄ {enComparador ? 'En comparador' : 'Comparar'}
         </button>
       </div>
 

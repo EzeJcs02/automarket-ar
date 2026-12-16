@@ -6,14 +6,15 @@ import { useAuth } from '../context/AuthContext'
 import { setPageMeta, resetMeta } from '../lib/seo'
 import { GuiaBoton } from '../components/GuiaModal'
 import { ConcesionariaPortada } from '../components/ConcesionariaPortada'
-import { colorDe, FONDO_SHOWROOM_DEFAULT } from '../lib/marca'
+import { colorDe } from '../lib/marca'
+import PageHeader, { PageBuscador } from '../components/PageHeader'
 
-const COLORS = ['var(--accent)', '#1a7a4a', '#185FA5', '#c9a84c', '#7F77DD', '#D85A30']
+const COLORS = ['var(--accent)', '#1a7a4a', '#185FA5', '#a07a1c', '#7F77DD', '#D85A30']
 
 const PLAN_BADGE = {
   premium: { label: 'PREMIUM', bg: 'rgba(230,51,41,.15)', color: 'var(--accent)', border: 'rgba(230,51,41,.3)' },
-  pro:     { label: 'PRO',     bg: 'rgba(201,168,76,.12)', color: '#c9a84c',        border: 'rgba(201,168,76,.3)' },
-  basico:  { label: 'BÁSICO',  bg: 'rgba(74,222,128,.1)',  color: '#4ade80',        border: 'rgba(74,222,128,.25)' },
+  pro:     { label: 'PRO',     bg: 'rgba(201,168,76,.12)', color: '#a07a1c',        border: 'rgba(201,168,76,.3)' },
+  basico:  { label: 'BÁSICO',  bg: 'rgba(74,222,128,.1)',  color: '#15803d',        border: 'rgba(74,222,128,.25)' },
 }
 
 function LogoConc({ c, i, size = 64 }) {
@@ -57,38 +58,17 @@ export function Concesionarias() {
   return (
     <div className="page-wrapper">
 
-      {/* HERO HEADER */}
-      <div className="responsive-section conc-listado-hero" style={{ padding: '4rem 4rem 3rem', borderBottom: '1px solid var(--gray2)', position: 'relative', overflow: 'hidden' }}>
-        <div className="conc-listado-hero__bg" style={{ backgroundImage: `url("${FONDO_SHOWROOM_DEFAULT}")` }} />
-        <div className="conc-listado-hero__scrim" />
-        <div style={{ position: 'relative' }}>
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--accent)', letterSpacing: '.18em', textTransform: 'uppercase', marginBottom: '1rem' }}>
-            Red oficial de agencias
-          </div>
-          <div style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(40px,6vw,64px)', lineHeight: .95, marginBottom: '1.25rem' }}>
-            CONCESIONARIAS
-          </div>
-          <p style={{ fontSize: '15px', color: 'var(--gray4)', maxWidth: '480px', lineHeight: 1.7, marginBottom: '2rem' }}>
-            Agencias verificadas con catálogo online, reseñas reales y contacto directo.
-          </p>
-
-          {/* BARRA BÚSQUEDA + STAT */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', background: 'rgba(20,20,20,.7)', backdropFilter: 'blur(6px)', border: '1px solid var(--gray2)', borderRadius: '100px', padding: '10px 20px', width: '100%', maxWidth: '320px' }}>
-              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--gray4)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input type="text" aria-label="Buscar concesionarias por nombre o ciudad" placeholder="Buscar por nombre o ciudad..." value={busqueda} onChange={e => setBusqueda(e.target.value)}
-                style={{ background: 'transparent', border: 'none', color: 'var(--white)', fontSize: '14px', outline: 'none', width: '100%', marginLeft: '10px', fontFamily: 'var(--font-body)' }} />
-              {busqueda && <button aria-label="Borrar búsqueda" onClick={() => setBusqueda('')} style={{ background: 'none', border: 'none', color: 'var(--gray4)', cursor: 'pointer', fontSize: '18px', lineHeight: 1, padding: '0 0 0 6px' }}>×</button>}
+      <PageHeader etiqueta="Salta y el NOA" titulo="Concesionarias" aside={<GuiaBoton seccion="agencias" />}>
+        <p>Agencias verificadas con catálogo online, reseñas reales y contacto directo.</p>
+        <div className="page-head__fila">
+          <PageBuscador value={busqueda} onChange={setBusqueda} placeholder="Buscar por nombre o ciudad" label="Buscar concesionarias por nombre o ciudad" />
+          {!loading && (
+            <div className="page-head__dato">
+              {busqueda.trim() ? `${filtradas.length} resultado${filtradas.length !== 1 ? 's' : ''}` : `${lista.length} agencia${lista.length !== 1 ? 's' : ''} activa${lista.length !== 1 ? 's' : ''}`}
             </div>
-            {!loading && (
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--gray4)' }}>
-                {busqueda.trim() ? `${filtradas.length} resultado${filtradas.length !== 1 ? 's' : ''}` : `${lista.length} agencia${lista.length !== 1 ? 's' : ''} activa${lista.length !== 1 ? 's' : ''}`}
-              </div>
-            )}
-          </div>
-          <GuiaBoton seccion="agencias" style={{ marginTop: '0.25rem' }} />
+          )}
         </div>
-      </div>
+      </PageHeader>
 
       <div className="responsive-section" style={{ padding: '3rem 4rem' }}>
         {loading ? (
@@ -108,7 +88,7 @@ export function Concesionarias() {
             {destacadas.length > 0 && (
               <div style={{ marginBottom: '3rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '1.5rem' }}>
-                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--accent)', letterSpacing: '.15em', textTransform: 'uppercase' }}>Agencias destacadas</div>
+                  <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent)' }}>Agencias destacadas</div>
                   <div style={{ flex: 1, height: '1px', background: 'var(--gray2)' }} />
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(min(340px,100%),1fr))', gap: '1rem' }}>
@@ -163,7 +143,7 @@ function ConcCard({ c, i, navigate, featured = false }) {
       onMouseEnter={e => {
         e.currentTarget.style.borderColor = featured ? 'rgba(230,51,41,.6)' : 'var(--gray3)'
         e.currentTarget.style.transform = 'translateY(-3px)'
-        e.currentTarget.style.boxShadow = '0 16px 48px rgba(0,0,0,.5)'
+        e.currentTarget.style.boxShadow = '0 16px 40px rgba(0,0,0,.1)'
       }}
       onMouseLeave={e => {
         e.currentTarget.style.borderColor = featured ? 'rgba(230,51,41,.3)' : 'var(--gray2)'
@@ -176,14 +156,14 @@ function ConcCard({ c, i, navigate, featured = false }) {
         height: '72px',
         background: c.portada_url
           ? `url(${c.portada_url}) center/cover`
-          : `linear-gradient(135deg, ${featured ? 'rgba(230,51,41,.25)' : accentColor + '22'} 0%, #0d0d0d 100%)`,
+          : `linear-gradient(135deg, ${featured ? 'rgba(230,51,41,.25)' : accentColor + '22'} 0%, var(--gray1) 100%)`,
         position: 'relative',
         overflow: 'hidden',
         flexShrink: 0,
       }}>
         <div style={{ position: 'absolute', top: '-40px', right: '-40px', width: '180px', height: '180px', borderRadius: '50%', background: `radial-gradient(circle, ${featured ? 'rgba(230,51,41,.18)' : accentColor + '18'} 0%, transparent 70%)`, pointerEvents: 'none' }} />
         {featured && (
-          <div style={{ position: 'absolute', top: '10px', right: '12px', fontSize: '9px', fontFamily: 'var(--font-mono)', fontWeight: 800, letterSpacing: '.12em', padding: '3px 9px', borderRadius: '2px', background: 'rgba(0,0,0,.55)', backdropFilter: 'blur(4px)', color: 'var(--accent)', border: '1px solid rgba(230,51,41,.45)' }}>
+          <div style={{ position: 'absolute', top: '10px', right: '12px', fontSize: '9px', fontFamily: 'var(--font-mono)', fontWeight: 800, letterSpacing: '.12em', padding: '3px 9px', borderRadius: '2px', background: 'var(--accent)', color: '#fff', border: '1px solid var(--accent)' }}>
             DESTACADA
           </div>
         )}
@@ -222,7 +202,7 @@ function ConcCard({ c, i, navigate, featured = false }) {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.75rem 1.25rem', borderTop: '1px solid var(--gray2)' }}>
         <div style={{ display: 'flex', gap: '1.25rem', alignItems: 'center' }}>
           <div>
-            <span style={{ fontSize: '16px', fontWeight: 700, fontFamily: 'var(--font-display)', color: 'var(--white)' }}>{autoCount}</span>
+            <span style={{ fontSize: '14px', fontWeight: 700, fontFamily: 'var(--font-display)', color: 'var(--white)' }}>{autoCount}</span>
             <span style={{ fontSize: '11px', color: 'var(--gray4)', marginLeft: '5px', textTransform: 'uppercase', letterSpacing: '.06em' }}>autos</span>
           </div>
           {c.whatsapp && (
@@ -369,7 +349,7 @@ export function ConcesionariaDetalle() {
           </div>
           {promedioRating && (
             <div>
-              <div className="conc-metrica__n" style={{ color: '#c9a84c' }}>{promedioRating} <span style={{ fontSize: '24px' }}>★</span></div>
+              <div className="conc-metrica__n" style={{ color: '#a07a1c' }}>{promedioRating} <span style={{ fontSize: '24px' }}>★</span></div>
               <div className="conc-metrica__l">{resenas.length} reseña{resenas.length !== 1 ? 's' : ''}</div>
             </div>
           )}
@@ -458,7 +438,7 @@ export function ConcesionariaDetalle() {
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px' }}>
                     <div>
                       <div style={{ fontWeight: 600, fontSize: '14px', marginBottom: '2px' }}>{r.nombre}</div>
-                      <div style={{ color: '#c9a84c', fontSize: '14px' }}>{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</div>
+                      <div style={{ color: '#a07a1c', fontSize: '14px' }}>{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</div>
                     </div>
                     <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)' }}>{new Date(r.created_at).toLocaleDateString('es-AR')}</div>
                   </div>

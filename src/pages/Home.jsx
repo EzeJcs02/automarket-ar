@@ -54,12 +54,6 @@ export default function Home() {
   const [configMissing] = useState(!import.meta.env.VITE_SUPABASE_URL)
   const [cargaError, setCargaError] = useState(false)
 
-  // La home usa el tema claro; el resto del sitio sigue oscuro por ahora.
-  useEffect(() => {
-    document.body.classList.add('tema-claro')
-    return () => document.body.classList.remove('tema-claro')
-  }, [])
-
   useEffect(() => {
     setPageMeta({ title: null, description: 'La plataforma de vehículos del NOA. Autos y motos de concesionarias verificadas de Salta: filtrá, compará y contactá directo.', path: '/' })
     fetchAll()

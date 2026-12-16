@@ -3,11 +3,12 @@ import { supabase } from '../lib/supabase'
 import { Skeleton } from '../components/Estados'
 import { setPageMeta } from '../lib/seo'
 import { GuiaBoton } from '../components/GuiaModal'
+import PageHeader, { PageBuscador } from '../components/PageHeader'
 
 const CATEGORIAS = [
   { id: 'gestores',     label: 'Gestores automotores',     color: '#e63329' },
   { id: 'escribanos',   label: 'Escribanos',               color: '#185FA5' },
-  { id: 'mecanicos',    label: 'Mecánicos',                color: '#c9a84c' },
+  { id: 'mecanicos',    label: 'Mecánicos',                color: '#a07a1c' },
   { id: 'repuesteros',  label: 'Repuesteros',              color: '#D85A30' },
   { id: 'seguros',      label: 'Seguros',                  color: '#7F77DD' },
   { id: 'estetica',     label: 'Estética vehicular',       color: '#1a7a4a' },
@@ -15,7 +16,7 @@ const CATEGORIAS = [
   { id: 'transporte',   label: 'Transporte y flete',       color: '#185FA5' },
 ]
 
-const COLORS = ['#e63329', '#185FA5', '#c9a84c', '#D85A30', '#7F77DD', '#1a7a4a', '#2a8a6a', '#c94c4c']
+const COLORS = ['#e63329', '#185FA5', '#a07a1c', '#D85A30', '#7F77DD', '#1a7a4a', '#2a8a6a', '#c94c4c']
 
 function Avatar({ nombre, i, size = 44 }) {
   return (
@@ -74,7 +75,7 @@ function ProfesionalCard({ p, i }) {
         {p.destacado && (
           <div style={{
             position: 'absolute', top: '16px', right: '14px',
-            background: 'rgba(201,168,76,.15)', color: '#c9a84c',
+            background: 'rgba(201,168,76,.15)', color: '#a07a1c',
             fontSize: '9px', fontFamily: 'var(--font-mono)', fontWeight: 700,
             letterSpacing: '.1em', padding: '3px 8px', borderRadius: '2px',
             textTransform: 'uppercase', border: '1px solid rgba(201,168,76,.3)'
@@ -92,7 +93,7 @@ function ProfesionalCard({ p, i }) {
               {p.verificado && (
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" title="Verificado">
                   <circle cx="12" cy="12" r="10" fill="#1a7a4a" opacity=".2"/>
-                  <path d="M9 12l2 2 4-4" stroke="#4ade80" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                  <path d="M9 12l2 2 4-4" stroke="#15803d" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>
               )}
             </div>
@@ -209,47 +210,20 @@ export default function Profesionales() {
   return (
     <div className="page-wrapper">
       {/* Header */}
-      <div className="responsive-section conc-listado-hero" style={{ padding: '4rem 4rem 3rem', borderBottom: '1px solid var(--gray2)', position: 'relative', overflow: 'hidden' }}>
-        <div className="conc-listado-hero__bg" style={{ backgroundImage: 'url("/img/portada-profesionales.webp")' }} />
-        <div className="conc-listado-hero__scrim" />
-        <div style={{ position: 'relative' }}>
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--accent)', letterSpacing: '.18em', textTransform: 'uppercase', marginBottom: '1rem' }}>
-            Ecosistema automotor
-          </div>
-          <div style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(40px,6vw,64px)', lineHeight: .95, marginBottom: '1.25rem' }}>
-            PROFESIONALES
-          </div>
-          <p style={{ fontSize: '15px', color: 'var(--gray4)', maxWidth: '480px', lineHeight: 1.7, marginBottom: '2rem' }}>
-            Gestores, escribanos, mecánicos, seguros y más. Todo lo que necesitás para comprar, vender o mantener tu vehículo.
-          </p>
-
-          <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', alignItems: 'center' }}>
-            <div style={{ display: 'flex', alignItems: 'center', background: 'rgba(20,20,20,.7)', backdropFilter: 'blur(6px)', border: '1px solid var(--gray2)', borderRadius: '100px', padding: '8px 18px', maxWidth: '360px' }}>
-              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--gray4)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input
-                type="text"
-                aria-label="Buscar profesionales por nombre o ciudad"
-                placeholder="Buscar por nombre o ciudad..."
-                value={busqueda}
-                onChange={e => setBusqueda(e.target.value)}
-                style={{ background: 'transparent', border: 'none', color: 'var(--white)', fontSize: '13px', outline: 'none', width: '100%', marginLeft: '10px', fontFamily: 'var(--font-body)' }}
-              />
-              {busqueda && (
-                <button aria-label="Borrar búsqueda" onClick={() => setBusqueda('')} style={{ background: 'none', border: 'none', color: 'var(--gray4)', cursor: 'pointer', fontSize: '16px', lineHeight: 1, padding: '0 0 0 6px' }}>×</button>
-              )}
-            </div>
-            <GuiaBoton seccion="profesionales" />
-          </div>
+      <PageHeader etiqueta="Servicios para tu vehículo" titulo="Profesionales" aside={<GuiaBoton seccion="profesionales" />}>
+        <p>Gestores, escribanos, mecánicos, seguros y más. Todo lo que necesitás para comprar, vender o mantener tu vehículo.</p>
+        <div className="page-head__fila">
+          <PageBuscador value={busqueda} onChange={setBusqueda} placeholder="Buscar por nombre o ciudad" label="Buscar profesionales por nombre o ciudad" />
         </div>
-      </div>
+      </PageHeader>
 
       {/* Filtros */}
       <div className="responsive-section" style={{ padding: '1rem 4rem', borderBottom: '1px solid var(--gray2)', display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
         <button
           onClick={() => setCategoriaActiva(null)}
           style={{
-            padding: '5px 14px', borderRadius: '2px', fontSize: '11px', fontWeight: 600,
-            cursor: 'pointer', letterSpacing: '.04em', textTransform: 'uppercase',
+            padding: '8px 16px', borderRadius: '100px', fontSize: '13px', fontWeight: 600,
+            cursor: 'pointer',
             background: !categoriaActiva ? 'var(--white)' : 'transparent',
             color: !categoriaActiva ? 'var(--black)' : 'var(--gray4)',
             border: `1px solid ${!categoriaActiva ? 'var(--white)' : 'var(--gray2)'}`,
@@ -262,8 +236,8 @@ export default function Profesionales() {
             key={cat.id}
             onClick={() => setCategoriaActiva(categoriaActiva === cat.id ? null : cat.id)}
             style={{
-              padding: '5px 14px', borderRadius: '2px', fontSize: '11px', fontWeight: 600,
-              cursor: 'pointer', letterSpacing: '.04em', textTransform: 'uppercase',
+              padding: '8px 16px', borderRadius: '100px', fontSize: '13px', fontWeight: 600,
+              cursor: 'pointer',
               background: categoriaActiva === cat.id ? cat.color : 'transparent',
               color: categoriaActiva === cat.id ? '#fff' : 'var(--gray4)',
               border: `1px solid ${categoriaActiva === cat.id ? cat.color : 'var(--gray2)'}`,
@@ -287,8 +261,8 @@ export default function Profesionales() {
             {lista.length === 0 ? (
               <>
                 <div style={{ width: '48px', height: '2px', background: 'var(--accent)', margin: '0 auto 2rem' }} />
-                <div style={{ fontFamily: 'var(--font-display)', fontSize: '24px', marginBottom: '.75rem', letterSpacing: '.05em' }}>
-                  PRÓXIMAMENTE
+                <div style={{ fontFamily: 'var(--font-display)', fontSize: '18px', marginBottom: '.75rem', letterSpacing: '.05em' }}>
+                  Próximamente
                 </div>
                 <p style={{ color: 'var(--gray4)', fontSize: '14px', maxWidth: '340px', margin: '0 auto 2rem', lineHeight: 1.7 }}>
                   Estamos sumando profesionales del ecosistema automotor. ¿Sos uno de ellos?
@@ -323,8 +297,8 @@ export default function Profesionales() {
       {lista.length > 0 && (
         <div className="responsive-section" style={{ margin: '0 4rem 4rem', borderTop: '1px solid var(--gray2)', paddingTop: '3rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '2rem', flexWrap: 'wrap' }}>
           <div>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: '24px', marginBottom: '.5rem' }}>
-              SOS UN PROFESIONAL?
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: '18px', marginBottom: '.5rem' }}>
+              ¿Sos un profesional?
             </div>
             <p style={{ color: 'var(--gray4)', fontSize: '13px', margin: 0 }}>
               Sumá tu perfil y llegá a compradores y vendedores de Salta y el NOA.

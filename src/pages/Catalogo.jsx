@@ -6,6 +6,7 @@ import CarCard from '../components/CarCard'
 import CarCardSkeleton from '../components/CarCardSkeleton'
 import { setPageMeta } from '../lib/seo'
 import { GuiaBoton } from '../components/GuiaModal'
+import PageHeader from '../components/PageHeader'
 import { EmptyState, ErrorState } from '../components/Estados'
 
 const MARCAS = ['Toyota', 'Ford', 'Volkswagen', 'Chevrolet', 'Renault', 'Peugeot', 'Fiat', 'Honda', 'Nissan', 'Jeep', 'Citroën']
@@ -164,29 +165,16 @@ export default function Catalogo() {
 
   const inputStyle = { width: '100%', background: 'var(--gray1)', border: '1px solid var(--gray2)', color: 'var(--white)', padding: '9px 12px', borderRadius: 'var(--radius)', fontSize: '14px', outline: 'none' }
   const chipBase = { padding: '6px 14px', borderRadius: '100px', border: '1px solid var(--gray3)', fontSize: '12px', cursor: 'pointer', transition: 'all .2s', color: 'var(--gray4)', background: 'transparent' }
-  const chipActive = { ...chipBase, background: 'var(--accent)', borderColor: 'var(--accent)', color: 'var(--white)' }
+  const chipActive = { ...chipBase, background: 'var(--accent)', borderColor: 'var(--accent)', color: '#fff' }
 
   return (
     <div className="page-wrapper">
-      <div className="responsive-section conc-listado-hero" style={{ padding: '4rem 4rem 3rem', borderBottom: '1px solid var(--gray2)', position: 'relative', overflow: 'hidden' }}>
-        <div className="conc-listado-hero__bg" style={{ backgroundImage: 'url("/img/portada-catalogo.webp")' }} />
-        <div className="conc-listado-hero__scrim" />
-        <div style={{ position: 'relative' }}>
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--accent)', letterSpacing: '.18em', textTransform: 'uppercase', marginBottom: '1rem' }}>
-            Vehículos nuevos y usados
-          </div>
-          <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.25rem' }}>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(40px,6vw,64px)', lineHeight: .95 }}>CATÁLOGO</div>
-            <GuiaBoton seccion="compradores" style={{ marginBottom: '6px' }} />
-          </div>
-          <p style={{ fontSize: '15px', color: 'var(--gray4)', maxWidth: '480px', lineHeight: 1.7, marginBottom: '1rem' }}>
-            Autos y motos de concesionarias verificadas y particulares de Salta y el NOA.
-          </p>
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--gray4)' }}>
-            {loading ? 'Cargando...' : `${totalCount} resultado${totalCount !== 1 ? 's' : ''}${totalPages > 1 ? ` · Página ${page} de ${totalPages}` : ''}`}
-          </div>
+      <PageHeader etiqueta="Vehículos nuevos y usados" titulo="Catálogo" aside={<GuiaBoton seccion="compradores" />}>
+        <p>Autos y motos de concesionarias verificadas y particulares de Salta y el NOA.</p>
+        <div className="page-head__dato">
+          {loading ? 'Cargando...' : `${totalCount} resultado${totalCount !== 1 ? 's' : ''}${totalPages > 1 ? ` · Página ${page} de ${totalPages}` : ''}`}
         </div>
-      </div>
+      </PageHeader>
       {/* TOGGLE DE FILTROS — solo mobile */}
       <div className="catalogo-filtros-toggle">
         <button className="btn-secondary" onClick={() => setFiltrosAbiertos(o => !o)}
@@ -311,12 +299,12 @@ export default function Catalogo() {
 
           {/* ALERTA DE BÚSQUEDA */}
           <div style={{ marginTop: '1.5rem', paddingTop: '1.5rem', borderTop: '1px solid var(--gray2)' }}>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '.12em', color: 'var(--accent)', textTransform: 'uppercase', marginBottom: '.5rem' }}>🔔 Alerta de búsqueda</div>
+            <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent)', marginBottom: '.5rem' }}>🔔 Alerta de búsqueda</div>
             <div style={{ fontSize: '12px', color: 'var(--gray4)', marginBottom: '.75rem', lineHeight: 1.5 }}>
               Recibí un email cuando se publique un vehículo con estos filtros.
             </div>
             {alertaOk
-              ? <div style={{ fontSize: '12px', color: '#4ade80', padding: '8px 12px', background: 'rgba(74,222,128,.08)', borderRadius: 'var(--radius)', border: '1px solid rgba(74,222,128,.2)' }}>✓ Alerta guardada</div>
+              ? <div style={{ fontSize: '12px', color: '#15803d', padding: '8px 12px', background: 'rgba(74,222,128,.08)', borderRadius: 'var(--radius)', border: '1px solid rgba(74,222,128,.2)' }}>✓ Alerta guardada</div>
               : <>
                   <button
                     onClick={guardarAlerta}
@@ -325,7 +313,7 @@ export default function Catalogo() {
                     style={{ width: '100%', fontSize: '12px', padding: '8px' }}>
                     {alertaGuardando ? 'Guardando...' : user ? 'Guardar alerta' : 'Ingresá para guardar la alerta'}
                   </button>
-                  {alertaError && <div role="alert" style={{ fontSize: '12px', color: '#f87171', marginTop: '8px' }}>{alertaError}</div>}
+                  {alertaError && <div role="alert" style={{ fontSize: '12px', color: '#dc2626', marginTop: '8px' }}>{alertaError}</div>}
                 </>
             }
           </div>
@@ -372,7 +360,7 @@ export default function Catalogo() {
                         if (isDot) return <span key={p} style={{ color: 'var(--gray4)', padding: '0 4px' }}>…</span>
                         return (
                           <button key={p} onClick={() => irAPagina(p)}
-                            style={{ width: '36px', height: '36px', borderRadius: 'var(--radius)', border: `1px solid ${p === page ? 'var(--accent)' : 'var(--gray2)'}`, background: p === page ? 'var(--accent)' : 'transparent', color: p === page ? 'var(--white)' : 'var(--gray4)', cursor: 'pointer', fontSize: '13px', fontWeight: p === page ? 700 : 400 }}>
+                            style={{ width: '36px', height: '36px', borderRadius: 'var(--radius)', border: `1px solid ${p === page ? 'var(--accent)' : 'var(--gray2)'}`, background: p === page ? 'var(--accent)' : 'transparent', color: p === page ? '#fff' : 'var(--gray4)', cursor: 'pointer', fontSize: '13px', fontWeight: p === page ? 700 : 400 }}>
                             {p}
                           </button>
                         )

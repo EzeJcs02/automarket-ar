@@ -20,7 +20,7 @@ export default function CookieBanner({ onConsent }) {
   return (
     <div style={{
       position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 10000,
-      background: '#111', borderTop: '1px solid var(--gray2)',
+      background: 'var(--black)', borderTop: '1px solid var(--gray2)', boxShadow: '0 -8px 24px rgba(0,0,0,.08)',
       padding: '1rem 2rem', display: 'flex', alignItems: 'center',
       justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap'
     }}>

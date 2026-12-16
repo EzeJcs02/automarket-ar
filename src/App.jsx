@@ -64,8 +64,8 @@ function ComparadorBar() {
   const location = useLocation()
   if (lista.length === 0 || location.pathname === '/comparador') return null
   return (
-    <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, background: '#111', borderTop: '1px solid var(--accent)', zIndex: 500, padding: '12px 2rem', display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-      <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '.1em', flexShrink: 0 }}>
+    <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, background: 'var(--black)', borderTop: '1px solid var(--accent)', boxShadow: '0 -8px 24px rgba(0,0,0,.08)', zIndex: 500, padding: '12px 2rem', display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+      <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent)', flexShrink: 0 }}>
         Comparador · {lista.length}/3
       </div>
       <div style={{ display: 'flex', gap: '8px', flex: 1, flexWrap: 'wrap' }}>

@@ -75,13 +75,13 @@ export function Login() {
   return (
     <div style={{ minHeight: '100vh', display: 'flex' }}>
       {/* LADO IZQUIERDO — imagen */}
-      <div style={{ flex: 1, position: 'relative', overflow: 'hidden', display: 'none' }} className="login-left">
+      <div style={{ flex: 1, position: 'relative', overflow: 'hidden', display: 'none' }} className="login-left zona-oscura">
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(135deg, #1a0000 0%, #2e0a0a 40%, #0a0a0a 100%)' }} />
         <div style={{ position: 'absolute', inset: 0, opacity: .05, backgroundImage: 'repeating-linear-gradient(0deg,transparent,transparent 60px,var(--white) 60px,var(--white) 61px),repeating-linear-gradient(90deg,transparent,transparent 60px,var(--white) 60px,var(--white) 61px)' }} />
         <div style={{ position: 'absolute', top: '-100px', right: '-100px', width: '500px', height: '500px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(230,51,41,.25) 0%, transparent 70%)' }} />
         <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: '4rem' }}>
-          <div style={{ fontFamily: 'var(--font-display)', fontSize: '64px', lineHeight: .95, marginBottom: '1.5rem' }}>
-            TU PRÓXIMO<br />VEHÍCULO<br /><span style={{ color: 'var(--accent)' }}>TE ESPERA</span>
+          <div style={{ fontFamily: 'var(--font-display)', fontSize: '49px', lineHeight: 1.05, marginBottom: '1.5rem' }}>
+            Tu próximo<br />vehículo<br /><span style={{ color: 'var(--accent)' }}>te espera</span>
           </div>
           <p style={{ fontSize: '15px', color: 'var(--gray4)', maxWidth: '340px', lineHeight: 1.7 }}>
             La plataforma de vehículos del NOA.
@@ -93,10 +93,10 @@ export function Login() {
       <div style={{ width: '100%', maxWidth: '480px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '3rem 2rem', background: 'var(--black)' }}>
         <div style={{ width: '100%', maxWidth: '380px' }}>
           <VolverInicio />
-          <Link to="/" style={{ fontFamily: 'var(--font-display)', fontSize: '24px', letterSpacing: '3px', display: 'block', marginBottom: '3rem' }}>
+          <Link to="/" style={{ fontFamily: 'var(--font-logo)', fontSize: '24px', letterSpacing: '3px', display: 'block', marginBottom: '3rem' }}>
             FIORA<span style={{ color: 'var(--accent)' }}> MARKET</span>
           </Link>
-          <div style={{ fontFamily: 'var(--font-display)', fontSize: '44px', lineHeight: 1, marginBottom: '.5rem' }}>BIENVENIDO</div>
+          <div style={{ fontFamily: 'var(--font-display)', fontSize: '33px', lineHeight: 1, marginBottom: '.5rem' }}>Bienvenido</div>
           <div style={{ fontSize: '14px', color: 'var(--gray4)', marginBottom: '2.5rem' }}>Ingresá a tu cuenta</div>
           <form onSubmit={handleLogin}>
             <div className="form-field">
@@ -128,7 +128,7 @@ export function Login() {
               <div style={{ background: 'var(--gray1)', border: '1px solid var(--gray2)', borderRadius: 'var(--radius-lg)', padding: '2.5rem', width: '100%', maxWidth: '400px' }}>
                 {resetSent ? (
                   <>
-                    <div style={{ fontFamily: 'var(--font-display)', fontSize: '24px', marginBottom: '1rem' }}>REVISÁ TU EMAIL</div>
+                    <div style={{ fontFamily: 'var(--font-display)', fontSize: '18px', marginBottom: '1rem' }}>Revisá tu email</div>
                     <p style={{ color: 'var(--gray4)', fontSize: '14px', lineHeight: 1.7, marginBottom: '1.5rem' }}>
                       Si existe una cuenta con ese email, te enviamos un enlace para restablecer tu contraseña.
                     </p>
@@ -136,7 +136,7 @@ export function Login() {
                   </>
                 ) : (
                   <>
-                    <div style={{ fontFamily: 'var(--font-display)', fontSize: '24px', marginBottom: '0.5rem' }}>RECUPERAR CONTRASEÑA</div>
+                    <div style={{ fontFamily: 'var(--font-display)', fontSize: '18px', marginBottom: '0.5rem' }}>Recuperar contraseña</div>
                     <p style={{ color: 'var(--gray4)', fontSize: '13px', marginBottom: '1.5rem' }}>Te enviamos un enlace a tu email.</p>
                     <form onSubmit={handleReset}>
                       <div className="form-field">
@@ -230,15 +230,15 @@ export function Registro() {
   }
 
   const ladoIzquierdo = (
-    <div style={{ flex: 1, position: 'relative', overflow: 'hidden', display: 'none' }} className="login-left">
+    <div style={{ flex: 1, position: 'relative', overflow: 'hidden', display: 'none' }} className="login-left zona-oscura">
       <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(135deg, #1a0000 0%, #2e0a0a 40%, #0a0a0a 100%)' }} />
       <div style={{ position: 'absolute', inset: 0, opacity: .05, backgroundImage: 'repeating-linear-gradient(0deg,transparent,transparent 60px,var(--white) 60px,var(--white) 61px),repeating-linear-gradient(90deg,transparent,transparent 60px,var(--white) 60px,var(--white) 61px)' }} />
       <div style={{ position: 'absolute', top: '-100px', right: '-100px', width: '500px', height: '500px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(230,51,41,.25) 0%, transparent 70%)' }} />
       <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: '4rem' }}>
-        <div style={{ fontFamily: 'var(--font-display)', fontSize: '56px', lineHeight: .95, marginBottom: '1.5rem' }}>
+        <div style={{ fontFamily: 'var(--font-display)', fontSize: '43px', lineHeight: 1.05, marginBottom: '1.5rem' }}>
           {tipo === 'concesionaria'
-            ? <><span>PUBLICÁ TU</span><br /><span>STOCK EN</span><br /><span style={{ color: 'var(--accent)' }}>MINUTOS</span></>
-            : <><span>ENCONTRÁ</span><br /><span>TU PRÓXIMO</span><br /><span style={{ color: 'var(--accent)' }}>VEHÍCULO</span></>}
+            ? <><span>Publicá tu</span><br /><span>stock en</span><br /><span style={{ color: 'var(--accent)' }}>minutos</span></>
+            : <><span>Encontrá</span><br /><span>tu próximo</span><br /><span style={{ color: 'var(--accent)' }}>vehículo</span></>}
         </div>
         <p style={{ fontSize: '15px', color: 'var(--gray4)', maxWidth: '340px', lineHeight: 1.7 }}>
           {tipo === 'concesionaria'
@@ -253,9 +253,9 @@ export function Registro() {
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem' }}>
       <div style={{ maxWidth: '480px', textAlign: 'center' }}>
         <div style={{ width: '72px', height: '72px', borderRadius: '50%', background: 'rgba(74,222,128,0.1)', border: '2px solid rgba(74,222,128,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem' }}>
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#4ade80" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#15803d" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
         </div>
-        <div style={{ fontFamily: 'var(--font-display)', fontSize: '42px', marginBottom: '1rem' }}>
+        <div style={{ fontFamily: 'var(--font-display)', fontSize: '36px', marginBottom: '1rem' }}>
           {necesitaConfirmar ? 'CONFIRMÁ TU EMAIL' : tipo === 'particular' ? 'REGISTRO EXITOSO' : 'SOLICITUD ENVIADA'}
         </div>
         <p style={{ fontSize: '15px', color: 'var(--gray4)', lineHeight: 1.7, marginBottom: '2rem' }}>
@@ -278,10 +278,10 @@ export function Registro() {
       <div style={{ width: '100%', maxWidth: '520px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '3rem 2rem', background: 'var(--black)' }}>
         <div style={{ width: '100%', maxWidth: '420px' }}>
           <VolverInicio />
-          <Link to="/" style={{ fontFamily: 'var(--font-display)', fontSize: '22px', letterSpacing: '3px', display: 'block', marginBottom: '2.5rem' }}>
+          <Link to="/" style={{ fontFamily: 'var(--font-logo)', fontSize: '22px', letterSpacing: '3px', display: 'block', marginBottom: '2.5rem' }}>
             FIORA<span style={{ color: 'var(--accent)' }}> MARKET</span>
           </Link>
-          <div style={{ fontFamily: 'var(--font-display)', fontSize: '36px', lineHeight: 1, marginBottom: '.5rem' }}>TU PERFIL</div>
+          <div style={{ fontFamily: 'var(--font-display)', fontSize: '27px', lineHeight: 1, marginBottom: '.5rem' }}>Tu perfil</div>
           <div style={{ fontSize: '14px', color: 'var(--gray4)', marginBottom: '2.5rem' }}>Registrate como profesional del ecosistema automotor</div>
           <form onSubmit={handleRegisterProfesional}>
             <div className="form-field">
@@ -334,7 +334,7 @@ export function Registro() {
           </form>
           <div style={{ display: 'flex', gap: '8px', justifyContent: 'center', marginTop: '1.5rem' }}>
             <button onClick={() => setTipo('')} style={{ background: 'none', border: 'none', color: 'var(--gray4)', fontSize: '12px', cursor: 'pointer' }}>← Volver</button>
-            <span style={{ color: 'var(--gray3)', fontSize: '12px' }}>·</span>
+            <span style={{ color: '#8a8782', fontSize: '12px' }}>·</span>
             <Link to="/login" style={{ color: 'var(--accent)', fontSize: '12px' }}>Ya tenés cuenta</Link>
           </div>
         </div>
@@ -348,10 +348,10 @@ export function Registro() {
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem', background: 'var(--black)' }}>
       <div style={{ width: '100%', maxWidth: '480px' }}>
         <VolverInicio centrado />
-        <Link to="/" style={{ fontFamily: 'var(--font-display)', fontSize: '22px', letterSpacing: '3px', display: 'block', marginBottom: '3rem', textAlign: 'center' }}>
+        <Link to="/" style={{ fontFamily: 'var(--font-logo)', fontSize: '22px', letterSpacing: '3px', display: 'block', marginBottom: '3rem', textAlign: 'center' }}>
           FIORA<span style={{ color: 'var(--accent)' }}> MARKET</span>
         </Link>
-        <div style={{ fontFamily: 'var(--font-display)', fontSize: '36px', lineHeight: 1, marginBottom: '.75rem', textAlign: 'center' }}>CREAR CUENTA</div>
+        <div style={{ fontFamily: 'var(--font-display)', fontSize: '27px', lineHeight: 1, marginBottom: '.75rem', textAlign: 'center' }}>Crear cuenta</div>
         <div style={{ fontSize: '14px', color: 'var(--gray4)', marginBottom: '3rem', textAlign: 'center' }}>¿Cómo querés registrarte?</div>
         <div style={{ display: 'grid', gap: '1rem' }}>
           <button onClick={() => setTipo('concesionaria')} style={{ background: 'var(--gray1)', border: '1px solid var(--gray2)', borderRadius: 'var(--radius-lg)', padding: '1.5rem 2rem', textAlign: 'left', cursor: 'pointer', transition: 'border .2s' }}
@@ -392,10 +392,10 @@ export function Registro() {
       <div style={{ width: '100%', maxWidth: '520px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '3rem 2rem', background: 'var(--black)' }}>
         <div style={{ width: '100%', maxWidth: '420px' }}>
           <VolverInicio />
-          <Link to="/" style={{ fontFamily: 'var(--font-display)', fontSize: '22px', letterSpacing: '3px', display: 'block', marginBottom: '2.5rem' }}>
+          <Link to="/" style={{ fontFamily: 'var(--font-logo)', fontSize: '22px', letterSpacing: '3px', display: 'block', marginBottom: '2.5rem' }}>
             FIORA<span style={{ color: 'var(--accent)' }}> MARKET</span>
           </Link>
-          <div style={{ fontFamily: 'var(--font-display)', fontSize: '36px', lineHeight: 1, marginBottom: '.5rem' }}>TU CUENTA</div>
+          <div style={{ fontFamily: 'var(--font-display)', fontSize: '27px', lineHeight: 1, marginBottom: '.5rem' }}>Tu cuenta</div>
           <div style={{ fontSize: '14px', color: 'var(--gray4)', marginBottom: '2.5rem' }}>Creá tu perfil de comprador</div>
           <form onSubmit={handleRegisterParticular}>
             <div className="form-field">
@@ -426,7 +426,7 @@ export function Registro() {
           </form>
           <div style={{ display: 'flex', gap: '8px', justifyContent: 'center', marginTop: '1.25rem' }}>
             <button onClick={() => setTipo('')} style={{ background: 'none', border: 'none', color: 'var(--gray4)', fontSize: '12px', cursor: 'pointer' }}>← Volver</button>
-            <span style={{ color: 'var(--gray3)', fontSize: '12px' }}>·</span>
+            <span style={{ color: '#8a8782', fontSize: '12px' }}>·</span>
             <Link to="/login" style={{ color: 'var(--accent)', fontSize: '12px' }}>Ya tenés cuenta</Link>
           </div>
         </div>
@@ -444,7 +444,7 @@ export function Registro() {
       <div style={{ width: '100%', maxWidth: '520px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '3rem 2rem', background: 'var(--black)' }}>
         <div style={{ width: '100%', maxWidth: '420px' }}>
           <VolverInicio />
-          <Link to="/" style={{ fontFamily: 'var(--font-display)', fontSize: '22px', letterSpacing: '3px', display: 'block', marginBottom: '2.5rem' }}>
+          <Link to="/" style={{ fontFamily: 'var(--font-logo)', fontSize: '22px', letterSpacing: '3px', display: 'block', marginBottom: '2.5rem' }}>
             FIORA<span style={{ color: 'var(--accent)' }}> MARKET</span>
           </Link>
 
@@ -452,7 +452,7 @@ export function Registro() {
           <div style={{ display: 'flex', gap: '8px', marginBottom: '2.5rem', alignItems: 'center' }}>
             {[1, 2, 3].map(n => (
               <div key={n} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: paso >= n ? 'var(--accent)' : 'var(--gray2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', fontWeight: 600, color: paso >= n ? 'var(--white)' : 'var(--gray4)', transition: 'all .3s' }}>{n}</div>
+                <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: paso >= n ? 'var(--accent)' : 'var(--gray2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', fontWeight: 600, color: paso >= n ? '#fff' : 'var(--gray4)', transition: 'all .3s' }}>{n}</div>
                 {n < 3 && <div style={{ width: '32px', height: '2px', background: paso > n ? 'var(--accent)' : 'var(--gray2)', transition: 'all .3s' }} />}
               </div>
             ))}
@@ -464,7 +464,7 @@ export function Registro() {
           {/* PASO 1 */}
           {paso === 1 && (
             <div>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: '36px', lineHeight: 1, marginBottom: '2rem' }}>TU CONCESIONARIA</div>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: '27px', lineHeight: 1, marginBottom: '2rem' }}>Tu concesionaria</div>
               <div className="form-field">
                 <label>Nombre de la concesionaria *</label>
                 <input aria-label="Nombre de la concesionaria" type="text" placeholder="Ej: Toyota del Norte" value={form.nombre} onChange={e => setF('nombre', e.target.value)} />
@@ -479,7 +479,7 @@ export function Registro() {
           {/* PASO 2 */}
           {paso === 2 && (
             <div>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: '36px', lineHeight: 1, marginBottom: '2rem' }}>UBICACIÓN</div>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: '27px', lineHeight: 1, marginBottom: '2rem' }}>Ubicación</div>
               <div className="form-field">
                 <label>Ciudad / Provincia *</label>
                 <input aria-label="Ciudad / Provincia" type="text" placeholder="Salta Capital, Salta" value={form.ciudad} onChange={e => setF('ciudad', e.target.value)} />
@@ -494,7 +494,7 @@ export function Registro() {
           {/* PASO 3 */}
           {paso === 3 && (
             <div>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: '36px', lineHeight: 1, marginBottom: '2rem' }}>TU ACCESO</div>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: '27px', lineHeight: 1, marginBottom: '2rem' }}>Tu acceso</div>
               <div className="form-field">
                 <label>Email *</label>
                 <input aria-label="Email" type="email" placeholder="ventas@tuconcesionaria.com.ar" value={form.email} onChange={e => setF('email', e.target.value)} />

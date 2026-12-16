@@ -140,12 +140,12 @@ export default function Panel() {
       {/* SIDEBAR */}
       <div className="panel-sidebar">
         {/* Profile card */}
-        <div style={{ padding: '1.5rem 1.25rem', borderBottom: '1px solid rgba(255,255,255,0.06)', marginBottom: '1rem' }}>
+        <div style={{ padding: '1.5rem 1.25rem', borderBottom: '1px solid rgba(0,0,0,0.06)', marginBottom: '1rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
             {concesionaria?.logo_url ? (
               <img src={concesionaria.logo_url} alt="Logo" style={{ width: '42px', height: '42px', borderRadius: '10px', objectFit: 'cover', border: '1px solid rgba(255,255,255,0.1)' }} />
             ) : (
-              <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(230,51,41,0.15)', border: '1px solid rgba(230,51,41,0.3)', color: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '700', fontSize: '18px', fontFamily: 'var(--font-display)' }}>
+              <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(230,51,41,0.15)', border: '1px solid rgba(230,51,41,0.3)', color: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '700', fontSize: '15px', fontFamily: 'var(--font-display)' }}>
                 {concesionaria?.nombre?.[0]?.toUpperCase()}
               </div>
             )}
@@ -155,12 +155,12 @@ export default function Panel() {
             </div>
           </div>
           <div style={{ display: 'flex', gap: '6px' }}>
-            <div style={{ flex: 1, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '8px', padding: '8px 10px', textAlign: 'center' }}>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: '22px', color: 'var(--white)', lineHeight: 1 }}>{autosActivos}</div>
+            <div style={{ flex: 1, background: 'rgba(0,0,0,0.04)', border: '1px solid rgba(0,0,0,0.07)', borderRadius: '8px', padding: '8px 10px', textAlign: 'center' }}>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: '19px', color: 'var(--white)', lineHeight: 1 }}>{autosActivos}</div>
               <div style={{ fontSize: '9px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginTop: '3px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Activos</div>
             </div>
-            <div style={{ flex: 1, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '8px', padding: '8px 10px', textAlign: 'center' }}>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: '22px', color: noLeidas > 0 ? 'var(--accent)' : 'var(--white)', lineHeight: 1 }}>{noLeidas}</div>
+            <div style={{ flex: 1, background: 'rgba(0,0,0,0.04)', border: '1px solid rgba(0,0,0,0.07)', borderRadius: '8px', padding: '8px 10px', textAlign: 'center' }}>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: '19px', color: noLeidas > 0 ? 'var(--accent)' : 'var(--white)', lineHeight: 1 }}>{noLeidas}</div>
               <div style={{ fontSize: '9px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginTop: '3px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Sin leer</div>
             </div>
           </div>
@@ -182,7 +182,7 @@ export default function Panel() {
         </div>
 
         {/* Footer sidebar */}
-        <div style={{ marginTop: 'auto', padding: '1.25rem', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+        <div style={{ marginTop: 'auto', padding: '1.25rem', borderTop: '1px solid rgba(0,0,0,0.05)' }}>
           <div style={{ fontSize: '10px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', textAlign: 'center', letterSpacing: '0.06em' }}>FIORA MARKET · PANEL</div>
         </div>
       </div>
@@ -191,7 +191,7 @@ export default function Panel() {
       <div className="panel-content">
         {concesionaria && !concesionaria.aprobada && (
           <div role="status" style={{ background: 'rgba(201,168,76,.1)', border: '1px solid rgba(201,168,76,.3)', borderRadius: 'var(--radius-lg)', padding: '1rem 1.25rem', marginBottom: '1.5rem', fontSize: '14px', color: 'var(--gray4)', lineHeight: 1.6 }}>
-            <strong style={{ color: '#c9a84c' }}>Tu concesionaria está en revisión.</strong> Podés cargar tu stock, pero las publicaciones van a quedar pausadas y no se van a ver en el catálogo hasta que la aprobemos.
+            <strong style={{ color: '#a07a1c' }}>Tu concesionaria está en revisión.</strong> Podés cargar tu stock, pero las publicaciones van a quedar pausadas y no se van a ver en el catálogo hasta que la aprobemos.
           </div>
         )}
         {cargaError ? <ErrorState texto="No pudimos cargar los datos del panel. Revisá tu conexión." onRetry={() => { setLoading(true); loadData() }} /> : (
@@ -225,7 +225,7 @@ function Dashboard({ autos, consultas, concesionaria }) {
         <div onClick={() => setConsultaDetalle(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.85)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem' }}>
           <div ref={consultaModalRef} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Detalle de consulta" style={{ background: 'var(--gray1)', borderRadius: 'var(--radius-lg)', padding: '2.5rem', width: '100%', maxWidth: '500px', border: '1px solid var(--gray2)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: '28px' }}>CONSULTA</div>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: '21px' }}>Consulta</div>
               <button aria-label="Cerrar" onClick={() => setConsultaDetalle(null)} style={{ background: 'transparent', border: 'none', color: 'var(--gray4)', fontSize: '24px', cursor: 'pointer' }}>✕</button>
             </div>
             <div style={{ background: 'var(--gray2)', borderRadius: 'var(--radius)', padding: '1.25rem', marginBottom: '1.5rem' }}>
@@ -259,7 +259,7 @@ function Dashboard({ autos, consultas, concesionaria }) {
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '2.5rem', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--accent)', letterSpacing: '.15em', textTransform: 'uppercase', marginBottom: '.5rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent)', marginBottom: '.5rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ display: 'inline-block', width: '6px', height: '6px', borderRadius: '50%', background: 'var(--accent)', boxShadow: '0 0 8px var(--accent)', animation: 'pulse 2s infinite' }} />
             {new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
           </div>
@@ -272,18 +272,18 @@ function Dashboard({ autos, consultas, concesionaria }) {
       <div style={{ borderRadius: 'var(--radius-lg)', padding: '1.25rem 2rem', marginBottom: '2rem', border: '1px solid var(--gray2)', background: 'var(--gray1)', display: 'flex', alignItems: 'center', gap: '2rem', flexWrap: 'wrap' }}>
         <div>
           <div style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--gray4)', textTransform: 'uppercase', letterSpacing: '.1em', marginBottom: '4px' }}>Agencia</div>
-          <div style={{ fontFamily: 'var(--font-display)', fontSize: '22px', color: 'var(--white)' }}>{concesionaria?.nombre}</div>
+          <div style={{ fontFamily: 'var(--font-display)', fontSize: '19px', color: 'var(--white)' }}>{concesionaria?.nombre}</div>
         </div>
         <div style={{ height: '40px', width: '1px', background: 'var(--gray2)' }} />
         <div>
           <div style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--gray4)', textTransform: 'uppercase', letterSpacing: '.1em', marginBottom: '4px' }}>Publicaciones activas</div>
-          <div style={{ fontFamily: 'var(--font-display)', fontSize: '22px', color: 'var(--white)' }}>{autos.filter(a => a.activo).length}</div>
+          <div style={{ fontFamily: 'var(--font-display)', fontSize: '19px', color: 'var(--white)' }}>{autos.filter(a => a.activo).length}</div>
         </div>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '1rem', marginBottom: '3rem' }}>
         {[
-          { label: 'Stock Activo',    val: autos.filter(a => a.activo).length,                                   icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9l-2.3-2.3c-.3-.3-.7-.5-1.2-.5H6c-.5 0-.9.2-1.2.5L2.5 11.1C1.7 11.3 1 12.1 1 13v3c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M5 12h14"/><path d="m7 7 2-4h6l2 4"/></svg>, color: '#4ade80' },
+          { label: 'Stock Activo',    val: autos.filter(a => a.activo).length,                                   icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9l-2.3-2.3c-.3-.3-.7-.5-1.2-.5H6c-.5 0-.9.2-1.2.5L2.5 11.1C1.7 11.3 1 12.1 1 13v3c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M5 12h14"/><path d="m7 7 2-4h6l2 4"/></svg>, color: '#15803d' },
           { label: 'Stock Pausado',   val: autos.filter(a => !a.activo).length,                                  icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>,  color: '#64748b' },
           { label: 'Vistas Totales',  val: autos.reduce((s, a) => s + (a.vistas || 0), 0),                      icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>,  color: '#3b82f6' },
           { label: 'Consultas',       val: consultas.length,                                                     icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>, color: 'var(--accent)' },
@@ -312,9 +312,9 @@ function Dashboard({ autos, consultas, concesionaria }) {
                     <span style={{ fontSize: '12px', color: 'var(--white)', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '75%' }}>
                       {a.marca} {a.modelo} <span style={{ color: 'var(--gray4)', fontWeight: 'normal' }}>{a.anio}</span>
                     </span>
-                    <span style={{ fontFamily: 'var(--font-display)', fontSize: '20px', color: i === 0 ? 'var(--accent)' : 'var(--white)', flexShrink: 0, marginLeft: '8px' }}>{a.vistas || 0}</span>
+                    <span style={{ fontFamily: 'var(--font-display)', fontSize: '17px', color: i === 0 ? 'var(--accent)' : 'var(--white)', flexShrink: 0, marginLeft: '8px' }}>{a.vistas || 0}</span>
                   </div>
-                  <div style={{ background: 'rgba(255,255,255,0.06)', borderRadius: '100px', height: '5px', overflow: 'hidden' }}>
+                  <div style={{ background: 'rgba(0,0,0,0.06)', borderRadius: '100px', height: '5px', overflow: 'hidden' }}>
                     <div style={{ width: `${Math.max(4, ((a.vistas || 0) / maxV) * 100)}%`, height: '100%', background: i === 0 ? 'var(--accent)' : `rgba(230,51,41,${0.5 - i * 0.08})`, borderRadius: '100px', transition: 'width .6s ease' }} />
                   </div>
                 </div>
@@ -336,10 +336,10 @@ function Dashboard({ autos, consultas, concesionaria }) {
               return (
                 <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
                   <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--gray4)', width: '58px', textTransform: 'capitalize' }}>{label}</span>
-                  <div style={{ flex: 1, background: 'rgba(255,255,255,0.06)', borderRadius: '100px', height: '7px', overflow: 'hidden' }}>
+                  <div style={{ flex: 1, background: 'rgba(0,0,0,0.06)', borderRadius: '100px', height: '7px', overflow: 'hidden' }}>
                     <div style={{ width: `${count > 0 ? Math.max(8, (count / max) * 100) : 0}%`, height: '100%', background: 'var(--accent)', borderRadius: '100px', transition: 'width .5s' }} />
                   </div>
-                  <span style={{ fontFamily: 'var(--font-display)', fontSize: '18px', color: count > 0 ? 'var(--white)' : 'var(--gray4)', width: '22px', textAlign: 'right' }}>{count}</span>
+                  <span style={{ fontFamily: 'var(--font-display)', fontSize: '15px', color: count > 0 ? 'var(--white)' : 'var(--gray4)', width: '22px', textAlign: 'right' }}>{count}</span>
                 </div>
               )
             })}
@@ -356,7 +356,7 @@ function Dashboard({ autos, consultas, concesionaria }) {
         )}
       </div>
       {consultas.length === 0
-        ? <div style={{ padding: '3rem', textAlign: 'center', background: 'linear-gradient(135deg,#141414,#0f0f0f)', borderRadius: '12px', color: 'var(--gray4)', border: '1px solid rgba(255,255,255,0.06)' }}>No hay consultas pendientes.</div>
+        ? <div style={{ padding: '3rem', textAlign: 'center', background: '#fff', borderRadius: '12px', color: 'var(--gray4)', border: '1px solid rgba(0,0,0,0.06)' }}>No hay consultas pendientes.</div>
         : <table className="panel-table dashboard-table">
             <thead>
               <tr>
@@ -516,7 +516,7 @@ function MisAutos({ autos, reload, setTab, concesionaria }) {
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.85)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem' }}>
           <div style={{ background: 'var(--gray1)', borderRadius: 'var(--radius-lg)', padding: '2.5rem', width: '100%', maxWidth: '600px', maxHeight: '90vh', overflowY: 'auto', border: '1px solid var(--gray2)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: '32px' }}>EDITAR VEHÍCULO</div>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: '24px' }}>Editar vehículo</div>
               <button aria-label="Cerrar" onClick={() => setEditando(null)} style={{ background: 'transparent', border: 'none', color: 'var(--gray4)', fontSize: '24px', cursor: 'pointer' }}>✕</button>
             </div>
             <div className="form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
@@ -553,8 +553,8 @@ function MisAutos({ autos, reload, setTab, concesionaria }) {
       </div>
 
       {limiteDestacados > 0 && (
-        <div style={{ marginBottom: '1.5rem', padding: '12px 20px', background: 'linear-gradient(135deg, #141414 0%, #0f0f0f 100%)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '12px', display: 'flex', gap: '2rem', fontSize: '12px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)' }}>
-          <span>★ Destacados: <strong style={{ color: destacadosActivos > 0 ? '#c9a84c' : 'var(--white)' }}>{destacadosActivos}</strong> / {limiteDestacados === Infinity ? '∞' : limiteDestacados}</span>
+        <div style={{ marginBottom: '1.5rem', padding: '12px 20px', background: '#fff', border: '1px solid rgba(0,0,0,0.07)', borderRadius: '12px', display: 'flex', gap: '2rem', fontSize: '12px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)' }}>
+          <span>★ Destacados: <strong style={{ color: destacadosActivos > 0 ? '#a07a1c' : 'var(--white)' }}>{destacadosActivos}</strong> / {limiteDestacados === Infinity ? '∞' : limiteDestacados}</span>
           <span>⚡ Urgentes: <strong style={{ color: urgentesActivos > 0 ? 'var(--accent)' : 'var(--white)' }}>{urgentesActivos}</strong> / {limiteDestacados === Infinity ? '∞' : limiteDestacados}</span>
         </div>
       )}
@@ -584,34 +584,34 @@ function MisAutos({ autos, reload, setTab, concesionaria }) {
                       <button onClick={() => toggleDestacado(a)}
                         title={a.destacado ? 'Quitar destacado' : 'Destacar vehículo (incluido en plan o pago)'}
                         style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '5px 11px', borderRadius: '6px', fontSize: '11px', fontWeight: 700, border: `1px solid ${a.destacado ? 'rgba(201,168,76,.5)' : 'rgba(255,255,255,0.1)'}`, cursor: 'pointer', transition: 'all .15s', letterSpacing: '.03em',
-                          background: a.destacado ? 'rgba(201,168,76,.15)' : 'rgba(255,255,255,0.02)',
-                          color: a.destacado ? '#c9a84c' : 'var(--gray4)' }}>
-                        <svg width="11" height="11" viewBox="0 0 24 24" fill={a.destacado ? '#c9a84c' : 'none'} stroke="currentColor" strokeWidth="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                          background: a.destacado ? 'rgba(201,168,76,.15)' : 'rgba(0,0,0,0.02)',
+                          color: a.destacado ? '#a07a1c' : 'var(--gray4)' }}>
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill={a.destacado ? '#a07a1c' : 'none'} stroke="currentColor" strokeWidth="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                         Destacar
                       </button>
                       <button onClick={() => toggleUrgente(a)}
                         title={a.urgente ? 'Quitar urgente' : 'Marcar como urgente'}
                         style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '5px 11px', borderRadius: '6px', fontSize: '11px', fontWeight: 700, border: `1px solid ${a.urgente ? 'rgba(230,51,41,.5)' : 'rgba(255,255,255,0.1)'}`, cursor: 'pointer', transition: 'all .15s', letterSpacing: '.03em',
-                          background: a.urgente ? 'rgba(230,51,41,.15)' : 'rgba(255,255,255,0.02)',
+                          background: a.urgente ? 'rgba(230,51,41,.15)' : 'rgba(0,0,0,0.02)',
                           color: a.urgente ? 'var(--accent)' : 'var(--gray4)' }}>
                         <svg width="11" height="11" viewBox="0 0 24 24" fill={a.urgente ? 'var(--accent)' : 'none'} stroke="currentColor" strokeWidth="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
                         Urgente
                       </button>
                       <button onClick={() => comprar('subir_tope', a, 'Subir al tope · $10.000', `${a.marca} ${a.modelo} vuelve al primer lugar del catálogo.`)}
                         title="Subir al tope del catálogo — $10.000"
-                        style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '5px 11px', borderRadius: '6px', fontSize: '11px', fontWeight: 700, border: '1px solid rgba(255,255,255,0.1)', cursor: 'pointer', transition: 'all .15s', background: 'rgba(255,255,255,0.02)', color: 'var(--gray4)', letterSpacing: '.03em' }}>
+                        style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '5px 11px', borderRadius: '6px', fontSize: '11px', fontWeight: 700, border: '1px solid rgba(255,255,255,0.1)', cursor: 'pointer', transition: 'all .15s', background: 'rgba(0,0,0,0.02)', color: 'var(--gray4)', letterSpacing: '.03em' }}>
                         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
                         Tope
                       </button>
                       {!a.fijado_home ? (
                         <button onClick={() => comprar('fijado_home', a, 'Fijar en el inicio · $25.000', `${a.marca} ${a.modelo} aparece destacado en la página de inicio durante 30 días.`)}
                           title="Fijar en página de inicio — $25.000"
-                          style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '5px 11px', borderRadius: '6px', fontSize: '11px', fontWeight: 700, border: '1px solid rgba(255,255,255,0.1)', cursor: 'pointer', transition: 'all .15s', background: 'rgba(255,255,255,0.02)', color: 'var(--gray4)', letterSpacing: '.03em' }}>
+                          style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '5px 11px', borderRadius: '6px', fontSize: '11px', fontWeight: 700, border: '1px solid rgba(255,255,255,0.1)', cursor: 'pointer', transition: 'all .15s', background: 'rgba(0,0,0,0.02)', color: 'var(--gray4)', letterSpacing: '.03em' }}>
                           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
                           Fijar
                         </button>
                       ) : (
-                        <span style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '5px 11px', borderRadius: '6px', fontSize: '11px', fontWeight: 700, border: '1px solid rgba(74,222,128,.3)', background: 'rgba(74,222,128,.08)', color: '#4ade80', letterSpacing: '.03em' }}>
+                        <span style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '5px 11px', borderRadius: '6px', fontSize: '11px', fontWeight: 700, border: '1px solid rgba(74,222,128,.3)', background: 'rgba(74,222,128,.08)', color: '#15803d', letterSpacing: '.03em' }}>
                           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
                           Fijado
                         </span>
@@ -619,7 +619,7 @@ function MisAutos({ autos, reload, setTab, concesionaria }) {
                     </div>
                   </td>
                   <td style={{ padding: '16px 20px' }}>
-                    <span style={{ padding: '4px 10px', borderRadius: '100px', fontSize: '11px', fontWeight: 600, background: a.activo ? 'rgba(74,222,128,0.1)' : 'rgba(255,255,255,0.05)', color: a.activo ? '#4ade80' : 'var(--gray4)' }}>
+                    <span style={{ padding: '4px 10px', borderRadius: '100px', fontSize: '11px', fontWeight: 600, background: a.activo ? 'rgba(74,222,128,0.1)' : 'rgba(0,0,0,0.05)', color: a.activo ? '#15803d' : 'var(--gray4)' }}>
                       {a.activo ? 'ACTIVO' : 'PAUSADO'}
                     </span>
                   </td>
@@ -698,7 +698,7 @@ function NuevoAuto({ concesionaria, onSuccess }) {
       <div className="panel-page-sub">Ingresá las especificaciones del nuevo vehículo.</div>
 
       <form onSubmit={handleSubmit}>
-        <div style={{ background: 'linear-gradient(135deg, #141414 0%, #0f0f0f 100%)', padding: '2.5rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.07)' }}>
+        <div style={{ background: '#fff', padding: '2.5rem', borderRadius: '12px', border: '1px solid rgba(0,0,0,0.07)' }}>
           <div style={{ marginBottom: '2rem' }}>
             <FotosUploader fotos={fotos} setFotos={setFotos} minimo={5} />
           </div>
@@ -760,7 +760,7 @@ function Consultas({ consultas, reload }) {
         <div onClick={() => setDetalle(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.85)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem' }}>
           <div ref={detalleModalRef} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Detalle de consulta" style={{ background: 'var(--gray1)', borderRadius: 'var(--radius-lg)', padding: '2.5rem', width: '100%', maxWidth: '500px', border: '1px solid var(--gray2)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: '28px' }}>CONSULTA</div>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: '21px' }}>Consulta</div>
               <button aria-label="Cerrar" onClick={() => setDetalle(null)} style={{ background: 'transparent', border: 'none', color: 'var(--gray4)', fontSize: '24px', cursor: 'pointer' }}>✕</button>
             </div>
             <div style={{ background: 'var(--gray2)', borderRadius: 'var(--radius)', padding: '1.25rem', marginBottom: '1.5rem' }}>
@@ -827,7 +827,7 @@ function Consultas({ consultas, reload }) {
       </div>
 
       {consultas.length === 0
-        ? <div style={{ padding: '4rem', textAlign: 'center', background: 'linear-gradient(135deg,#141414,#0f0f0f)', borderRadius: '12px', color: 'var(--gray4)', border: '1px solid rgba(255,255,255,0.06)' }}>
+        ? <div style={{ padding: '4rem', textAlign: 'center', background: '#fff', borderRadius: '12px', color: 'var(--gray4)', border: '1px solid rgba(0,0,0,0.06)' }}>
             <p style={{ fontSize: '15px' }}>Todavía no recibiste consultas.</p>
           </div>
         : <table className="panel-table">
@@ -895,10 +895,10 @@ function Perfil({ concesionaria, onSave }) {
       </div>
       <div className="panel-page-sub">Configuración pública de la identidad de la concesionaria.</div>
 
-      <form onSubmit={handleSave} style={{ background: 'linear-gradient(135deg, #141414 0%, #0f0f0f 100%)', padding: '2.5rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.07)', marginTop: '2rem' }}>
+      <form onSubmit={handleSave} style={{ background: '#fff', padding: '2.5rem', borderRadius: '12px', border: '1px solid rgba(0,0,0,0.07)', marginTop: '2rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '2rem', paddingBottom: '2rem', borderBottom: '1px solid var(--gray2)', marginBottom: '2rem' }}>
           <div style={{ width: '80px', height: '80px', borderRadius: '50%', background: 'var(--gray2)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', border: '2px solid var(--gray3)' }}>
-            {form.logo_url ? <img src={form.logo_url} alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <span style={{ fontSize: '28px', fontWeight: 700, color: 'var(--gray4)', fontFamily: 'var(--font-display)' }}>{form.nombre?.[0]?.toUpperCase() || '?'}</span>}
+            {form.logo_url ? <img src={form.logo_url} alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <span style={{ fontSize: '24px', fontWeight: 700, color: 'var(--gray4)', fontFamily: 'var(--font-display)' }}>{form.nombre?.[0]?.toUpperCase() || '?'}</span>}
           </div>
           <div style={{ flex: 1 }} className="form-field">
             <label style={{ color: 'var(--white)', fontWeight: 'bold' }}>Logo de la Empresa (URL)</label>
@@ -933,7 +933,7 @@ function Perfil({ concesionaria, onSave }) {
         <div className="form-field" style={{ marginTop: '1.5rem' }}><label>Breve Reseña de la Empresa</label><textarea aria-label="Breve Reseña de la Empresa" style={{ height: '100px', resize: 'vertical' }} placeholder="Trayectoria, servicios, métodos de pago..." value={form.descripcion} onChange={e => setF('descripcion', e.target.value)} /></div>
 
         <div style={{ marginTop: '3rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid var(--gray2)', paddingTop: '2rem' }}>
-          <div>{ok && <span style={{ color: '#4ade80', fontSize: '14px', fontWeight: 500 }}>✓ Configuración guardada exitosamente</span>}</div>
+          <div>{ok && <span style={{ color: '#15803d', fontSize: '14px', fontWeight: 500 }}>✓ Configuración guardada exitosamente</span>}</div>
           <button type="submit" className="btn-primary" disabled={loading}>{loading ? 'ACTUALIZANDO...' : 'GUARDAR CONFIGURACIÓN'}</button>
         </div>
       </form>
@@ -960,7 +960,7 @@ function MisPagos({ pagos }) {
     return (
       <div>
         <div className="panel-page-title">Mis Pagos</div>
-        <div style={{ padding: '5rem', textAlign: 'center', background: 'linear-gradient(135deg,#141414,#0f0f0f)', borderRadius: '12px', color: 'var(--gray4)', border: '1px solid rgba(255,255,255,0.06)' }}>
+        <div style={{ padding: '5rem', textAlign: 'center', background: '#fff', borderRadius: '12px', color: 'var(--gray4)', border: '1px solid rgba(0,0,0,0.06)' }}>
           <p style={{ fontSize: '15px' }}>No hay pagos registrados aún.</p>
         </div>
       </div>
@@ -996,7 +996,7 @@ function MisPagos({ pagos }) {
                 ${Number(p.monto).toLocaleString('es-AR')}
               </td>
               <td style={{ padding: '16px 20px' }}>
-                <span style={{ fontSize: '10px', fontWeight: 700, padding: '3px 8px', borderRadius: '100px', background: p.estado === 'approved' ? 'rgba(74,222,128,.15)' : 'rgba(255,255,255,.08)', color: p.estado === 'approved' ? '#4ade80' : 'var(--gray4)', letterSpacing: '.05em' }}>
+                <span style={{ fontSize: '10px', fontWeight: 700, padding: '3px 8px', borderRadius: '100px', background: p.estado === 'approved' ? 'rgba(74,222,128,.15)' : 'rgba(0,0,0,.08)', color: p.estado === 'approved' ? '#15803d' : 'var(--gray4)', letterSpacing: '.05em' }}>
                   {estadoPago(p.estado).toUpperCase()}
                 </span>
               </td>

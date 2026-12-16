@@ -75,7 +75,7 @@ export function ConcesionariaPortada({ c, onUpdate }) {
 
       <div className="conc-hero__pared">
         <LogoMarca c={vista} size={92} className="conc-logo" />
-        <div className="conc-hero__pared-nombre">{vista.nombre?.toUpperCase()}</div>
+        <div className="conc-hero__pared-nombre">{vista.nombre}</div>
       </div>
 
       <div className="conc-hero__scrim" />
@@ -98,7 +98,7 @@ export function ConcesionariaPortada({ c, onUpdate }) {
 
       <div className="conc-hero__top">
         <LogoMarca c={vista} size={56} className="conc-logo" />
-        <span className="conc-hero__top-nombre">{vista.nombre?.toUpperCase()}</span>
+        <span className="conc-hero__top-nombre">{vista.nombre}</span>
       </div>
 
       {esDueno && !abierto && (

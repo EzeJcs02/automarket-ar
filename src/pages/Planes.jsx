@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { setPageMeta } from '../lib/seo'
+import PageHeader from '../components/PageHeader'
 
 const BOOSTS = [
   {
@@ -43,7 +44,7 @@ const PUBLICIDAD = [
   },
 ]
 
-function CheckIcon({ color = '#4ade80' }) {
+function CheckIcon({ color = '#15803d' }) {
   return (
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: '1px' }}>
       <polyline points="20 6 9 17 4 12"/>
@@ -119,37 +120,27 @@ export default function Planes() {
   return (
     <div className="page-wrapper">
 
-      {/* HERO */}
-      <div className="planes-section planes-hero" style={{ position: 'relative', borderBottom: '1px solid var(--gray2)', background: 'linear-gradient(180deg, rgba(230,51,41,.04) 0%, transparent 100%)', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', top: '-100px', right: '-100px', width: '600px', height: '400px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(230,51,41,.08) 0%, transparent 70%)', pointerEvents: 'none' }} />
-        <div style={{ position: 'relative' }}>
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '.18em', color: 'var(--accent)', textTransform: 'uppercase', marginBottom: '1rem' }}>Planes y precios</div>
-          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(40px,6vw,64px)', lineHeight: .95, marginBottom: '1.25rem' }}>
-            VISIBILIDAD<br /><span style={{ color: 'var(--accent)' }}>QUE VENDE</span>
-          </h1>
-          <p style={{ fontSize: '15px', color: 'var(--gray4)', maxWidth: '480px', marginBottom: '2rem', lineHeight: 1.7 }}>
-            Publicaciones de <strong style={{ color: 'var(--white)' }}>30 días</strong> con renovación paga. Sin contratos. Sin permanencia.
-          </p>
-          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-            <div style={{ background: 'rgba(74,222,128,.07)', border: '1px solid rgba(74,222,128,.2)', borderRadius: 'var(--radius-lg)', padding: '.75rem 1.25rem', fontSize: '13px', color: 'var(--gray4)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <CheckIcon /> Compradores particulares — <strong style={{ color: 'var(--white)' }}>GRATIS</strong>
-            </div>
-            <div style={{ background: 'rgba(99,102,241,.07)', border: '1px solid rgba(99,102,241,.25)', borderRadius: 'var(--radius-lg)', padding: '.75rem 1.25rem', fontSize: '13px', color: 'var(--gray4)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#818cf8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-              Profesionales — desde <strong style={{ color: 'var(--white)' }}>$10.000/mes</strong>
-            </div>
+      <PageHeader etiqueta="Planes y precios" titulo={<>Visibilidad <span>que vende</span></>}>
+        <p>Publicaciones de <strong style={{ color: '#fff' }}>30 días</strong> con renovación paga. Sin contratos. Sin permanencia.</p>
+        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+          <div style={{ background: 'rgba(74,222,128,.07)', border: '1px solid rgba(74,222,128,.2)', borderRadius: 'var(--radius-lg)', padding: '.75rem 1.25rem', fontSize: '13px', color: 'var(--gray4)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <CheckIcon /> Compradores particulares — <strong style={{ color: 'var(--white)' }}>Gratis</strong>
+          </div>
+          <div style={{ background: 'rgba(99,102,241,.07)', border: '1px solid rgba(99,102,241,.25)', borderRadius: 'var(--radius-lg)', padding: '.75rem 1.25rem', fontSize: '13px', color: 'var(--gray4)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#818cf8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Profesionales — desde <strong style={{ color: 'var(--white)' }}>$10.000/mes</strong>
           </div>
         </div>
-      </div>
+      </PageHeader>
 
       {/* PLAN INDIVIDUAL */}
       <div className="planes-section" style={{ borderBottom: '1px solid var(--gray2)' }}>
-        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '.15em', color: 'var(--accent)', textTransform: 'uppercase', marginBottom: '1rem' }}>Para compradores / particulares</div>
-        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(24px,4vw,48px)', lineHeight: 1, marginBottom: '2.5rem' }}>PLAN INDIVIDUAL</h2>
+        <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent)', marginBottom: '1rem' }}>Para compradores / particulares</div>
+        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(24px,3vw,36px)', lineHeight: 1, marginBottom: '2.5rem' }}>Plan individual</h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))', gap: '1.5rem', maxWidth: '860px' }}>
           <div className="plan-card plan-card-individual-free" style={{ background: 'var(--gray1)', border: '1px solid rgba(74,222,128,.25)', borderRadius: 'var(--radius-lg)', padding: '2.5rem' }}>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', letterSpacing: '.15em', color: '#4ade80', marginBottom: '.75rem' }}>BASE</div>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: '48px', color: '#4ade80', lineHeight: 1, marginBottom: '1.5rem' }}>GRATIS</div>
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', letterSpacing: '.15em', color: '#15803d', marginBottom: '.75rem' }}>BASE</div>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: '36px', color: '#15803d', lineHeight: 1, marginBottom: '1.5rem' }}>Gratis</div>
             <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 2rem', display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {['Hasta 4 publicaciones activas por 30 días', 'Sin prioridad en resultados', 'Acceso al catálogo completo', 'Consultas directas a agencias', 'Guardado de favoritos'].map(b => (
                 <li key={b} style={{ fontSize: '13px', color: 'var(--gray4)', display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
@@ -174,7 +165,7 @@ export default function Planes() {
                     <div style={{ fontSize: '13px', color: 'var(--white)', fontWeight: 600 }}>{b.nombre}</div>
                     <div style={{ fontSize: '11px', color: 'var(--gray4)', marginTop: '2px' }}>{b.desc}</div>
                   </div>
-                  <div style={{ fontFamily: 'var(--font-display)', fontSize: '16px', color: 'var(--accent)', whiteSpace: 'nowrap', marginLeft: '12px' }}>${b.precio}</div>
+                  <div style={{ fontFamily: 'var(--font-display)', fontSize: '14px', color: 'var(--accent)', whiteSpace: 'nowrap', marginLeft: '12px' }}>${b.precio}</div>
                 </div>
               ))}
             </div>
@@ -191,8 +182,8 @@ export default function Planes() {
 
       {/* PLANES PROFESIONALES */}
       <div className="planes-section" style={{ borderBottom: '1px solid var(--gray2)', background: 'var(--gray1)' }}>
-        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '.15em', color: 'var(--accent)', textTransform: 'uppercase', marginBottom: '1rem' }}>Para gestores, mecánicos, escribanos y más</div>
-        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(24px,4vw,48px)', lineHeight: 1, marginBottom: '.75rem' }}>PLANES PROFESIONALES</h2>
+        <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent)', marginBottom: '1rem' }}>Para gestores, mecánicos, escribanos y más</div>
+        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(24px,3vw,36px)', lineHeight: 1, marginBottom: '.75rem' }}>Planes profesionales</h2>
         <p style={{ fontSize: '14px', color: 'var(--gray4)', marginBottom: '3rem', lineHeight: 1.7, maxWidth: '520px' }}>
           Publicá tu perfil en el directorio de profesionales y conectá con compradores y vendedores de Salta y el NOA.
         </p>
@@ -202,7 +193,7 @@ export default function Planes() {
           <div className="plan-card plan-card-prof-base" style={{ background: 'var(--black)', border: '1px solid var(--gray2)', borderRadius: 'var(--radius-lg)', padding: '2.5rem', display: 'flex', flexDirection: 'column' }}>
             <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', letterSpacing: '.15em', color: 'var(--gray4)', marginBottom: '.75rem' }}>BASE</div>
             <div style={{ marginBottom: '1.5rem' }}>
-              <span style={{ fontFamily: 'var(--font-display)', fontSize: '48px', color: 'var(--white)', lineHeight: 1 }}>$10.000</span>
+              <span style={{ fontFamily: 'var(--font-display)', fontSize: '41px', color: 'var(--white)', lineHeight: 1 }}>$10.000</span>
               <span style={{ fontSize: '13px', color: 'var(--gray4)', marginLeft: '6px' }}>ARS/mes</span>
             </div>
             <div style={{ fontSize: '13px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', paddingBottom: '1.5rem', borderBottom: '1px solid var(--gray2)', marginBottom: '2rem' }}>
@@ -220,7 +211,7 @@ export default function Planes() {
                 </li>
               ))}
               {['Badge Recomendado', 'Prioridad en resultados'].map(b => (
-                <li key={b} style={{ fontSize: '13px', color: 'var(--gray3)', display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
+                <li key={b} style={{ fontSize: '13px', color: '#8a8782', display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
                   <XIcon /> {b}
                 </li>
               ))}
@@ -237,13 +228,13 @@ export default function Planes() {
           {/* Plan Destacado */}
           <div className="plan-card plan-card-prof-dest" style={{ background: 'rgba(201,168,76,.04)', border: '1px solid rgba(201,168,76,.45)', borderRadius: 'var(--radius-lg)', padding: '2.5rem', display: 'flex', flexDirection: 'column', position: 'relative', overflow: 'hidden', boxShadow: '0 0 40px rgba(201,168,76,.08)' }}>
             <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(circle at top center, rgba(201,168,76,.07) 0%, transparent 60%)', pointerEvents: 'none' }} />
-            <div style={{ position: 'absolute', top: '1.5rem', right: '1.5rem', background: '#c9a84c', color: '#000', fontSize: '10px', fontWeight: 800, padding: '4px 10px', borderRadius: '100px', letterSpacing: '.1em' }}>MÁS VISIBLE</div>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', letterSpacing: '.15em', color: '#c9a84c', marginBottom: '.75rem' }}>DESTACADO</div>
+            <div style={{ position: 'absolute', top: '1.5rem', right: '1.5rem', background: '#a07a1c', color: '#000', fontSize: '10px', fontWeight: 800, padding: '4px 10px', borderRadius: '100px', letterSpacing: '.1em' }}>MÁS VISIBLE</div>
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', letterSpacing: '.15em', color: '#a07a1c', marginBottom: '.75rem' }}>DESTACADO</div>
             <div style={{ marginBottom: '1.5rem' }}>
-              <span style={{ fontFamily: 'var(--font-display)', fontSize: '48px', color: 'var(--white)', lineHeight: 1 }}>$20.000</span>
+              <span style={{ fontFamily: 'var(--font-display)', fontSize: '41px', color: 'var(--white)', lineHeight: 1 }}>$20.000</span>
               <span style={{ fontSize: '13px', color: 'var(--gray4)', marginLeft: '6px' }}>ARS/mes</span>
             </div>
-            <div style={{ fontSize: '13px', color: '#c9a84c', fontFamily: 'var(--font-mono)', paddingBottom: '1.5rem', borderBottom: '1px solid rgba(201,168,76,.2)', marginBottom: '2rem' }}>
+            <div style={{ fontSize: '13px', color: '#a07a1c', fontFamily: 'var(--font-mono)', paddingBottom: '1.5rem', borderBottom: '1px solid rgba(201,168,76,.2)', marginBottom: '2rem' }}>
               Primero en tu categoría
             </div>
             <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 2rem', display: 'flex', flexDirection: 'column', gap: '12px', flex: 1 }}>
@@ -255,13 +246,13 @@ export default function Planes() {
                 '30 días de vigencia',
               ].map(b => (
                 <li key={b} style={{ fontSize: '13px', color: 'var(--gray4)', display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                  <CheckIcon color="#c9a84c" /> {b}
+                  <CheckIcon color="#a07a1c" /> {b}
                 </li>
               ))}
             </ul>
             <button
               onClick={() => handlePlanProfesional('plan_profesional_destacado')}
-              style={{ width: '100%', padding: '14px', borderRadius: 'var(--radius)', fontSize: '13px', fontWeight: 700, cursor: 'pointer', border: 'none', background: 'linear-gradient(135deg, #b8860b, #c9a84c)', color: '#000', transition: 'opacity .2s' }}
+              style={{ width: '100%', padding: '14px', borderRadius: 'var(--radius)', fontSize: '13px', fontWeight: 700, cursor: 'pointer', border: 'none', background: 'linear-gradient(135deg, #b8860b, #a07a1c)', color: '#000', transition: 'opacity .2s' }}
               onMouseEnter={e => e.currentTarget.style.opacity = '.85'}
               onMouseLeave={e => e.currentTarget.style.opacity = '1'}>
               {profesional ? 'Contratar con MercadoPago →' : 'Registrarme como profesional →'}
@@ -272,15 +263,15 @@ export default function Planes() {
 
       {/* BOOSTS */}
       <div className="planes-section" style={{ borderBottom: '1px solid var(--gray2)', background: 'var(--gray1)' }}>
-        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '.15em', color: 'var(--accent)', textTransform: 'uppercase', marginBottom: '1rem' }}>Complementos</div>
-        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(24px,4vw,48px)', lineHeight: 1, marginBottom: '.75rem' }}>DESTACADOS Y BOOSTS</h2>
+        <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent)', marginBottom: '1rem' }}>Complementos</div>
+        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(24px,3vw,36px)', lineHeight: 1, marginBottom: '.75rem' }}>Destacados y boosts</h2>
         <p style={{ fontSize: '14px', color: 'var(--gray4)', marginBottom: '3rem', lineHeight: 1.7 }}>Aumentá la visibilidad de tus publicaciones más allá de tu plan.</p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1px', background: 'var(--gray2)' }}>
           {BOOSTS.map(b => (
             <div key={b.nombre} className="boost-card" style={{ background: 'var(--black)', padding: '2rem' }}>
               <div style={{ color: 'var(--accent)', marginBottom: '1.25rem' }}>{b.icon}</div>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: '20px', color: 'var(--white)', marginBottom: '6px' }}>{b.nombre}</div>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: '30px', color: 'var(--accent)', marginBottom: '1rem', lineHeight: 1 }}>${b.precio}</div>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: '17px', color: 'var(--white)', marginBottom: '6px' }}>{b.nombre}</div>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: '26px', color: 'var(--accent)', marginBottom: '1rem', lineHeight: 1 }}>${b.precio}</div>
               <div style={{ fontSize: '13px', color: 'var(--gray4)', lineHeight: 1.7, marginBottom: '1.5rem' }}>{b.desc}</div>
               <button
                 onClick={handleBoost}
@@ -296,15 +287,15 @@ export default function Planes() {
 
       {/* PUBLICIDAD */}
       <div className="planes-section" style={{ borderBottom: '1px solid var(--gray2)' }}>
-        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '.15em', color: 'var(--accent)', textTransform: 'uppercase', marginBottom: '1rem' }}>Publicidad</div>
-        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(22px,4vw,48px)', lineHeight: 1, marginBottom: '.75rem' }}>PUBLICIDAD EN LA PLATAFORMA</h2>
+        <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent)', marginBottom: '1rem' }}>Publicidad</div>
+        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(24px,3vw,36px)', lineHeight: 1, marginBottom: '.75rem' }}>Publicidad en la plataforma</h2>
         <p style={{ fontSize: '14px', color: 'var(--gray4)', marginBottom: '3rem', lineHeight: 1.7 }}>Espacios exclusivos dentro de FIORA MARKET para máxima exposición.</p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))', gap: '1.5rem' }}>
           {PUBLICIDAD.map(p => (
             <div key={p.nombre} className="plan-card pub-card" style={{ background: 'var(--gray1)', border: '1px solid var(--gray2)', borderRadius: 'var(--radius-lg)', padding: '2.5rem' }}>
               <div style={{ color: 'var(--accent)', marginBottom: '1.25rem' }}>{p.icon}</div>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: '22px', color: 'var(--white)', marginBottom: '8px' }}>{p.nombre}</div>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: '36px', color: 'var(--accent)', marginBottom: '1rem', lineHeight: 1 }}>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: '19px', color: 'var(--white)', marginBottom: '8px' }}>{p.nombre}</div>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: '31px', color: 'var(--accent)', marginBottom: '1rem', lineHeight: 1 }}>
                 ${p.precio}<span style={{ fontSize: '14px', color: 'var(--gray4)', marginLeft: '6px' }}>/mes</span>
               </div>
               <div style={{ fontSize: '13px', color: 'var(--gray4)', lineHeight: 1.7, marginBottom: '2rem' }}>{p.desc}</div>
@@ -327,8 +318,8 @@ export default function Planes() {
       <div className="planes-section planes-cta" style={{ textAlign: 'center', background: 'var(--black)', position: 'relative', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', bottom: '-100px', left: '50%', transform: 'translateX(-50%)', width: '600px', height: '400px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(230,51,41,.08) 0%, transparent 70%)', pointerEvents: 'none' }} />
         <div style={{ position: 'relative' }}>
-          <div style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(32px,5vw,72px)', lineHeight: 1, marginBottom: '1.5rem' }}>
-            ¿LISTO PARA<br /><span style={{ color: 'var(--accent)' }}>EMPEZAR?</span>
+          <div style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(24px,3.8vw,55px)', lineHeight: 1, marginBottom: '1.5rem' }}>
+            ¿Listo para<br /><span style={{ color: 'var(--accent)' }}>empezar?</span>
           </div>
           <p style={{ fontSize: '16px', color: 'var(--gray4)', marginBottom: '2.5rem', maxWidth: '480px', margin: '0 auto 2.5rem', lineHeight: 1.7 }}>
             Creá tu cuenta y empezá a vender hoy mismo.
@@ -348,9 +339,6 @@ export default function Planes() {
         .planes-section {
           padding: 5rem 4rem;
         }
-        .planes-hero {
-          padding: 6rem 4rem;
-        }
         .planes-cta {
           padding: 6rem 4rem;
         }
@@ -367,11 +355,11 @@ export default function Planes() {
             border-color: rgba(74,222,128,.6) !important;
           }
           .plan-card-individual-extra:hover {
-            box-shadow: 0 16px 48px rgba(0,0,0,.4);
+            box-shadow: 0 16px 40px rgba(0,0,0,.1);
             border-color: var(--gray3) !important;
           }
           .plan-card-prof-base:hover {
-            box-shadow: 0 16px 48px rgba(0,0,0,.5);
+            box-shadow: 0 16px 40px rgba(0,0,0,.1);
             border-color: var(--gray3) !important;
           }
           .plan-card-prof-dest:hover {
@@ -382,7 +370,7 @@ export default function Planes() {
             transition: background 0.2s ease, transform 0.2s ease;
           }
           .boost-card:hover {
-            background: #111 !important;
+            background: var(--gray1) !important;
             transform: translateY(-4px);
           }
           .pub-card:hover {
@@ -395,9 +383,6 @@ export default function Planes() {
           .planes-section {
             padding: 3rem 1.25rem !important;
           }
-          .planes-hero {
-            padding: 3.5rem 1.25rem !important;
-          }
           .planes-cta {
             padding: 3.5rem 1.25rem !important;
           }
@@ -406,9 +391,6 @@ export default function Planes() {
         @media (max-width: 768px) and (min-width: 641px) {
           .planes-section {
             padding: 4rem 2rem !important;
-          }
-          .planes-hero {
-            padding: 4.5rem 2rem !important;
           }
           .planes-cta {
             padding: 4.5rem 2rem !important;

@@ -84,7 +84,7 @@ export default function FotosUploader({ fotos, setFotos, minimo = 0 }) {
       onDrop={onDrop}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '10px', gap: '1rem', flexWrap: 'wrap' }}>
         <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--white)' }}>FOTOS</div>
-        <div style={{ fontSize: '12px', color: faltan ? 'var(--gray4)' : '#4ade80' }} aria-live="polite">
+        <div style={{ fontSize: '12px', color: faltan ? 'var(--gray4)' : '#15803d' }} aria-live="polite">
           {fotos.length} foto{fotos.length !== 1 ? 's' : ''}{minimo ? ` · mínimo ${minimo}` : ''}{minimo && !faltan ? ' ✓' : ''}
         </div>
       </div>
@@ -133,7 +133,7 @@ export default function FotosUploader({ fotos, setFotos, minimo = 0 }) {
         )}
       </label>
 
-      {error && <div role="alert" style={{ fontSize: '13px', color: '#f87171', marginTop: '8px', lineHeight: 1.5 }}>{error}</div>}
+      {error && <div role="alert" style={{ fontSize: '13px', color: '#dc2626', marginTop: '8px', lineHeight: 1.5 }}>{error}</div>}
     </div>
   )
 }

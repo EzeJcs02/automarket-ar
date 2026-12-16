@@ -40,8 +40,8 @@ export default function Arrepentimiento() {
   return (
     <div className="responsive-section" style={{ background: 'var(--black)', minHeight: '100vh', padding: '8rem 4rem 4rem', color: 'var(--white)' }}>
       <div style={{ maxWidth: '600px', margin: '0 auto' }}>
-        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '.2em', color: 'var(--accent)', textTransform: 'uppercase', marginBottom: '1rem' }}>Legal</div>
-        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '42px', marginBottom: '1rem' }}>BOTÓN DE ARREPENTIMIENTO</h1>
+        <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent)', marginBottom: '1rem' }}>Legal</div>
+        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '32px', marginBottom: '1rem' }}>Botón de arrepentimiento</h1>
         <p style={{ color: 'var(--gray4)', lineHeight: '1.7', marginBottom: '3rem' }}>
           De acuerdo a la Resolución 424/2020, tenés derecho a revocar la aceptación de tu compra o reserva dentro de los 10 días computados a partir de la celebración del contrato. Completá el formulario y nos contactaremos a la brevedad.
         </p>
@@ -49,7 +49,7 @@ export default function Arrepentimiento() {
         {enviado ? (
           <div style={{ background: 'rgba(26,122,74,0.1)', border: '1px solid #1a7a4a', padding: '2.5rem', borderRadius: 'var(--radius-lg)', textAlign: 'center' }}>
             <div style={{ fontSize: '40px', marginBottom: '1rem' }}>✅</div>
-            <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '24px', marginBottom: '.75rem' }}>Solicitud registrada</h3>
+            <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '18px', marginBottom: '.75rem' }}>Solicitud registrada</h3>
             <p style={{ color: 'var(--gray4)', lineHeight: 1.7 }}>
               Hemos registrado tu solicitud y te enviamos un comprobante a{' '}
               <strong style={{ color: 'var(--white)' }}>{form.email}</strong>.{' '}
@@ -130,7 +130,7 @@ export default function Arrepentimiento() {
                 value={form.monto_pagado}
                 onChange={e => setF('monto_pagado', e.target.value)}
               />
-              <p style={{ fontSize: '11px', color: 'var(--gray3)', marginTop: '6px' }}>
+              <p style={{ fontSize: '11px', color: '#8a8782', marginTop: '6px' }}>
                 Si lo recordás, indicá el importe pagado para agilizar el reembolso.
               </p>
             </div>
@@ -152,7 +152,7 @@ export default function Arrepentimiento() {
               {enviando ? 'Enviando...' : 'Solicitar cancelación'}
             </button>
 
-            <p style={{ fontSize: '11px', color: 'var(--gray3)', textAlign: 'center', margin: 0, lineHeight: 1.6 }}>
+            <p style={{ fontSize: '11px', color: '#8a8782', textAlign: 'center', margin: 0, lineHeight: 1.6 }}>
               Al enviar este formulario, tu solicitud queda registrada con fecha y hora conforme a la Res. 424/2020 de la Secretaría de Comercio Interior.
             </p>
           </form>

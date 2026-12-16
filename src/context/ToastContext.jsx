@@ -4,10 +4,10 @@ const ToastContext = createContext(null)
 
 const ICONS = { success: '✓', error: '✕', info: 'ℹ', warning: '⚠' }
 const COLORS = {
-  success: { bg: '#0d2318', border: 'rgba(74,222,128,.3)', text: '#4ade80' },
-  error:   { bg: '#2a0d0d', border: 'rgba(230,51,41,.4)',  text: '#f87171' },
+  success: { bg: '#ecfdf3', border: '#86efac', text: '#166534' },
+  error:   { bg: '#fef2f2', border: '#fca5a5', text: '#b91c1c' },
   info:    { bg: 'var(--gray1)', border: 'var(--gray2)',   text: 'var(--white)' },
-  warning: { bg: '#241a05', border: 'rgba(201,168,76,.4)', text: '#c9a84c' },
+  warning: { bg: '#fffbeb', border: '#fcd34d', text: '#92400e' },
 }
 
 export function ToastProvider({ children }) {

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 
 const Section = ({ num, title, children }) => (
   <section style={{ marginBottom: '3rem' }}>
-    <h2 style={{ color: 'var(--accent)', fontSize: '13px', fontFamily: 'var(--font-mono)', letterSpacing: '.15em', textTransform: 'uppercase', marginBottom: '1rem' }}>
+    <h2 style={{ color: 'var(--accent)', fontSize: '13px', marginBottom: '1rem' }}>
       {num}. {title}
     </h2>
     <div style={{ color: 'var(--gray4)', lineHeight: '1.9', fontSize: '15px' }}>{children}</div>
@@ -16,11 +16,11 @@ export default function Legales() {
   return (
     <div style={{ background: 'var(--black)', minHeight: '100vh', padding: '6rem 1.5rem 4rem' }}>
       <div style={{ maxWidth: '780px', margin: '0 auto' }}>
-        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--accent)', letterSpacing: '.15em', textTransform: 'uppercase', marginBottom: '1rem' }}>
+        <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent)', marginBottom: '1rem' }}>
           Información legal
         </div>
-        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(36px,6vw,64px)', lineHeight: 1, marginBottom: '1rem' }}>
-          TÉRMINOS Y<br />CONDICIONES
+        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(27px,4.6vw,49px)', lineHeight: 1, marginBottom: '1rem' }}>
+          Términos y<br />condiciones
         </h1>
         <p style={{ color: 'var(--gray4)', fontSize: '13px', marginBottom: '4rem' }}>
           Última actualización: abril 2026 · FIORA MARKET — Salta, Argentina
@@ -67,11 +67,11 @@ export default function Legales() {
         </Section>
 
         <div style={{ borderTop: '1px solid var(--gray2)', paddingTop: '4rem', marginTop: '2rem' }}>
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--accent)', letterSpacing: '.15em', textTransform: 'uppercase', marginBottom: '1rem' }}>
+          <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent)', marginBottom: '1rem' }}>
             Información legal
           </div>
-          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(28px,5vw,48px)', lineHeight: 1, marginBottom: '3rem' }}>
-            POLÍTICA DE<br />PRIVACIDAD
+          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(24px,3.8vw,36px)', lineHeight: 1, marginBottom: '3rem' }}>
+            Política de<br />privacidad
           </h2>
         </div>
 

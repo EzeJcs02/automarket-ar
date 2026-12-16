@@ -13,7 +13,7 @@ function Marca() {
 }
 
 // Pantalla partida: panel oscuro con foto a la izquierda (sólo escritorio) y el formulario a la derecha.
-function AuthLayout({ titulo, texto, puntos, children }) {
+export function AuthLayout({ titulo, texto, puntos, children }) {
   return (
     <div className="auth">
       <aside className="auth-lado zona-oscura" aria-hidden="true">

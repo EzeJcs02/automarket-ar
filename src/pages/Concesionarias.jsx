@@ -1,6 +1,7 @@
 ﻿import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { linkWhatsapp } from '../lib/whatsapp'
 import { Skeleton, PanelSkeleton, EmptyState } from '../components/Estados'
 import { useAuth } from '../context/AuthContext'
 import { setPageMeta, resetMeta } from '../lib/seo'
@@ -28,7 +29,7 @@ const IconoPin = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="non
 const IconoCheck = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>
 const IconoWa = () => <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.99 0C5.37 0 0 5.373 0 12c0 2.117.554 4.104 1.523 5.83L.057 23.998l6.306-1.654A11.954 11.954 0 0011.99 24C18.627 24 24 18.627 24 12S18.627 0 11.99 0zm.01 21.818a9.818 9.818 0 01-5.002-1.368l-.36-.214-3.733.979 1-3.64-.234-.374a9.818 9.818 0 119.33 4.617z" /></svg>
 
-const waLink = c => `https://wa.me/${c.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent('Hola! Vi su concesionaria en FIORA MARKET')}`
+const waLink = c => linkWhatsapp(c.whatsapp, 'Hola! Vi su concesionaria en FIORA MARKET')
 
 export function Concesionarias() {
   const [lista, setLista] = useState([])
@@ -266,7 +267,7 @@ export function ConcesionariaDetalle() {
           <div className="conc-datos__btns">
             {c.whatsapp && (
               <a className="conc-chip conc-chip--wa" target="_blank" rel="noopener noreferrer"
-                href={`https://wa.me/${c.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent('Hola! Vi su concesionaria en FIORA MARKET')}`}>
+                href={linkWhatsapp(c.whatsapp, 'Hola! Vi su concesionaria en FIORA MARKET')}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M11.99 0C5.37 0 0 5.373 0 12c0 2.117.554 4.104 1.523 5.83L.057 23.998l6.306-1.654A11.954 11.954 0 0011.99 24C18.627 24 24 18.627 24 12S18.627 0 11.99 0zm.01 21.818a9.818 9.818 0 01-5.002-1.368l-.36-.214-3.733.979 1-3.64-.234-.374a9.818 9.818 0 119.33 4.617z" /></svg>
                 WhatsApp
               </a>

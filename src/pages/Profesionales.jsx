@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { linkWhatsapp } from '../lib/whatsapp'
 import { Skeleton } from '../components/Estados'
 import { setPageMeta } from '../lib/seo'
 import { GuiaBoton } from '../components/GuiaModal'
@@ -60,7 +61,7 @@ function ProfesionalCard({ p, i }) {
   const categoria = CATEGORIAS.find(c => c.id === p.categoria)
   const catColor = categoria?.color || COLORS[i % COLORS.length]
   const waLink = p.whatsapp
-    ? `https://wa.me/${p.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent('Hola, te contacto desde Fiora Market.')}`
+    ? linkWhatsapp(p.whatsapp, 'Hola, te contacto desde Fiora Market.')
     : null
 
   return (

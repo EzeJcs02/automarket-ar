@@ -463,29 +463,45 @@ body.is-scrolling::-webkit-scrollbar-thumb { background: var(--accent); }
   .panel-content { padding: 1.5rem !important; }
 }
 
-/* AutoDetalle desktop grid */
+/* ── FICHA DEL VEHÍCULO ─────────────────────────────────────── */
+.ad-volver { padding-top: 20px; padding-bottom: 4px; }
+.ad-volver__btn { background: none; border: 0; padding: 0; font-family: var(--font-body); font-size: 14px; font-weight: 600; color: var(--gray4); cursor: pointer; }
+.ad-volver__btn:hover { color: var(--white); }
 .autodetalle-layout {
-  display: grid;
-  grid-template-columns: 1fr 420px;
-  min-width: 0;
+  max-width: 1280px; margin: 0 auto; padding: 16px 32px 56px;
+  display: grid; grid-template-columns: minmax(0, 1fr) 400px; column-gap: 40px;
+  grid-template-areas: "fotos lado" "detalles lado";
+  align-items: start;
 }
-.autodetalle-photos { min-width: 0; }
-.autodetalle-sidebar { min-width: 0; }
+.autodetalle-photos { grid-area: fotos; min-width: 0; }
+.autodetalle-sidebar { grid-area: lado; min-width: 0; }
+.autodetalle-detalles { grid-area: detalles; min-width: 0; }
+@media (min-width: 901px) and (min-height: 860px) {
+  .autodetalle-sidebar { position: sticky; top: 84px; }
+}
+.ad-pill { display: inline-block; background: #141414; color: #fff; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 100px; }
+.ad-titulo { font-family: var(--font-display); font-weight: 800; font-size: clamp(26px, 2.6vw, 34px); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 18px; overflow-wrap: anywhere; }
+.ad-caja { border: 1px solid var(--gray2); border-radius: 18px; padding: 20px; margin-bottom: 14px; box-shadow: 0 8px 24px rgba(20,20,20,.06); }
+.ad-precio { font-family: var(--font-display); font-weight: 800; font-size: 34px; line-height: 1; letter-spacing: -0.02em; color: var(--white); }
+.ad-btn-principal { width: 100%; padding: 15px 20px; font-size: 16px; }
+.ad-enlace { display: block; text-align: center; margin-top: 12px; font-size: 13.5px; color: var(--gray4); text-decoration: none; }
+.ad-enlace:hover { color: var(--white); text-decoration: underline; }
+.ad-vendedor { display: flex; align-items: center; gap: 12px; background: var(--gray1); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; color: var(--white); text-decoration: none; }
+a.ad-vendedor:hover { background: var(--gray2); }
+.ad-compartir { flex: 1; padding: 8px 12px; border: 1px solid var(--gray2); background: var(--black); color: var(--white); border-radius: 100px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: var(--font-body); }
+.ad-compartir:hover { border-color: var(--gray3); }
+.ad-subtitulo { font-weight: 700; font-size: 15px; margin-bottom: 12px; }
+.ad-seccion { font-family: var(--font-display); font-weight: 800; font-size: 22px; letter-spacing: -0.01em; margin: 36px 0 14px; }
+.ad-consulta { margin-top: 36px; border: 1px solid var(--gray2); border-radius: 18px; padding: 24px; scroll-margin-top: 90px; }
 
-/* AutoDetalle — stacks on mobile */
 @media (max-width: 900px) {
-  .autodetalle-layout {
-    display: block !important;
-  }
-  .autodetalle-sidebar {
-    position: static !important;
-    height: auto !important;
-    width: 100% !important;
-    border-left: none !important;
-    border-top: 1px solid var(--gray2);
-    padding: 1.5rem !important;
-  }
-  .autodetalle-photos { padding: 1rem !important; }
+  .autodetalle-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "fotos" "lado" "detalles"; padding: 12px 16px 40px; }
+  .autodetalle-sidebar { margin-top: 20px; }
+  .ad-volver { padding-top: 14px; }
+}
+@media (max-width: 640px) {
+  .ad-consulta { padding: 18px; }
+  .ad-consulta .form-grid { grid-template-columns: 1fr !important; }
 }
 
 /* ── RESPONSIVE SECTION UTILITY ─────────────────────────────── */

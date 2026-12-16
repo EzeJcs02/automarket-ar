@@ -24,8 +24,8 @@ export function DetalleSkeleton() {
   return (
     <div aria-busy="true" aria-live="polite" className="autodetalle-layout" style={{ padding: '2rem 0' }}>
       <span className="sr-only">Cargando…</span>
-      <Skeleton h="clamp(200px, 45vw, 450px)" r="12px" />
-      <div>
+      <div className="autodetalle-photos"><Skeleton h="clamp(200px, 45vw, 450px)" r="12px" /></div>
+      <div className="autodetalle-sidebar">
         <Skeleton w="30%" h={12} style={{ marginBottom: 12 }} />
         <Skeleton w="80%" h={36} style={{ marginBottom: 16 }} />
         <Skeleton w="50%" h={28} style={{ marginBottom: 24 }} />

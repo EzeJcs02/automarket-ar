@@ -1,6 +1,7 @@
-﻿import { useEffect } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { setPageMeta } from '../lib/seo'
+import { supabase } from '../lib/supabase'
 import PageHeader from '../components/PageHeader'
 
 const PLANES_PUB = [
@@ -35,20 +36,32 @@ const PLANES_PUB = [
 ]
 
 export default function PublicitateAqui() {
+  // Números reales de la plataforma, leídos en vivo (no cifras de ejemplo).
+  const [stock, setStock] = useState(null)
+  useEffect(() => {
+    Promise.all([
+      supabase.from('autos').select('id', { count: 'exact', head: true }).eq('activo', true),
+      supabase.from('concesionarias').select('id', { count: 'exact', head: true }).eq('aprobada', true),
+    ]).then(([rAutos, rConc]) => {
+      if (rAutos.error || rConc.error) return
+      setStock({ autos: rAutos.count ?? 0, agencias: rConc.count ?? 0 })
+    })
+  }, [])
+
   useEffect(() => { setPageMeta({ title: 'Publicitá aquí', description: 'Anunciá tu negocio frente a quienes buscan vehículos en Salta y el NOA. Banners laterales, inferiores y premium en FIORA MARKET.', path: '/publicitate' }) }, [])
 
   return (
     <div className="page-wrapper">
-      <PageHeader etiqueta="Publicidad" titulo="Llegá a miles de compradores">
-        <p>FIORA MARKET es el marketplace de vehículos líder en el NOA. Anunciá tu negocio — taller, lubricentro, seguro, concesionaria — frente a compradores activos.</p>
-        <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>
-          {[['10.000+', 'Visitas mensuales'], ['500+', 'Vehículos publicados'], ['300+', 'Consultas por mes']].map(([num, label]) => (
+      <PageHeader etiqueta="Publicidad" titulo="Llegá a los que buscan auto en Salta">
+        <p>FIORA MARKET es el marketplace de autos y motos de agencias de Salta y el NOA. Anunciá tu negocio — taller, lubricentro, seguro, concesionaria — frente a gente que está buscando vehículo.</p>
+        {stock && <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>
+          {[[stock.autos, 'Vehículos publicados hoy'], [stock.agencias, `Agencia${stock.agencias !== 1 ? 's' : ''} verificada${stock.agencias !== 1 ? 's' : ''}`]].map(([num, label]) => (
             <div key={label} style={{ background: 'var(--gray1)', border: '1px solid var(--gray2)', borderRadius: 'var(--radius-lg)', padding: '1.5rem 2rem' }}>
               <div style={{ fontFamily: 'var(--font-display)', fontSize: '34px', color: 'var(--accent)', lineHeight: 1 }}>{num}</div>
               <div style={{ fontSize: '13px', color: 'var(--gray4)', marginTop: '4px' }}>{label}</div>
             </div>
           ))}
-        </div>
+        </div>}
       </PageHeader>
 
       {/* PLANES */}

@@ -2,6 +2,7 @@
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { linkWhatsapp } from '../lib/whatsapp'
+import CarCard from '../components/CarCard'
 import { Skeleton, PanelSkeleton, EmptyState } from '../components/Estados'
 import { useAuth } from '../context/AuthContext'
 import { setPageMeta, resetMeta } from '../lib/seo'
@@ -174,6 +175,10 @@ function Fotos({ stock }) {
   )
 }
 
+const Estrellas = ({ n }) => (
+  <span className="conc-estrellas" role="img" aria-label={`${n} de 5 estrellas`}>{'★'.repeat(n)}<span>{'★'.repeat(5 - n)}</span></span>
+)
+
 export function ConcesionariaDetalle() {
   const navigate = useNavigate()
   const { user } = useAuth()
@@ -232,175 +237,156 @@ export function ConcesionariaDetalle() {
 
   const promedioRating = resenas.length > 0 ? (resenas.reduce((s, r) => s + r.rating, 0) / resenas.length).toFixed(1) : null
 
-  function formatPrice(n) {
-    if (!n) return 'Consultar'
-    return '$' + Number(n).toLocaleString('es-AR')
-  }
 
   if (loading) return <div className="page-wrapper"><div className="responsive-section" style={{ padding: '2.5rem 4rem' }}><PanelSkeleton stats={0} filas={4} /></div></div>
   if (!c) return <div className="page-wrapper"><div className="responsive-section" style={{ padding: '4rem' }}><EmptyState titulo="Concesionaria no encontrada" texto="Puede que ya no esté disponible en FIORA MARKET." accion="Ver concesionarias" to="/concesionarias" /></div></div>
 
+  const nuevos = autos.filter(a => a.tipo === 'nuevo').length
+  const usados = autos.filter(a => a.tipo === 'usado').length
+  const waHref = linkWhatsapp(c.whatsapp || c.telefono, 'Hola! Vi su concesionaria en FIORA MARKET')
+
   return (
     <div className="page-wrapper">
       {/* VOLVER */}
-      <div className="responsive-section" style={{ padding: '1.5rem 4rem', borderBottom: '1px solid var(--gray2)' }}>
-        <button onClick={() => navigate('/concesionarias')} style={{ fontSize: '13px', color: 'var(--gray4)', cursor: 'pointer', fontFamily: 'var(--font-mono)', letterSpacing: '.05em', background: 'none', border: 'none', padding: 0 }}
-          onMouseEnter={e => e.currentTarget.style.color = 'var(--white)'}
-          onMouseLeave={e => e.currentTarget.style.color = 'var(--gray4)'}>
-          ← Volver a concesionarias
-        </button>
+      <div className="cat-contenedor ad-volver">
+        <button onClick={() => navigate('/concesionarias')} className="ad-volver__btn">← Volver a concesionarias</button>
       </div>
 
       {/* PORTADA PERSONALIZABLE */}
       <ConcesionariaPortada key={c.id} c={c} onUpdate={datos => setC(prev => ({ ...prev, ...datos }))} />
 
       {/* DATOS DE CONTACTO + MÉTRICAS */}
-      <div className="conc-datos responsive-section">
-        <div className="conc-datos__contacto">
-          {(c.direccion || c.ciudad) && (
-            <div className="conc-datos__dir">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={colorDe(c)} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" /><circle cx="12" cy="10" r="3" /></svg>
-              {[c.direccion, c.ciudad].filter(Boolean).join(', ')}
+      <div className="conc-datos">
+        <div className="cat-contenedor conc-datos__fila">
+          <div className="conc-datos__contacto">
+            {(c.direccion || c.ciudad) && (
+              <div className="conc-datos__dir">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke={colorDe(c)} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" /><circle cx="12" cy="10" r="3" /></svg>
+                {[c.direccion, c.ciudad].filter(Boolean).join(', ')}
+              </div>
+            )}
+            {c.descripcion && <p className="conc-datos__desc">{c.descripcion}</p>}
+            <div className="conc-datos__btns">
+              {waHref && (
+                <a className="pill-btn pill-btn--wa" target="_blank" rel="noopener noreferrer" href={waHref}>
+                  <IconoWa />
+                  WhatsApp
+                </a>
+              )}
+              {c.telefono && <a className="pill-btn pill-btn--borde" href={`tel:${c.telefono.replace(/[^\d+]/g, '')}`}>Llamar · {c.telefono}</a>}
+              {c.email && <a className="pill-btn pill-btn--borde" href={`mailto:${c.email}`}>Email</a>}
             </div>
-          )}
-          {c.descripcion && <p className="conc-datos__desc">{c.descripcion}</p>}
-          <div className="conc-datos__btns">
-            {c.whatsapp && (
-              <a className="conc-chip conc-chip--wa" target="_blank" rel="noopener noreferrer"
-                href={linkWhatsapp(c.whatsapp, 'Hola! Vi su concesionaria en FIORA MARKET')}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M11.99 0C5.37 0 0 5.373 0 12c0 2.117.554 4.104 1.523 5.83L.057 23.998l6.306-1.654A11.954 11.954 0 0011.99 24C18.627 24 24 18.627 24 12S18.627 0 11.99 0zm.01 21.818a9.818 9.818 0 01-5.002-1.368l-.36-.214-3.733.979 1-3.64-.234-.374a9.818 9.818 0 119.33 4.617z" /></svg>
-                WhatsApp
-              </a>
-            )}
-            {c.telefono && (
-              <a className="conc-chip" href={`tel:${c.telefono}`}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={colorDe(c)} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.68A2 2 0 012 .18h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z" /></svg>
-                <span style={{ fontFamily: 'var(--font-mono)', letterSpacing: '.04em' }}>{c.telefono}</span>
-              </a>
-            )}
-            {c.email && (
-              <a className="conc-chip" href={`mailto:${c.email}`}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={colorDe(c)} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" /><polyline points="22,6 12,13 2,6" /></svg>
-                {c.email}
-              </a>
-            )}
           </div>
-        </div>
 
-        <div className="conc-datos__metricas">
-          <div>
-            <div className="conc-metrica__n">{autos.length}</div>
-            <div className="conc-metrica__l">Autos publicados</div>
-          </div>
-          <div>
-            <div className="conc-metrica__n">{autos.filter(a => a.tipo === 'nuevo').length}</div>
-            <div className="conc-metrica__l">Nuevos</div>
-          </div>
-          <div>
-            <div className="conc-metrica__n">{autos.filter(a => a.tipo === 'usado').length}</div>
-            <div className="conc-metrica__l">Usados</div>
-          </div>
-          {promedioRating && (
+          <div className="conc-datos__metricas">
             <div>
-              <div className="conc-metrica__n" style={{ color: '#a07a1c' }}>{promedioRating} <span style={{ fontSize: '24px' }}>★</span></div>
-              <div className="conc-metrica__l">{resenas.length} reseña{resenas.length !== 1 ? 's' : ''}</div>
+              <div className="conc-metrica__n">{autos.length}</div>
+              <div className="conc-metrica__l">{autos.length === 1 ? 'vehículo' : 'vehículos'}</div>
             </div>
-          )}
+            {nuevos > 0 && (
+              <div>
+                <div className="conc-metrica__n">{nuevos}</div>
+                <div className="conc-metrica__l">0 km</div>
+              </div>
+            )}
+            {usados > 0 && (
+              <div>
+                <div className="conc-metrica__n">{usados}</div>
+                <div className="conc-metrica__l">{usados === 1 ? 'usado' : 'usados'}</div>
+              </div>
+            )}
+            {promedioRating && (
+              <div>
+                <div className="conc-metrica__n">{promedioRating} <span style={{ color: '#d99a00', fontSize: '26px' }}>★</span></div>
+                <div className="conc-metrica__l">{resenas.length} reseña{resenas.length !== 1 ? 's' : ''}</div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
       {/* STOCK */}
-      <div className="responsive-section" style={{ padding: '2rem 4rem', borderBottom: '1px solid var(--gray2)' }}>
-        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '.12em', color: 'var(--gray4)', textTransform: 'uppercase', marginBottom: '1.5rem' }}>Stock disponible</div>
+      <section className="cat-contenedor">
+        <div className="sec-titulo">
+          <h2>Stock disponible</h2>
+        </div>
         {autos.length === 0
-          ? <p style={{ color: 'var(--gray4)', fontSize: '15px' }}>Esta concesionaria no tiene autos publicados todavía.</p>
-          : <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(min(300px,100%),1fr))', gap: '1.5rem' }}>
-              {autos.map(a => (
-                <div key={a.id} className="car-card" onClick={() => navigate(`/auto/${a.id}`)}
-                  onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate(`/auto/${a.id}`) } }}
-                  role="link"
-                  tabIndex={0}
-                  aria-label={`Ver ${a.marca} ${a.modelo}`}
-                >
-                  {a.fotos?.[0]
-                    ? <img className="car-img-real" src={a.fotos[0]} alt={a.modelo} />
-                    : <div className="car-img-placeholder">🚗</div>
-                  }
-                  <span className={`car-badge ${a.tipo === 'nuevo' ? 'badge-new' : 'badge-used'}`}>{a.tipo === 'nuevo' ? 'Nuevo' : 'Usado'}</span>
-                  <div className="car-body">
-                    <div className="car-brand">{a.marca}</div>
-                    <div className="car-name">{a.modelo}</div>
-                    <div className="car-specs"><span>{a.anio}</span><span>{a.kilometraje === 0 ? '0 km' : `${Number(a.kilometraje).toLocaleString('es-AR')} km`}</span></div>
-                    <div className="car-price">{formatPrice(a.precio_ars)}</div>
-                  </div>
-                </div>
-              ))}
+          ? <p className="conc-vacio">Esta concesionaria todavía no publicó vehículos.</p>
+          : <div className="cat-grilla">
+              {autos.map(a => <CarCard key={a.id} auto={a} />)}
             </div>
         }
-      </div>
+      </section>
 
       {/* RESEÑAS */}
-      <div className="responsive-section" style={{ padding: '3rem 4rem' }}>
-        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '.12em', color: 'var(--gray4)', textTransform: 'uppercase', marginBottom: '2rem' }}>
-          Reseñas{resenas.length > 0 ? ` · ${resenas.length}` : ''}
-        </div>
-
-        {/* FORM */}
-        <div style={{ background: 'var(--gray1)', border: '1px solid var(--gray2)', borderRadius: 'var(--radius-lg)', padding: '2rem', marginBottom: '2rem', maxWidth: '560px' }}>
-          <div style={{ fontSize: '15px', fontWeight: 600, marginBottom: '1.5rem' }}>{resenaOk ? '¡Gracias por tu reseña!' : 'Dejá tu reseña'}</div>
-          {!resenaOk ? (
-            <>
-              <div style={{ marginBottom: '12px' }}>
-                <div style={{ fontSize: '12px', color: 'var(--gray4)', marginBottom: '6px' }}>Tu nombre</div>
-                <input aria-label="Tu nombre" value={resenaForm.nombre} onChange={e => setResenaForm(p => ({ ...p, nombre: e.target.value }))}
-                  maxLength={200}
-                  placeholder="Juan Pérez" style={{ width: '100%', background: 'var(--gray2)', border: '1px solid var(--gray3)', color: 'var(--white)', padding: '9px 12px', borderRadius: 'var(--radius)', fontSize: '14px', outline: 'none' }} />
-              </div>
-              <div style={{ marginBottom: '12px' }}>
-                <div style={{ fontSize: '12px', color: 'var(--gray4)', marginBottom: '6px' }}>Puntuación</div>
-                <div style={{ display: 'flex', gap: '6px' }}>
-                  {[1,2,3,4,5].map(n => (
-                    <button key={n} type="button" aria-label={`${n} estrella${n > 1 ? 's' : ''}`} aria-pressed={n <= resenaForm.rating} onClick={() => setResenaForm(p => ({ ...p, rating: n }))}
-                      style={{ fontSize: '22px', background: 'none', border: 'none', cursor: 'pointer', opacity: n <= resenaForm.rating ? 1 : 0.3, transition: 'opacity .15s' }}>★</button>
-                  ))}
-                </div>
-              </div>
-              <div style={{ marginBottom: '16px' }}>
-                <div style={{ fontSize: '12px', color: 'var(--gray4)', marginBottom: '6px' }}>Comentario</div>
-                <textarea aria-label="Tu comentario" value={resenaForm.comentario} onChange={e => setResenaForm(p => ({ ...p, comentario: e.target.value }))}
-                  maxLength={2000}
-                  placeholder="Contá tu experiencia..." rows={3}
-                  style={{ width: '100%', background: 'var(--gray2)', border: '1px solid var(--gray3)', color: 'var(--white)', padding: '9px 12px', borderRadius: 'var(--radius)', fontSize: '14px', outline: 'none', resize: 'vertical', fontFamily: 'var(--font-body)' }} />
-              </div>
-              {resenaError && <div style={{ color: 'var(--accent)', fontSize: '13px', marginBottom: '12px' }}>{resenaError}</div>}
-              <button className="btn-primary" onClick={enviarResena} disabled={resenaEnviando || !resenaForm.nombre.trim() || !resenaForm.comentario.trim()} style={{ padding: '10px 24px', fontSize: '13px' }}>
-                {resenaEnviando ? 'Enviando...' : 'Publicar reseña'}
-              </button>
-            </>
-          ) : (
-            <p style={{ color: 'var(--gray4)', fontSize: '14px' }}>Tu reseña fue publicada. ¡Gracias!</p>
+      <section className="cat-contenedor conc-resenas">
+        <div className="sec-titulo">
+          <h2>Reseñas</h2>
+          {promedioRating && (
+            <div className="conc-resenas__prom">
+              <strong>{promedioRating}</strong>
+              <Estrellas n={Math.round(Number(promedioRating))} />
+              <span>{resenas.length} opinión{resenas.length !== 1 ? 'es' : ''}</span>
+            </div>
           )}
         </div>
 
-        {/* LISTADO */}
-        {resenas.length === 0
-          ? <p style={{ color: 'var(--gray4)', fontSize: '14px' }}>Todavía no hay reseñas. ¡Sé el primero!</p>
-          : <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', maxWidth: '680px' }}>
-              {resenas.map(r => (
-                <div key={r.id} style={{ background: 'var(--gray1)', border: '1px solid var(--gray2)', borderRadius: 'var(--radius-lg)', padding: '1.5rem' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px' }}>
-                    <div>
-                      <div style={{ fontWeight: 600, fontSize: '14px', marginBottom: '2px' }}>{r.nombre}</div>
-                      <div style={{ color: '#a07a1c', fontSize: '14px' }}>{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</div>
+        <div className="conc-resenas__grid">
+          {/* LISTADO */}
+          <div className="conc-resenas__lista">
+            {resenas.length === 0
+              ? <p className="conc-vacio">Todavía no hay reseñas. Si compraste acá, contá cómo te fue.</p>
+              : resenas.map(r => (
+                  <article key={r.id} className="conc-resena">
+                    <div className="conc-resena__cabeza">
+                      <div className="conc-resena__avatar" aria-hidden="true">{r.nombre?.[0]?.toUpperCase() || '?'}</div>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div className="conc-resena__nombre">{r.nombre}</div>
+                        <Estrellas n={r.rating} />
+                      </div>
+                      <time className="conc-resena__fecha" dateTime={r.created_at}>{new Date(r.created_at).toLocaleDateString('es-AR', { day: 'numeric', month: 'short', year: 'numeric' })}</time>
                     </div>
-                    <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)' }}>{new Date(r.created_at).toLocaleDateString('es-AR')}</div>
+                    {r.comentario && <p className="conc-resena__texto">{r.comentario}</p>}
+                  </article>
+                ))
+            }
+          </div>
+
+          {/* FORM */}
+          <div className="conc-resena-form">
+            <h3>{resenaOk ? '¡Gracias por tu reseña!' : 'Dejá tu reseña'}</h3>
+            {!resenaOk ? (
+              <>
+                <label className="conc-campo">
+                  Tu nombre
+                  <input className="cat-input" value={resenaForm.nombre} onChange={e => setResenaForm(p => ({ ...p, nombre: e.target.value }))}
+                    maxLength={200} placeholder="Juan Pérez" />
+                </label>
+                <div className="conc-campo">
+                  Puntuación
+                  <div style={{ display: 'flex', gap: '2px' }}>
+                    {[1,2,3,4,5].map(n => (
+                      <button key={n} type="button" aria-label={`${n} estrella${n > 1 ? 's' : ''}`} aria-pressed={n <= resenaForm.rating} onClick={() => setResenaForm(p => ({ ...p, rating: n }))}
+                        className="conc-estrella-btn" style={{ color: n <= resenaForm.rating ? '#d99a00' : 'var(--gray3)' }}>★</button>
+                    ))}
                   </div>
-                  {r.comentario && <p style={{ fontSize: '14px', color: 'var(--gray5)', lineHeight: 1.7, margin: 0 }}>{r.comentario}</p>}
                 </div>
-              ))}
-            </div>
-        }
-      </div>
+                <label className="conc-campo">
+                  Comentario
+                  <textarea className="cat-input" value={resenaForm.comentario} onChange={e => setResenaForm(p => ({ ...p, comentario: e.target.value }))}
+                    maxLength={2000} placeholder="Contá tu experiencia..." rows={4} style={{ resize: 'vertical' }} />
+                </label>
+                {resenaError && <div style={{ color: 'var(--accent)', fontSize: '13px', marginBottom: '12px' }}>{resenaError}</div>}
+                <button className="pill-btn pill-btn--negro" onClick={enviarResena} disabled={resenaEnviando || !resenaForm.nombre.trim() || !resenaForm.comentario.trim()} style={{ width: '100%' }}>
+                  {resenaEnviando ? 'Enviando...' : 'Publicar reseña'}
+                </button>
+              </>
+            ) : (
+              <p style={{ color: 'var(--gray4)', fontSize: '14px', margin: 0 }}>Tu reseña ya está publicada.</p>
+            )}
+          </div>
+        </div>
+      </section>
     </div>
   )
 }

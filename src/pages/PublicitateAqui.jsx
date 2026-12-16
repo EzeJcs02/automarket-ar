@@ -4,36 +4,34 @@ import { setPageMeta } from '../lib/seo'
 import { supabase } from '../lib/supabase'
 import PageHeader from '../components/PageHeader'
 
-const PLANES_PUB = [
-  {
-    id: 'lateral',
-    nombre: 'Banner Lateral',
-    precio: '$15.000',
-    duracion: '30 días',
-    descripcion: 'Tu imagen en la columna derecha del home, visible a todos los visitantes. Rotación automática entre anunciantes.',
-    specs: ['Tamaño: 300×600px', 'Formato: JPG / PNG', 'Rotación cada 10 segundos', 'Link a tu sitio web'],
-    color: '#15803d',
-  },
-  {
-    id: 'inferior',
-    nombre: 'Banner Inferior',
-    precio: '$30.000',
-    duracion: '30 días',
-    descripcion: 'Gran banner al pie del home, máxima visibilidad. Formato panorámico ideal para promociones.',
-    specs: ['Tamaño: 1200×200px', 'Formato: JPG / PNG', 'Posición fija en home', 'Link a tu sitio web'],
-    color: '#b7791f',
-    destacado: true,
-  },
-  {
-    id: 'banner_home',
-    nombre: 'Banner Premium',
-    precio: '$80.000',
-    duracion: '30 días',
-    descripcion: 'Banner exclusivo encima del hero, lo primero que ve el usuario. Sin rotación, posición garantizada.',
-    specs: ['Tamaño: 1200×300px', 'Formato: JPG / PNG / GIF', 'Posición exclusiva', 'Link a tu sitio + tracking UTM'],
-    color: 'var(--accent)',
-  },
+// Cuando haya un número de WhatsApp para publicidad (solo dígitos, con código de país, ej. 5493871234567),
+// los botones de contacto pasan a abrir WhatsApp en vez del email.
+const WHATSAPP_PUBLICIDAD = ''
+const EMAIL_PUBLICIDAD = 'publicidad@fioramarket.store'
+const MENSAJE = 'Hola! Quiero anunciar mi negocio en FIORA MARKET.'
+
+const contacto = WHATSAPP_PUBLICIDAD
+  ? { href: `https://wa.me/${WHATSAPP_PUBLICIDAD}?text=${encodeURIComponent(MENSAJE)}`, canal: 'WhatsApp', externo: true }
+  : { href: `mailto:${EMAIL_PUBLICIDAD}?subject=${encodeURIComponent('Anuncio en la home')}&body=${encodeURIComponent(MENSAJE)}`, canal: 'email', externo: false }
+// Verde solo si de verdad abre WhatsApp
+const CLASE_CONTACTO = `pill-btn ${WHATSAPP_PUBLICIDAD ? 'pill-btn--wa' : 'pill-btn--rojo'}`
+
+const RUBROS = ['🔧 Talleres mecánicos', '🛢️ Lubricentros', '🛡️ Seguros', '📄 Gestores y escribanos', '⚙️ Repuesteras', '✨ Estética vehicular', '🚚 Transporte y flete']
+
+const PREGUNTAS = [
+  ['¿Cuánto tarda en salir?', 'Lo publicamos el mismo día que recibimos la imagen.'],
+  ['¿No tengo diseño, me ayudan?', 'Sí, con tu logo y una frase te armamos una imagen simple.'],
+  ['¿Puedo cambiar el anuncio?', 'Sí, cuantas veces quieras durante los 30 días.'],
+  ['¿Hay contrato?', 'No. Pagás por 30 días y renovás solo si te sirve.'],
 ]
+
+function BotonContacto({ children, className }) {
+  return (
+    <a href={contacto.href} className={className} {...(contacto.externo ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+      {children}
+    </a>
+  )
+}
 
 export default function PublicitateAqui() {
   // Números reales de la plataforma, leídos en vivo (no cifras de ejemplo).
@@ -48,82 +46,105 @@ export default function PublicitateAqui() {
     })
   }, [])
 
-  useEffect(() => { setPageMeta({ title: 'Publicitá aquí', description: 'Anunciá tu negocio frente a quienes buscan vehículos en Salta y el NOA. Banners laterales, inferiores y premium en FIORA MARKET.', path: '/publicitate' }) }, [])
+  useEffect(() => { setPageMeta({ title: 'Publicitá aquí', description: 'Anunciá tu negocio en la home de FIORA MARKET, frente a quienes buscan autos y motos en Salta y el NOA.', path: '/publicitate' }) }, [])
 
   return (
     <div className="page-wrapper">
-      <PageHeader etiqueta="Publicidad" titulo="Llegá a los que buscan auto en Salta">
-        <p>FIORA MARKET es el marketplace de autos y motos de agencias de Salta y el NOA. Anunciá tu negocio — taller, lubricentro, seguro, concesionaria — frente a gente que está buscando vehículo.</p>
-        {stock && <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>
-          {[[stock.autos, 'Vehículos publicados hoy'], [stock.agencias, `Agencia${stock.agencias !== 1 ? 's' : ''} verificada${stock.agencias !== 1 ? 's' : ''}`]].map(([num, label]) => (
-            <div key={label} style={{ background: 'var(--gray1)', border: '1px solid var(--gray2)', borderRadius: 'var(--radius-lg)', padding: '1.5rem 2rem' }}>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: '34px', color: 'var(--accent)', lineHeight: 1 }}>{num}</div>
-              <div style={{ fontSize: '13px', color: 'var(--gray4)', marginTop: '4px' }}>{label}</div>
-            </div>
-          ))}
-        </div>}
+      <PageHeader etiqueta="Publicidad para comercios" titulo={<>Tu negocio frente a los que <span>buscan auto en Salta</span></>} aside={
+        <div className="pub-datos">
+          {stock && <>
+            <div className="pub-dato"><strong>{stock.autos}</strong><span>vehículos publicados hoy</span></div>
+            <div className="pub-dato"><strong>{stock.agencias}</strong><span>agencia{stock.agencias !== 1 ? 's' : ''} verificada{stock.agencias !== 1 ? 's' : ''}</span></div>
+          </>}
+          <div className="pub-dato pub-dato--ancho"><strong>📍 Salta y el NOA</strong><span>Público local que está por comprar, vender o mantener un vehículo.</span></div>
+        </div>
+      }>
+        <p>Talleres, lubricentros, seguros, gestores y repuesteras: aparecé en la home de FIORA MARKET, donde la gente entra a mirar autos y motos de agencias de Salta y el NOA.</p>
+        <div className="page-head__fila">
+          <BotonContacto className={CLASE_CONTACTO}>Consultar por {contacto.canal}</BotonContacto>
+          <a href="#precios" className="pill-btn pill-btn--blanco">Ver precios ↓</a>
+        </div>
       </PageHeader>
 
-      {/* PLANES */}
-      <div className="responsive-section" style={{ padding: '4rem' }}>
-        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '.15em', color: 'var(--gray4)', textTransform: 'uppercase', marginBottom: '.75rem' }}>
-          OPCIONES DE PUBLICIDAD
-        </div>
-        <div style={{ fontFamily: 'var(--font-display)', fontSize: '32px', marginBottom: '3rem' }}>Elegí tu espacio</div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))', gap: '1.5rem', marginBottom: '4rem' }}>
-          {PLANES_PUB.map(p => (
-            <div key={p.id} style={{
-              background: 'var(--gray1)', border: `1px solid ${p.destacado ? p.color : 'var(--gray2)'}`,
-              borderRadius: 'var(--radius-lg)', padding: '2rem', display: 'flex', flexDirection: 'column', gap: '1rem',
-              position: 'relative'
-            }}>
-              {p.destacado && (
-                <div style={{ position: 'absolute', top: '-12px', left: '50%', transform: 'translateX(-50%)', background: p.color, color: '#000', fontSize: '10px', fontWeight: 700, padding: '3px 14px', borderRadius: '100px', letterSpacing: '.1em' }}>
-                  MÁS POPULAR
-                </div>
-              )}
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: '19px', color: p.color }}>{p.nombre}</div>
-              <div>
-                <span style={{ fontFamily: 'var(--font-display)', fontSize: '31px', color: 'var(--white)' }}>{p.precio}</span>
-                <span style={{ fontSize: '13px', color: 'var(--gray4)', marginLeft: '6px' }}>/ {p.duracion}</span>
+      <div className="cat-contenedor">
+        {/* DÓNDE APARECE */}
+        <section className="pub-seccion">
+          <h2 className="pub-titulo">Así se ve tu anuncio</h2>
+          <p className="pub-bajada">Un solo lugar, bien visible: el espacio publicitario de la home, justo después de los vehículos recién publicados.</p>
+          <div className="pub-preview">
+            <div className="pub-pantalla" role="img" aria-label="Vista previa de la home con el espacio publicitario marcado">
+              <div className="pub-pantalla__barra"><i /><i /><i /></div>
+              <div className="pub-mini">
+                <div className="pub-mini__nav" />
+                <div className="pub-mini__hero"><i /><i /></div>
+                <div className="pub-mini__tipos">{Array.from({ length: 8 }, (_, i) => <i key={i} />)}</div>
+                <div className="pub-mini__grilla"><i /><i /><i /></div>
+                <div className="pub-mini__ad"><b>Tu anuncio</b><i /><i /></div>
+                <div className="pub-mini__dealers"><i /><i /></div>
               </div>
-              <p style={{ fontSize: '14px', color: 'var(--gray4)', lineHeight: 1.6, flex: 1 }}>{p.descripcion}</p>
-              <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                {p.specs.map(s => (
-                  <li key={s} style={{ fontSize: '13px', color: 'var(--gray5)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ color: p.color, fontSize: '10px' }}>✓</span>{s}
-                  </li>
-                ))}
-              </ul>
-              <a href={`mailto:publicidad@fioramarket.store?subject=Consulta publicidad ${p.nombre}&body=Hola, me interesa el espacio "${p.nombre}" por ${p.precio}/mes.`}
-                style={{ textDecoration: 'none' }}>
-                <button className="btn-primary" style={{ width: '100%', background: p.color, borderColor: p.color, color: p.id === 'lateral' ? '#000' : '#fff' }}>
-                  Contratar →
-                </button>
-              </a>
             </div>
-          ))}
-        </div>
+            <ol className="pub-puntos">
+              <li><span className="paso-n">1</span><div><strong>En la página principal</strong>La primera que ve cualquiera que entra a buscar un vehículo.</div></li>
+              <li><span className="paso-n">2</span><div><strong>Con link a tu web o tu WhatsApp</strong>Un toque y el cliente te escribe directo.</div></li>
+              <li><span className="paso-n">3</span><div><strong>Lo cargamos nosotros</strong>Nos mandás la imagen (o te ayudamos a armarla) y queda online en el día.</div></li>
+            </ol>
+          </div>
+        </section>
 
-        {/* CTA CONTACTO */}
-        <div style={{ background: 'var(--gray1)', border: '1px solid var(--gray2)', borderRadius: 'var(--radius-lg)', padding: '3rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '2rem' }}>
+        {/* PRECIOS */}
+        <section className="pub-seccion" id="precios">
+          <h2 className="pub-titulo">Precios</h2>
+          <p className="pub-bajada">Sin contratos: pagás por 30 días y renovás si te sirve.</p>
+          <div className="pub-productos">
+            <article className="pub-producto pub-producto--principal">
+              <span className="pub-producto__tag">Para comercios y servicios</span>
+              <h3>Anuncio en la home</h3>
+              <div className="pub-precio">$15.000 <small>/ 30 días</small></div>
+              <p>Tu imagen en el espacio publicitario de la home. Si hay varios anunciantes, rotan cada pocos segundos.</p>
+              <ul className="pub-lista">
+                <li>Imagen horizontal (te pasamos la medida)</li>
+                <li>Link a tu web, Instagram o WhatsApp</li>
+                <li>Online en el día</li>
+                <li>Cambiás la imagen cuando quieras</li>
+              </ul>
+              <BotonContacto className={CLASE_CONTACTO}>Quiero anunciar</BotonContacto>
+            </article>
+            <article className="pub-producto pub-producto--dealer">
+              <span className="pub-producto__tag">Para concesionarias</span>
+              <h3>Concesionaria destacada</h3>
+              <div className="pub-precio">$50.000 <small>/ 30 días</small></div>
+              <p>La portada de tu agencia en la home con el botón “Conocé sus vehículos”. Se contrata y se paga desde tu panel con MercadoPago.</p>
+              <ul className="pub-lista">
+                <li>Tu showroom y tu logo en la home</li>
+                <li>Lleva directo a tu catálogo</li>
+                <li>Pago online, se activa solo</li>
+              </ul>
+              <Link to="/planes" className="pill-btn pill-btn--borde">Ver planes para agencias →</Link>
+            </article>
+          </div>
+        </section>
+
+        {/* PARA QUIÉN */}
+        <section className="pub-seccion">
+          <h2 className="pub-titulo">Ideal para</h2>
+          <div className="pub-rubros">{RUBROS.map(r => <span key={r}>{r}</span>)}</div>
+        </section>
+
+        {/* PREGUNTAS */}
+        <section className="pub-seccion">
+          <h2 className="pub-titulo">Preguntas frecuentes</h2>
+          <div className="pub-faq">
+            {PREGUNTAS.map(([p, r]) => <div key={p}><strong>{p}</strong><p>{r}</p></div>)}
+          </div>
+        </section>
+
+        {/* CIERRE */}
+        <div className="pub-cierre">
           <div>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: '24px', marginBottom: '.5rem' }}>¿Tenés dudas?</div>
-            <p style={{ fontSize: '15px', color: 'var(--gray4)', margin: 0 }}>Escribinos y te asesoramos sin compromiso.</p>
+            <h2>¿Lo charlamos?</h2>
+            <p>{WHATSAPP_PUBLICIDAD ? 'Respondemos por WhatsApp.' : `Escribinos a ${EMAIL_PUBLICIDAD} y te respondemos.`}</p>
           </div>
-          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-            <a href="mailto:publicidad@fioramarket.store" style={{ textDecoration: 'none' }}>
-              <button className="btn-secondary" style={{ padding: '12px 24px', fontSize: '14px' }}>
-                publicidad@fioramarket.store
-              </button>
-            </a>
-            <Link to="/planes">
-              <button className="btn-primary" style={{ padding: '12px 24px', fontSize: '14px' }}>
-                Ver planes para concesionarias →
-              </button>
-            </Link>
-          </div>
+          <BotonContacto className="pill-btn pill-btn--blanco">Escribir por {contacto.canal}</BotonContacto>
         </div>
       </div>
     </div>

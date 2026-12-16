@@ -837,6 +837,83 @@ body.is-scrolling::-webkit-scrollbar-thumb { background: var(--accent); }
   .sec-titulo h2 { font-size: 22px; }
 }
 
+/* ── PUBLICITÁ ──────────────────────────────────────────────── */
+.pill-btn--rojo { background: var(--accent); color: #fff; }
+.pub-datos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: min(420px, 100%); }
+/* En esta página el texto cede ancho para que los números entren al costado */
+.page-head__panel:has(.pub-datos) .page-head__texto { flex: 1 1 380px; }
+.page-head__panel:has(.pub-datos) .page-head__aside { flex: 0 1 420px; }
+.pub-dato { background: #1f1f1f; border: 1px solid #2e2e2e; border-radius: 18px; padding: 22px; }
+.pub-dato strong { display: block; font-family: var(--font-display); font-size: 40px; font-weight: 800; letter-spacing: -.03em; color: #ff5a4f; line-height: 1; margin-bottom: 4px; }
+.pub-dato span { font-size: 14px; color: #bdbdbd; }
+.pub-dato--ancho { grid-column: span 2; display: flex; align-items: center; gap: 14px; }
+.pub-dato--ancho strong { font-size: 22px; color: #fff; margin: 0; flex-shrink: 0; }
+.pub-seccion { padding-top: 56px; }
+.pub-titulo { font-family: var(--font-display); font-weight: 800; font-size: clamp(26px, 2.6vw, 34px); letter-spacing: -.03em; margin: 0 0 8px; }
+.pub-bajada { color: var(--gray4); font-size: 16px; max-width: 620px; line-height: 1.5; margin: 0 0 24px; }
+.pub-preview { display: grid; grid-template-columns: 1.15fr .85fr; gap: 32px; align-items: center; }
+.pub-pantalla { border: 1px solid var(--gray2); border-radius: 20px; background: var(--gray1); padding: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.08); }
+.pub-pantalla__barra { display: flex; gap: 6px; margin-bottom: 10px; }
+.pub-pantalla__barra i { width: 9px; height: 9px; border-radius: 50%; background: #d6d3cf; }
+.pub-mini { background: #fff; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.pub-mini__nav { height: 12px; border-radius: 4px; background: var(--gray2); }
+.pub-mini__hero { height: 96px; border-radius: 12px; background: #141414; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; }
+.pub-mini__hero i { border-radius: 6px; background: #2c2c2c; }
+.pub-mini__hero i:first-child { background: linear-gradient(#3a3a3a 0 14px, transparent 14px 22px, #d0261c 22px 30px, transparent 30px); }
+.pub-mini__tipos { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; }
+.pub-mini__tipos i { height: 22px; border-radius: 5px; border: 1px solid var(--gray2); }
+.pub-mini__grilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pub-mini__grilla i { height: 52px; border-radius: 6px; background: var(--gray2); }
+.pub-mini__ad { border-radius: 10px; background: #fff3f2; border: 2px dashed var(--accent); padding: 10px; display: grid; grid-template-columns: .8fr 1.2fr; gap: 8px; position: relative; animation: pub-latido 2.4s ease-in-out infinite; }
+.pub-mini__ad i { height: 44px; border-radius: 6px; background: #ffd9d6; }
+.pub-mini__ad i:last-child { background: var(--accent); opacity: .85; }
+.pub-mini__ad b { position: absolute; top: -11px; right: 12px; background: var(--accent); color: #fff; font-size: 11px; padding: 3px 9px; border-radius: 100px; }
+.pub-mini__dealers { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pub-mini__dealers i { height: 26px; border-radius: 6px; background: var(--gray1); border: 1px solid var(--gray2); }
+@keyframes pub-latido { 0%, 100% { box-shadow: 0 0 0 0 rgba(208,38,28,.0); } 50% { box-shadow: 0 0 0 6px rgba(208,38,28,.12); } }
+@media (prefers-reduced-motion: reduce) { .pub-mini__ad { animation: none; } }
+.pub-puntos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.pub-puntos li { display: flex; gap: 14px; font-size: 15px; line-height: 1.5; color: var(--gray6); }
+.pub-puntos li strong { display: block; color: var(--white); font-size: 16px; }
+.pub-puntos .paso-n { flex-shrink: 0; width: 30px; height: 30px; margin: 0; font-size: 14px; }
+.pub-productos { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; }
+.pub-producto { border: 1px solid var(--gray2); border-radius: 20px; padding: 30px; display: flex; flex-direction: column; gap: 14px; background: var(--black); }
+.pub-producto--principal { border: 2px solid #141414; }
+.pub-producto--dealer { background: var(--gray1); }
+.pub-producto__tag { align-self: flex-start; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 100px; background: var(--black); color: var(--gray4); }
+.pub-producto--principal .pub-producto__tag { background: var(--accent); color: #fff; }
+.pub-producto h3 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 26px; letter-spacing: -.02em; }
+.pub-precio { font-family: var(--font-display); font-weight: 800; font-size: 40px; letter-spacing: -.03em; }
+.pub-precio small { font-family: var(--font-body); font-weight: 500; font-size: 15px; color: var(--gray4); letter-spacing: 0; }
+.pub-producto p { color: var(--gray4); font-size: 15px; line-height: 1.5; margin: 0; }
+.pub-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.pub-lista li::before { content: '✓'; color: #15803d; font-weight: 700; margin-right: 8px; }
+.pub-producto .pill-btn { margin-top: auto; }
+.pub-rubros { display: flex; flex-wrap: wrap; gap: 10px; }
+.pub-rubros span { border: 1px solid var(--gray2); border-radius: 100px; padding: 10px 16px; font-size: 14px; font-weight: 600; }
+.pub-faq { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pub-faq div { background: var(--gray1); border-radius: 16px; padding: 22px; }
+.pub-faq strong { display: block; font-size: 16px; margin-bottom: 6px; }
+.pub-faq p { color: var(--gray4); font-size: 14px; line-height: 1.5; margin: 0; }
+.pub-cierre { margin: 56px 0; background: var(--accent); color: #fff; border-radius: 24px; padding: 40px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; }
+.pub-cierre h2 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 30px; letter-spacing: -.03em; color: #fff; }
+.pub-cierre p { color: #ffe1de; margin: 6px 0 0; overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .pub-preview, .pub-productos, .pub-faq { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .pub-seccion { padding-top: 44px; }
+  .page-head__fila .pill-btn, .pub-cierre .pill-btn { width: 100%; }
+  .pub-dato { padding: 18px; }
+  .pub-dato strong { font-size: 34px; }
+  .pub-dato--ancho { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .pub-dato--ancho strong { font-size: 20px; }
+  .pub-producto { padding: 22px; }
+  .pub-cierre { padding: 28px 22px; }
+  .pub-mini__tipos { grid-template-columns: repeat(5, 1fr); }
+  .pub-mini__tipos i:nth-child(n+6) { display: none; }
+}
+
 /* ── PORTADA DE CONCESIONARIA ───────────────────────────────── */
 .conc-hero {
   position: relative;

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { Skeleton } from '../components/Estados'
 import { setPageMeta } from '../lib/seo'
@@ -6,14 +7,22 @@ import { GuiaBoton } from '../components/GuiaModal'
 import PageHeader, { PageBuscador } from '../components/PageHeader'
 
 const CATEGORIAS = [
-  { id: 'gestores',     label: 'Gestores automotores',     color: '#e63329' },
-  { id: 'escribanos',   label: 'Escribanos',               color: '#185FA5' },
-  { id: 'mecanicos',    label: 'Mecánicos',                color: '#a07a1c' },
-  { id: 'repuesteros',  label: 'Repuesteros',              color: '#D85A30' },
-  { id: 'seguros',      label: 'Seguros',                  color: '#7F77DD' },
-  { id: 'estetica',     label: 'Estética vehicular',       color: '#1a7a4a' },
-  { id: 'verificacion', label: 'Verificación e inspección',color: '#2a8a6a' },
-  { id: 'transporte',   label: 'Transporte y flete',       color: '#185FA5' },
+  { id: 'gestores', label: 'Gestores automotores', color: '#e63329', desc: 'Transferencias, 08, informes de dominio y patentes.',
+    icono: <><path d="M7 3h7l5 5v13H7z" /><path d="M14 3v5h5M10 13h6M10 17h6" /></> },
+  { id: 'escribanos', label: 'Escribanos', color: '#185FA5', desc: 'Certificación de firmas y boletos de compraventa.',
+    icono: <path d="M4 20h16M6 20V9l6-5 6 5v11M10 20v-6h4v6" /> },
+  { id: 'mecanicos', label: 'Mecánicos', color: '#a07a1c', desc: 'Revisión antes de comprar, service y reparaciones.',
+    icono: <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z" /> },
+  { id: 'repuesteros', label: 'Repuesteros', color: '#D85A30', desc: 'Repuestos nuevos y usados para autos y motos.',
+    icono: <><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" /></> },
+  { id: 'seguros', label: 'Seguros', color: '#7F77DD', desc: 'Cotizá el seguro del auto que estás por comprar.',
+    icono: <><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z" /><path d="m9 12 2 2 4-4" /></> },
+  { id: 'estetica', label: 'Estética vehicular', color: '#1a7a4a', desc: 'Lavado, pulido, tratamiento cerámico y polarizados.',
+    icono: <><path d="m12 3 1.8 4.7L18 9.5l-4.2 1.8L12 16l-1.8-4.7L6 9.5l4.2-1.8z" /><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" /></> },
+  { id: 'verificacion', label: 'Verificación e inspección', color: '#2a8a6a', desc: 'VTV, verificación policial y peritajes.',
+    icono: <><rect x="4" y="3" width="16" height="18" rx="2" /><path d="m8 12 3 3 5-6" /></> },
+  { id: 'transporte', label: 'Transporte y flete', color: '#185FA5', desc: 'Traslado de vehículos dentro y fuera de Salta.',
+    icono: <><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7" /><circle cx="7" cy="18" r="2" /><circle cx="17" cy="18" r="2" /></> },
 ]
 
 const COLORS = ['#e63329', '#185FA5', '#a07a1c', '#D85A30', '#7F77DD', '#1a7a4a', '#2a8a6a', '#c94c4c']
@@ -21,11 +30,10 @@ const COLORS = ['#e63329', '#185FA5', '#a07a1c', '#D85A30', '#7F77DD', '#1a7a4a'
 function Avatar({ nombre, i, size = 44 }) {
   return (
     <div style={{
-      width: size, height: size, borderRadius: '4px', flexShrink: 0,
+      width: size, height: size, borderRadius: '12px', flexShrink: 0,
       background: COLORS[i % COLORS.length],
       display: 'flex', alignItems: 'center', justifyContent: 'center',
-      fontFamily: 'var(--font-display)', fontSize: size * 0.5, color: '#fff',
-      letterSpacing: '-1px'
+      fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: size * 0.45, color: '#fff'
     }}>
       {nombre?.[0]?.toUpperCase()}
     </div>
@@ -75,12 +83,10 @@ function ProfesionalCard({ p, i }) {
         {p.destacado && (
           <div style={{
             position: 'absolute', top: '16px', right: '14px',
-            background: 'rgba(201,168,76,.15)', color: '#a07a1c',
-            fontSize: '9px', fontFamily: 'var(--font-mono)', fontWeight: 700,
-            letterSpacing: '.1em', padding: '3px 8px', borderRadius: '2px',
-            textTransform: 'uppercase', border: '1px solid rgba(201,168,76,.3)'
+            background: '#fdf6e3', color: '#8a6514',
+            fontSize: '12px', fontWeight: 700, padding: '4px 10px', borderRadius: '100px'
           }}>
-            RECOMENDADO
+            Recomendado
           </div>
         )}
 
@@ -179,6 +185,7 @@ export default function Profesionales() {
   const [loading, setLoading] = useState(true)
   const [categoriaActiva, setCategoriaActiva] = useState(null)
   const [busqueda, setBusqueda] = useState('')
+  const listadoRef = useRef(null)
 
   useEffect(() => {
     setPageMeta({
@@ -207,109 +214,86 @@ export default function Profesionales() {
     return matchCategoria && matchBusqueda
   })
 
+  const cuantos = id => lista.filter(p => p.categoria === id).length
+  const activa = CATEGORIAS.find(c => c.id === categoriaActiva)
+
+  function elegir(id) {
+    setCategoriaActiva(prev => (prev === id ? null : id))
+    setTimeout(() => listadoRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
+  }
+
   return (
     <div className="page-wrapper">
-      {/* Header */}
-      <PageHeader etiqueta="Servicios para tu vehículo" titulo="Profesionales" aside={<GuiaBoton seccion="profesionales" />}>
-        <p>Gestores, escribanos, mecánicos, seguros y más. Todo lo que necesitás para comprar, vender o mantener tu vehículo.</p>
-        <div className="page-head__fila">
-          <PageBuscador value={busqueda} onChange={setBusqueda} placeholder="Buscar por nombre o ciudad" label="Buscar profesionales por nombre o ciudad" />
-        </div>
+      <PageHeader compacto titulo="Profesionales para tu vehículo" aside={
+        <PageBuscador value={busqueda} onChange={setBusqueda} placeholder="Buscar por nombre o ciudad" label="Buscar profesionales por nombre o ciudad" />
+      }>
+        <p>Todo lo que necesitás para comprar, vender o mantener tu vehículo en Salta.</p>
       </PageHeader>
 
-      {/* Filtros */}
-      <div className="responsive-section" style={{ padding: '1rem 4rem', borderBottom: '1px solid var(--gray2)', display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
-        <button
-          onClick={() => setCategoriaActiva(null)}
-          style={{
-            padding: '8px 16px', borderRadius: '100px', fontSize: '13px', fontWeight: 600,
-            cursor: 'pointer',
-            background: !categoriaActiva ? 'var(--white)' : 'transparent',
-            color: !categoriaActiva ? 'var(--black)' : 'var(--gray4)',
-            border: `1px solid ${!categoriaActiva ? 'var(--white)' : 'var(--gray2)'}`,
-            transition: 'all .15s'
-          }}>
-          Todos
-        </button>
-        {CATEGORIAS.map(cat => (
-          <button
-            key={cat.id}
-            onClick={() => setCategoriaActiva(categoriaActiva === cat.id ? null : cat.id)}
-            style={{
-              padding: '8px 16px', borderRadius: '100px', fontSize: '13px', fontWeight: 600,
-              cursor: 'pointer',
-              background: categoriaActiva === cat.id ? cat.color : 'transparent',
-              color: categoriaActiva === cat.id ? '#fff' : 'var(--gray4)',
-              border: `1px solid ${categoriaActiva === cat.id ? cat.color : 'var(--gray2)'}`,
-              transition: 'all .15s'
-            }}
-            onMouseEnter={e => { if (categoriaActiva !== cat.id) { e.currentTarget.style.color = 'var(--white)'; e.currentTarget.style.borderColor = 'var(--gray3)' } }}
-            onMouseLeave={e => { if (categoriaActiva !== cat.id) { e.currentTarget.style.color = 'var(--gray4)'; e.currentTarget.style.borderColor = 'var(--gray2)' } }}>
-            {cat.label}
-          </button>
-        ))}
-      </div>
-
-      {/* Contenido */}
-      <div className="responsive-section" style={{ padding: '2.5rem 4rem' }}>
-        {loading ? (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(280px, 100%), 1fr))', gap: '1.5rem' }}>
-            {[1, 2, 3, 4, 5, 6].map(i => <Skeleton key={i} h={200} r="12px" />)}
-          </div>
-        ) : filtrados.length === 0 ? (
-          <div style={{ padding: '6rem 0', textAlign: 'center' }}>
-            {lista.length === 0 ? (
-              <>
-                <div style={{ width: '48px', height: '2px', background: 'var(--accent)', margin: '0 auto 2rem' }} />
-                <div style={{ fontFamily: 'var(--font-display)', fontSize: '18px', marginBottom: '.75rem', letterSpacing: '.05em' }}>
-                  Próximamente
-                </div>
-                <p style={{ color: 'var(--gray4)', fontSize: '14px', maxWidth: '340px', margin: '0 auto 2rem', lineHeight: 1.7 }}>
-                  Estamos sumando profesionales del ecosistema automotor. ¿Sos uno de ellos?
-                </p>
-                <a href="mailto:contacto@fioramarket.store?subject=Quiero registrarme como profesional"
-                  className="btn-primary" style={{ display: 'inline-block', padding: '10px 24px', fontSize: '13px', textDecoration: 'none' }}>
-                  Registrarme como profesional
-                </a>
-              </>
-            ) : (
-              <p style={{ color: 'var(--gray4)', fontSize: '14px' }}>
-                No hay resultados para esa búsqueda.
-              </p>
-            )}
-          </div>
-        ) : (
-          <>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--gray4)', marginBottom: '1.5rem', letterSpacing: '.05em' }}>
-              {filtrados.length} {filtrados.length === 1 ? 'profesional' : 'profesionales'}
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(290px, 100%), 1fr))', gap: '1px', background: 'var(--gray2)' }}>
-              {filtrados.map((p, i) => (
-                <div key={p.id} style={{ background: 'var(--black)' }}>
-                  <ProfesionalCard p={p} i={i} />
-                </div>
-              ))}
-            </div>
-          </>
-        )}
-      </div>
-
-      {lista.length > 0 && (
-        <div className="responsive-section" style={{ margin: '0 4rem 4rem', borderTop: '1px solid var(--gray2)', paddingTop: '3rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '2rem', flexWrap: 'wrap' }}>
-          <div>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: '18px', marginBottom: '.5rem' }}>
-              ¿Sos un profesional?
-            </div>
-            <p style={{ color: 'var(--gray4)', fontSize: '13px', margin: 0 }}>
-              Sumá tu perfil y llegá a compradores y vendedores de Salta y el NOA.
-            </p>
-          </div>
-          <a href="/registro" className="btn-primary" style={{ display: 'inline-block', padding: '10px 24px', fontSize: '13px', textDecoration: 'none', whiteSpace: 'nowrap' }}>
-            Registrarme →
-          </a>
+      <div className="cat-contenedor">
+        <div className="sec-titulo">
+          <h2>Elegí qué necesitás</h2>
+          <GuiaBoton seccion="profesionales" />
         </div>
-      )}
+        <div className="rubros">
+          {CATEGORIAS.map(cat => {
+            const n = cuantos(cat.id)
+            return (
+              <button key={cat.id} className="rubro" disabled={loading || n === 0} aria-pressed={categoriaActiva === cat.id} onClick={() => elegir(cat.id)}>
+                <span className="rubro__icono">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{cat.icono}</svg>
+                </span>
+                <strong>{cat.label}</strong>
+                <p>{cat.desc}</p>
+                {!loading && (
+                  <span className={`rubro__estado${n > 0 ? ' rubro__estado--ok' : ''}`}>
+                    {n > 0 ? `${n} profesional${n !== 1 ? 'es' : ''}` : 'Próximamente'}
+                  </span>
+                )}
+              </button>
+            )
+          })}
+        </div>
 
+        {(loading || lista.length > 0) && (
+          <section ref={listadoRef} style={{ scrollMarginTop: '80px' }}>
+            <div className="sec-titulo">
+              <h2>{activa ? activa.label : 'Todos los profesionales'}</h2>
+              {activa && <button className="cat-limpiar" onClick={() => setCategoriaActiva(null)}>Ver todos</button>}
+            </div>
+            {loading ? (
+              <div className="prof-grilla">
+                {[1, 2, 3].map(i => <Skeleton key={i} h={200} r="16px" />)}
+              </div>
+            ) : filtrados.length === 0 ? (
+              <p style={{ color: 'var(--gray4)', fontSize: '15px' }}>No hay resultados para esa búsqueda.</p>
+            ) : (
+              <div className="prof-grilla">
+                {filtrados.map((p, i) => <ProfesionalCard key={p.id} p={p} i={i} />)}
+              </div>
+            )}
+          </section>
+        )}
+
+        <div className="banda-prof">
+          <div>
+            <span className="banda-prof__chip">Para profesionales</span>
+            <h2>¿Sos gestor, mecánico o tenés un seguro?</h2>
+            <p>Aparecé frente a la gente que está comprando o vendiendo un vehículo en Salta. Perfil con tus datos, zona y WhatsApp.</p>
+          </div>
+          <div className="banda-prof__acciones">
+            <Link to="/registro" className="pill-btn pill-btn--blanco">Sumar mi servicio →</Link>
+            <span>Planes desde $10.000/mes</span>
+          </div>
+        </div>
+
+        <div className="sec-titulo"><h2>Cómo funciona</h2></div>
+        <div className="pasos">
+          <div><span className="paso-n">1</span><strong>Elegí el rubro</strong><p>Gestores, seguros, mecánicos y más, todos de Salta.</p></div>
+          <div><span className="paso-n">2</span><strong>Mirá su perfil</strong><p>Zona, servicios y datos de contacto.</p></div>
+          <div><span className="paso-n">3</span><strong>Escribile directo</strong><p>Por WhatsApp o teléfono, sin intermediarios.</p></div>
+        </div>
+      </div>
     </div>
   )
 }

@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import CarCard from '../components/CarCard'
@@ -9,8 +9,17 @@ import { GuiaBoton } from '../components/GuiaModal'
 import PageHeader from '../components/PageHeader'
 import { EmptyState, ErrorState } from '../components/Estados'
 
-const MARCAS = ['Toyota', 'Ford', 'Volkswagen', 'Chevrolet', 'Renault', 'Peugeot', 'Fiat', 'Honda', 'Nissan', 'Jeep', 'Citroën']
+const CAT_AUTOS = ['SUV', 'Hatchback', 'Sedán', 'Pickup', 'Minivan', 'Coupé']
+const CAT_MOTOS = ['Naked', 'Deportiva', 'Touring', 'Scooter', 'Enduro', 'Custom']
+const CAT_NAUTICA = ['Lancha', 'Velero', 'Yate', 'Moto de Agua', 'Semi-rígido']
+const GRUPOS = { autos: CAT_AUTOS, motos: CAT_MOTOS, nautica: CAT_NAUTICA }
 const PAGE_SIZE = 24
+const VACIO = { busqueda: '', tipo: '', grupo: '', categoria: '', marca: '', precioMin: '', precioMax: '', anioDesde: '', anioHasta: '', concesionaria: '', combustible: '', ciudad: '', kmMax: '', transmision: '' }
+
+const pesos = n => '$' + Number(n).toLocaleString('es-AR')
+const kms = n => Number(n).toLocaleString('es-AR') + ' km'
+const PRECIOS = [['Hasta $10M', '', '10000000'], ['Hasta $20M', '', '20000000'], ['Hasta $30M', '', '30000000'], ['Más de $30M', '30000000', '']]
+const KMS = ['30000', '50000', '100000', '150000']
 
 function sortByPriority(lista) {
   const planScore = { premium: 1000, pro: 100, basico: 10 }
@@ -32,6 +41,15 @@ function applySort(lista, ord) {
   return sortByPriority(lista)
 }
 
+const ORDENES = [['relevancia', 'Más relevantes'], ['precio_asc', 'Menor precio'], ['precio_desc', 'Mayor precio'], ['anio_desc', 'Más nuevos'], ['anio_asc', 'Más antiguos']]
+
+function IconoLupa() {
+  return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+}
+function IconoPin() {
+  return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" /><circle cx="12" cy="10" r="2.5" /></svg>
+}
+
 export default function Catalogo() {
   const { user, concesionaria, isAdmin } = useAuth()
   const navigate = useNavigate()
@@ -40,7 +58,9 @@ export default function Catalogo() {
   const [loading, setLoading] = useState(true)
   const [favoritoIds, setFavoritoIds] = useState(new Set())
   const [page, setPage] = useState(1)
-  const [filtros, setFiltros] = useState({ busqueda: searchParams.get('q') || '', tipo: '', categoria: searchParams.get('categoria') || '', marca: '', precioMin: '', precioMax: '', anioDesde: '', anioHasta: '', concesionaria: '', combustible: '', ciudad: searchParams.get('ciudad') || '', kmMax: '', transmision: '' })
+  const [filtros, setFiltros] = useState({ ...VACIO, busqueda: searchParams.get('q') || '', categoria: searchParams.get('categoria') || '', ciudad: searchParams.get('ciudad') || '' })
+  const [texto, setTexto] = useState(searchParams.get('q') || '')
+  const [ciudadTexto, setCiudadTexto] = useState(searchParams.get('ciudad') || '')
   const [alertaError, setAlertaError] = useState('')
   const [alertaOk, setAlertaOk] = useState(false)
   const [alertaGuardando, setAlertaGuardando] = useState(false)
@@ -49,19 +69,36 @@ export default function Catalogo() {
   const [autosRaw, setAutosRaw] = useState([])
   const [totalCount, setTotalCount] = useState(0)
   const [filtrosAbiertos, setFiltrosAbiertos] = useState(false)
+  const [stock, setStock] = useState([]) // categoría y marca de todo lo publicado, para los conteos
   const autos = useMemo(() => applySort(autosRaw, ordenar), [autosRaw, ordenar])
-  const filtrosActivosCount = Object.values(filtros).filter(Boolean).length
+  const filtrosActivos = Object.entries(filtros).filter(([, v]) => v)
+  const pedido = useRef(0)
+  const primeraVez = useRef(true)
 
   const esParticular = user && !concesionaria && !isAdmin
 
   useEffect(() => { setPageMeta({ title: 'Catálogo de vehículos', description: 'Autos y motos nuevos y usados en Salta y el NOA. Filtrá por marca, precio, año, ciudad y más.', path: '/catalogo' }) }, [])
 
   useEffect(() => {
-    supabase.from('concesionarias').select('id, nombre').eq('aprobada', true).then(({ data }) => setConcesionarias(data || []))
+    supabase.from('concesionarias').select('id, nombre').eq('aprobada', true).order('nombre').then(({ data }) => setConcesionarias(data || []))
+    supabase.from('autos').select('categoria, marca').eq('activo', true).then(({ data }) => setStock(data || []))
   }, [])
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { fetchAutos(page) }, [page, ordenar])
+
+  // Los filtros se aplican solos: esperamos un momento por si el usuario sigue tocando.
+  useEffect(() => {
+    if (primeraVez.current) { primeraVez.current = false; return }
+    const t = setTimeout(() => { if (page === 1) fetchAutos(1); else setPage(1) }, 350)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filtros])
+
+  useEffect(() => {
+    document.body.style.overflow = filtrosAbiertos ? 'hidden' : ''
+    return () => { document.body.style.overflow = '' }
+  }, [filtrosAbiertos])
 
   useEffect(() => {
     if (!user || concesionaria || isAdmin) return
@@ -80,9 +117,10 @@ export default function Catalogo() {
     }
   }
 
-  async function fetchAutos(targetPage = page, filtrosOverride = filtros) {
+  async function fetchAutos(targetPage = page) {
+    const id = ++pedido.current
     setLoading(true)
-    const f = filtrosOverride
+    const f = filtros
     const from = (targetPage - 1) * PAGE_SIZE
     const to = from + PAGE_SIZE - 1
     // Si hay filtro de ciudad, usamos !inner para que el JOIN sea obligatorio
@@ -91,8 +129,10 @@ export default function Catalogo() {
       .select(`*, ${concSelect}`, { count: 'exact' })
       .eq('activo', true)
     if (f.tipo) q = q.eq('tipo', f.tipo)
+    if (f.grupo) q = q.in('categoria', GRUPOS[f.grupo])
     if (f.categoria) q = q.eq('categoria', f.categoria)
-    if (f.marca) q = q.eq('marca', f.marca)
+    // ilike en vez de eq: algunas marcas quedaron guardadas con espacios de más ("Toyota ")
+    if (f.marca) q = q.ilike('marca', `${f.marca.replace(/[%_]/g, '\\$&')}%`)
     if (f.precioMin) q = q.gte('precio_ars', f.precioMin)
     if (f.precioMax) q = q.lte('precio_ars', f.precioMax)
     if (f.anioDesde) q = q.gte('anio', f.anioDesde)
@@ -116,38 +156,40 @@ export default function Catalogo() {
     else q = q.order('urgente', { ascending: false, nullsFirst: false }).order('destacado', { ascending: false, nullsFirst: false })
     q = q.order('created_at', { ascending: false }).order('id')
     const { data, count, error } = await q.range(from, to)
+    if (id !== pedido.current) return // llegó tarde: ya hay un pedido más nuevo
     setCargaError(!!error)
     setAutosRaw(data || [])
     setTotalCount(count || 0)
     setLoading(false)
   }
 
-  function aplicarFiltros() {
-    if (page === 1) fetchAutos(1)
-    else setPage(1)
-    if (window.innerWidth <= 900) {
-      setFiltrosAbiertos(false)
-      setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 50)
-    }
+  function setF(k, v) { setFiltros(p => ({ ...p, [k]: v })) }
+  function alternar(k, v) { setFiltros(p => ({ ...p, [k]: p[k] === v ? '' : v })) }
+
+  function quitar(k) {
+    setF(k, '')
+    if (k === 'busqueda') setTexto('')
+    if (k === 'ciudad') setCiudadTexto('')
   }
 
-  function setF(k, v) { setFiltros(p => ({ ...p, [k]: v })) }
-
   function limpiarFiltros() {
-    const vacio = { busqueda:'',tipo:'',categoria:'',marca:'',precioMin:'',precioMax:'',anioDesde:'',anioHasta:'',concesionaria:'',combustible:'',ciudad:'',kmMax:'',transmision:'' }
-    setFiltros(vacio)
-    if (page === 1 && ordenar === 'relevancia') fetchAutos(1, vacio)
-    setOrdenar('relevancia')
-    setPage(1)
+    setFiltros(VACIO)
+    setTexto('')
+    setCiudadTexto('')
+  }
+
+  function buscar(e) {
+    e.preventDefault()
+    setFiltros(p => ({ ...p, busqueda: texto.trim(), ciudad: ciudadTexto.trim() }))
   }
 
   async function guardarAlerta() {
     if (!user) { navigate('/login'); return }
-    const filtrosActivos = Object.fromEntries(Object.entries(filtros).filter(([, v]) => v))
-    if (Object.keys(filtrosActivos).length === 0) { setAlertaError('Elegí al menos un filtro para crear la alerta.'); return }
+    const activos = Object.fromEntries(filtrosActivos)
+    if (Object.keys(activos).length === 0) { setAlertaError('Elegí al menos un filtro para crear la alerta.'); return }
     setAlertaError('')
     setAlertaGuardando(true)
-    const { error } = await supabase.from('alertas_busqueda').insert({ email: user.email, filtros: filtrosActivos, user_id: user.id })
+    const { error } = await supabase.from('alertas_busqueda').insert({ email: user.email, filtros: activos, user_id: user.id })
     setAlertaGuardando(false)
     if (error) { setAlertaError('No pudimos guardar la alerta. Probá de nuevo.'); return }
     setAlertaOk(true)
@@ -155,7 +197,6 @@ export default function Catalogo() {
   }
 
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE))
-  const autosPagina = autos // ya viene paginado del server
 
   function irAPagina(p) {
     if (p < 1 || p > totalPages) return
@@ -163,219 +204,226 @@ export default function Catalogo() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  const inputStyle = { width: '100%', background: 'var(--gray1)', border: '1px solid var(--gray2)', color: 'var(--white)', padding: '9px 12px', borderRadius: 'var(--radius)', fontSize: '14px', outline: 'none' }
-  const chipBase = { padding: '6px 14px', borderRadius: '100px', border: '1px solid var(--gray3)', fontSize: '12px', cursor: 'pointer', transition: 'all .2s', color: 'var(--gray4)', background: 'transparent' }
-  const chipActive = { ...chipBase, background: 'var(--accent)', borderColor: 'var(--accent)', color: '#fff' }
+  // Conteos reales para los chips y la lista de marcas
+  const conteo = useMemo(() => {
+    const cat = {}, marca = {}
+    for (const a of stock) {
+      if (a.categoria) cat[a.categoria] = (cat[a.categoria] || 0) + 1
+      const m = a.marca?.trim()
+      if (m) marca[m] = (marca[m] || 0) + 1
+    }
+    const grupo = g => GRUPOS[g].reduce((s, c) => s + (cat[c] || 0), 0)
+    return {
+      grupos: ['autos', 'motos', 'nautica'].map(g => [g, grupo(g)]).filter(([, n]) => n > 0),
+      categorias: Object.entries(cat).sort((a, b) => b[1] - a[1]),
+      marcas: Object.entries(marca).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])),
+    }
+  }, [stock])
+
+  const NOMBRE_GRUPO = { autos: 'Autos', motos: 'Motos', nautica: 'Náutica' }
+  const etiqueta = {
+    busqueda: v => `“${v}”`, tipo: v => (v === 'nuevo' ? 'Nuevos' : 'Usados'), grupo: v => NOMBRE_GRUPO[v], categoria: v => v, marca: v => v,
+    precioMin: v => `Desde ${pesos(v)}`, precioMax: v => `Hasta ${pesos(v)}`, anioDesde: v => `Desde ${v}`, anioHasta: v => `Hasta ${v}`,
+    concesionaria: v => concesionarias.find(c => c.id === v)?.nombre || 'Concesionaria', combustible: v => v, ciudad: v => v,
+    kmMax: v => `Hasta ${kms(v)}`, transmision: v => v,
+  }
+
+  const sinGrupo = !filtros.grupo && !filtros.categoria
+  const tarjetas = autos.map(a => <CarCard key={a.id} auto={a} isFavorito={favoritoIds.has(a.id)} onToggleFavorito={esParticular ? toggleFavorito : undefined} />)
+  const aviso = (
+    <div className="cat-aviso">
+      <div><strong>¿No encontrás lo que buscás?</strong><span>Escribile a una agencia: muchas tienen más unidades que las publicadas.</span></div>
+      <Link to="/concesionarias" className="pill-btn pill-btn--negro">Ver concesionarias →</Link>
+    </div>
+  )
 
   return (
     <div className="page-wrapper">
-      <PageHeader etiqueta="Vehículos nuevos y usados" titulo="Catálogo" aside={<GuiaBoton seccion="compradores" />}>
-        <p>Autos y motos de concesionarias verificadas y particulares de Salta y el NOA.</p>
-        <div className="page-head__dato">
-          {loading ? 'Cargando...' : `${totalCount} resultado${totalCount !== 1 ? 's' : ''}${totalPages > 1 ? ` · Página ${page} de ${totalPages}` : ''}`}
-        </div>
+      <PageHeader compacto titulo="Autos y motos en venta" aside={
+        <form className="cat-buscador" onSubmit={buscar} role="search">
+          <label className="cat-buscador__campo"><IconoLupa /><input value={texto} onChange={e => setTexto(e.target.value)} placeholder="Marca o modelo" aria-label="Buscar por marca o modelo" /></label>
+          <label className="cat-buscador__campo cat-buscador__campo--ciudad"><IconoPin /><input value={ciudadTexto} onChange={e => setCiudadTexto(e.target.value)} placeholder="Ciudad" aria-label="Ciudad o localidad" /></label>
+          <button type="submit">Buscar</button>
+        </form>
+      }>
+        <p>{stock.length > 0 ? `${stock.length} vehículo${stock.length !== 1 ? 's' : ''} publicados en Salta y el NOA` : 'Vehículos publicados en Salta y el NOA'}</p>
       </PageHeader>
-      {/* TOGGLE DE FILTROS — solo mobile */}
-      <div className="catalogo-filtros-toggle">
-        <button className="btn-secondary" onClick={() => setFiltrosAbiertos(o => !o)}
-          style={{ width: '100%', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '12px' }}>
-          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
-          {filtrosAbiertos ? 'Ocultar filtros' : 'Filtros'}{filtrosActivosCount > 0 ? ` · ${filtrosActivosCount}` : ''}
-        </button>
-      </div>
-      <div className="catalogo-layout">
-        {/* SIDEBAR */}
-        <div className={`catalogo-filters${filtrosAbiertos ? ' is-open' : ''}`}>
-          <div style={{ marginBottom: '1.5rem' }}>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '.12em', color: 'var(--gray4)', textTransform: 'uppercase', marginBottom: '.75rem' }}>Búsqueda</div>
-            <input style={inputStyle} aria-label="Buscar por marca o modelo" placeholder="Marca, modelo..." value={filtros.busqueda} onChange={e => setF('busqueda', e.target.value)} />
-          </div>
-          <div style={{ marginBottom: '1.5rem' }}>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '.12em', color: 'var(--gray4)', textTransform: 'uppercase', marginBottom: '.75rem' }}>Condición</div>
-            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-              {['', 'nuevo', 'usado'].map(t => (
-                <button key={t} style={filtros.tipo === t ? chipActive : chipBase} onClick={() => setF('tipo', t)}>
-                  {t === '' ? 'Todos' : t === 'nuevo' ? 'Nuevo' : 'Usado'}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div style={{ marginBottom: '1.5rem' }}>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '.12em', color: 'var(--gray4)', textTransform: 'uppercase', marginBottom: '.75rem' }}>Categoría</div>
-            <select style={{ ...inputStyle, cursor: 'pointer' }} value={filtros.categoria} onChange={e => setF('categoria', e.target.value)}>
-              <option value="">Todas</option>
-              <optgroup label="Autos">
-                {['SUV','Hatchback','Sedán','Pickup','Minivan','Coupé'].map(t => <option key={t} value={t}>{t}</option>)}
-              </optgroup>
-              <optgroup label="Motos">
-                {['Naked','Deportiva','Touring','Scooter','Enduro','Custom'].map(t => <option key={t} value={t}>{t}</option>)}
-              </optgroup>
-              <optgroup label="Náutica">
-                {['Lancha','Velero','Yate','Moto de Agua','Semi-rígido'].map(t => <option key={t} value={t}>{t}</option>)}
-              </optgroup>
-            </select>
-          </div>
-          <div style={{ marginBottom: '1.5rem' }}>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '.12em', color: 'var(--gray4)', textTransform: 'uppercase', marginBottom: '.75rem' }}>Marca</div>
-            <select style={inputStyle} value={filtros.marca} onChange={e => setF('marca', e.target.value)}>
-              <option value="">Todas las marcas</option>
-              {MARCAS.map(m => <option key={m} value={m}>{m}</option>)}
-            </select>
-          </div>
-          <div style={{ marginBottom: '1.5rem' }}>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '.12em', color: 'var(--gray4)', textTransform: 'uppercase', marginBottom: '.75rem' }}>Precio (ARS)</div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--gray5)', marginBottom: '6px' }}>
-              <span>{filtros.precioMin ? `$${Number(filtros.precioMin).toLocaleString('es-AR')}` : '$0'}</span>
-              <span style={{ color: 'var(--white)' }}>{filtros.precioMax ? `$${Number(filtros.precioMax).toLocaleString('es-AR')}` : 'Sin límite'}</span>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <div>
-                <div style={{ fontSize: '11px', color: 'var(--gray4)', marginBottom: '4px' }}>Mínimo</div>
-                <input type="range" min="0" max="200000000" step="500000"
-                  value={filtros.precioMin || 0}
-                  onChange={e => setF('precioMin', e.target.value === '0' ? '' : e.target.value)}
-                  style={{ width: '100%', accentColor: 'var(--accent)', cursor: 'pointer' }} />
-              </div>
-              <div>
-                <div style={{ fontSize: '11px', color: 'var(--gray4)', marginBottom: '4px' }}>Máximo</div>
-                <input type="range" min="0" max="200000000" step="500000"
-                  value={filtros.precioMax || 200000000}
-                  onChange={e => setF('precioMax', e.target.value === '200000000' ? '' : e.target.value)}
-                  style={{ width: '100%', accentColor: 'var(--accent)', cursor: 'pointer' }} />
-              </div>
-            </div>
-          </div>
-          <div style={{ marginBottom: '1.5rem' }}>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '.12em', color: 'var(--gray4)', textTransform: 'uppercase', marginBottom: '.75rem' }}>Año</div>
-            <div style={{ display: 'flex', gap: '8px' }}>
-              <input style={inputStyle} aria-label="Año desde" placeholder="Desde" value={filtros.anioDesde} onChange={e => setF('anioDesde', e.target.value)} />
-              <input style={inputStyle} aria-label="Año hasta" placeholder="Hasta" value={filtros.anioHasta} onChange={e => setF('anioHasta', e.target.value)} />
-            </div>
-          </div>
-          <div style={{ marginBottom: '1.5rem' }}>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '.12em', color: 'var(--gray4)', textTransform: 'uppercase', marginBottom: '.75rem' }}>Concesionaria</div>
-            <select style={inputStyle} value={filtros.concesionaria} onChange={e => setF('concesionaria', e.target.value)}>
-              <option value="">Todas</option>
-              {concesionarias.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
-            </select>
-          </div>
-          <div style={{ marginBottom: '1.5rem' }}>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '.12em', color: 'var(--gray4)', textTransform: 'uppercase', marginBottom: '.75rem' }}>Combustible</div>
-            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-              {['', 'Nafta', 'Diesel', 'Híbrido', 'Eléctrico'].map(c => (
-                <button key={c} style={filtros.combustible === c ? chipActive : chipBase} onClick={() => setF('combustible', c)}>
-                  {c === '' ? 'Todos' : c}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div style={{ marginBottom: '1.5rem' }}>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '.12em', color: 'var(--gray4)', textTransform: 'uppercase', marginBottom: '.75rem' }}>Transmisión</div>
-            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-              {['', 'Manual', 'Automática'].map(t => (
-                <button key={t} style={filtros.transmision === t ? chipActive : chipBase} onClick={() => setF('transmision', t)}>
-                  {t === '' ? 'Todas' : t}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div style={{ marginBottom: '1.5rem' }}>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '.12em', color: 'var(--gray4)', textTransform: 'uppercase', marginBottom: '.75rem' }}>Kilometraje máximo</div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--gray5)', marginBottom: '6px' }}>
-              <span>0 km</span>
-              <span style={{ color: 'var(--white)' }}>{filtros.kmMax ? `${Number(filtros.kmMax).toLocaleString('es-AR')} km` : 'Sin límite'}</span>
-            </div>
-            <input type="range" min="0" max="300000" step="5000"
-              value={filtros.kmMax || 300000}
-              onChange={e => setF('kmMax', e.target.value === '300000' ? '' : e.target.value)}
-              style={{ width: '100%', accentColor: 'var(--accent)', cursor: 'pointer' }} />
-          </div>
-          <div style={{ marginBottom: '1.5rem' }}>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '.12em', color: 'var(--gray4)', textTransform: 'uppercase', marginBottom: '.75rem' }}>Ciudad / Localidad</div>
-            <input style={inputStyle} aria-label="Ciudad o localidad" placeholder="Ej: Salta, Córdoba..." value={filtros.ciudad} onChange={e => setF('ciudad', e.target.value)} />
-          </div>
-          <button className="btn-primary" style={{ width: '100%' }} onClick={aplicarFiltros}>Aplicar filtros</button>
-          <button className="btn-secondary" style={{ width: '100%', marginTop: '8px' }} onClick={limpiarFiltros}>Limpiar</button>
 
-          {/* ALERTA DE BÚSQUEDA */}
-          <div style={{ marginTop: '1.5rem', paddingTop: '1.5rem', borderTop: '1px solid var(--gray2)' }}>
-            <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent)', marginBottom: '.5rem' }}>🔔 Alerta de búsqueda</div>
-            <div style={{ fontSize: '12px', color: 'var(--gray4)', marginBottom: '.75rem', lineHeight: 1.5 }}>
-              Recibí un email cuando se publique un vehículo con estos filtros.
+      <div className="cat-contenedor">
+        {/* FILTROS RÁPIDOS */}
+        <div className="cat-rapidos" aria-label="Filtros rápidos">
+          <button className="cat-chip" aria-pressed={sinGrupo} onClick={() => setFiltros(p => ({ ...p, grupo: '', categoria: '' }))}>Todos{stock.length > 0 && <small>{stock.length}</small>}</button>
+          {conteo.grupos.length > 1 && conteo.grupos.map(([g, n]) => (
+            <button key={g} className="cat-chip" aria-pressed={filtros.grupo === g} onClick={() => setFiltros(p => ({ ...p, grupo: p.grupo === g ? '' : g, categoria: '' }))}>{NOMBRE_GRUPO[g]}<small>{n}</small></button>
+          ))}
+          {conteo.categorias.length > 0 && <span className="cat-sep" />}
+          {conteo.categorias.map(([c, n]) => (
+            <button key={c} className="cat-chip" aria-pressed={filtros.categoria === c} onClick={() => setFiltros(p => ({ ...p, categoria: p.categoria === c ? '' : c, grupo: '' }))}>{c}<small>{n}</small></button>
+          ))}
+          <span className="cat-sep" />
+          <button className="cat-chip" aria-pressed={filtros.precioMax === '15000000'} onClick={() => alternar('precioMax', '15000000')}>Hasta $15 millones</button>
+          <button className="cat-chip" aria-pressed={filtros.anioDesde === '2020'} onClick={() => alternar('anioDesde', '2020')}>2020 en adelante</button>
+          <button className="cat-chip" aria-pressed={filtros.kmMax === '50000'} onClick={() => alternar('kmMax', '50000')}>Menos de 50.000 km</button>
+        </div>
+
+        <div className="catalogo-layout">
+          {/* FILTROS (en el celular se abren como panel) */}
+          <aside className={`catalogo-filters${filtrosAbiertos ? ' is-open' : ''}`} aria-label="Filtros">
+            <div className="catalogo-filters__cabeza">Filtros<button onClick={() => setFiltrosAbiertos(false)} aria-label="Cerrar filtros">×</button></div>
+
+            <details className="cat-filtro" open>
+              <summary>Precio</summary>
+              <div className="cat-rango">
+                <label>Desde<input className="cat-input" type="number" inputMode="numeric" min="0" placeholder="$ mín." value={filtros.precioMin} onChange={e => setF('precioMin', e.target.value)} /></label>
+                <label>Hasta<input className="cat-input" type="number" inputMode="numeric" min="0" placeholder="$ máx." value={filtros.precioMax} onChange={e => setF('precioMax', e.target.value)} /></label>
+              </div>
+              <div className="cat-pastillas">
+                {PRECIOS.map(([t, min, max]) => {
+                  const on = filtros.precioMin === min && filtros.precioMax === max
+                  return <button key={t} className="cat-pastilla" aria-pressed={on} onClick={() => setFiltros(p => ({ ...p, precioMin: on ? '' : min, precioMax: on ? '' : max }))}>{t}</button>
+                })}
+              </div>
+            </details>
+
+            {conteo.marcas.length > 0 && (
+              <details className="cat-filtro" open>
+                <summary>Marca</summary>
+                {conteo.marcas.map(([m, n]) => (
+                  <button key={m} className="cat-opcion" aria-pressed={filtros.marca === m} onClick={() => alternar('marca', m)}>{m}<small>{n}</small></button>
+                ))}
+              </details>
+            )}
+
+            <details className="cat-filtro" open>
+              <summary>Año</summary>
+              <div className="cat-rango">
+                <label>Desde<input className="cat-input" type="number" inputMode="numeric" placeholder="2010" value={filtros.anioDesde} onChange={e => setF('anioDesde', e.target.value)} /></label>
+                <label>Hasta<input className="cat-input" type="number" inputMode="numeric" placeholder={String(new Date().getFullYear())} value={filtros.anioHasta} onChange={e => setF('anioHasta', e.target.value)} /></label>
+              </div>
+            </details>
+
+            <details className="cat-filtro">
+              <summary>Kilómetros</summary>
+              <div className="cat-pastillas">
+                {KMS.map(k => <button key={k} className="cat-pastilla" aria-pressed={filtros.kmMax === k} onClick={() => alternar('kmMax', k)}>Hasta {kms(k)}</button>)}
+              </div>
+            </details>
+
+            <details className="cat-filtro">
+              <summary>Condición</summary>
+              <div className="cat-pastillas">
+                {[['nuevo', 'Nuevo'], ['usado', 'Usado']].map(([v, t]) => <button key={v} className="cat-pastilla" aria-pressed={filtros.tipo === v} onClick={() => alternar('tipo', v)}>{t}</button>)}
+              </div>
+            </details>
+
+            <details className="cat-filtro">
+              <summary>Combustible</summary>
+              <div className="cat-pastillas">
+                {['Nafta', 'Diesel', 'Híbrido', 'Eléctrico'].map(c => <button key={c} className="cat-pastilla" aria-pressed={filtros.combustible === c} onClick={() => alternar('combustible', c)}>{c}</button>)}
+              </div>
+            </details>
+
+            <details className="cat-filtro">
+              <summary>Transmisión</summary>
+              <div className="cat-pastillas">
+                {['Manual', 'Automática'].map(t => <button key={t} className="cat-pastilla" aria-pressed={filtros.transmision === t} onClick={() => alternar('transmision', t)}>{t}</button>)}
+              </div>
+            </details>
+
+            {concesionarias.length > 0 && (
+              <details className="cat-filtro">
+                <summary>Concesionaria</summary>
+                {concesionarias.map(c => <button key={c.id} className="cat-opcion" aria-pressed={filtros.concesionaria === c.id} onClick={() => alternar('concesionaria', c.id)}>{c.nombre}</button>)}
+              </details>
+            )}
+
+            {/* ALERTA DE BÚSQUEDA */}
+            <div className="cat-alerta">
+              <strong>🔔 Alerta de búsqueda</strong>
+              <p>Recibí un email cuando se publique un vehículo con estos filtros.</p>
+              {alertaOk
+                ? <div style={{ fontSize: '13px', color: '#15803d', fontWeight: 600 }}>✓ Alerta guardada</div>
+                : <>
+                    <button onClick={guardarAlerta} disabled={alertaGuardando} className="pill-btn pill-btn--borde" style={{ width: '100%', padding: '10px', fontSize: '13px' }}>
+                      {alertaGuardando ? 'Guardando...' : user ? 'Guardar alerta' : 'Ingresá para guardar la alerta'}
+                    </button>
+                    {alertaError && <div role="alert" style={{ fontSize: '12px', color: '#dc2626', marginTop: '8px' }}>{alertaError}</div>}
+                  </>
+              }
             </div>
-            {alertaOk
-              ? <div style={{ fontSize: '12px', color: '#15803d', padding: '8px 12px', background: 'rgba(74,222,128,.08)', borderRadius: 'var(--radius)', border: '1px solid rgba(74,222,128,.2)' }}>✓ Alerta guardada</div>
-              : <>
-                  <button
-                    onClick={guardarAlerta}
-                    disabled={alertaGuardando}
-                    className="btn-secondary"
-                    style={{ width: '100%', fontSize: '12px', padding: '8px' }}>
-                    {alertaGuardando ? 'Guardando...' : user ? 'Guardar alerta' : 'Ingresá para guardar la alerta'}
-                  </button>
-                  {alertaError && <div role="alert" style={{ fontSize: '12px', color: '#dc2626', marginTop: '8px' }}>{alertaError}</div>}
-                </>
+            <div style={{ marginTop: '14px' }}><GuiaBoton seccion="compradores" /></div>
+
+            <div className="catalogo-filters__pie">
+              {filtrosActivos.length > 0 && <button className="pill-btn pill-btn--borde" onClick={limpiarFiltros}>Limpiar</button>}
+              <button className="pill-btn pill-btn--negro" onClick={() => { setFiltrosAbiertos(false); window.scrollTo({ top: 0 }) }}>
+                {loading ? 'Ver resultados' : `Ver ${totalCount} resultado${totalCount !== 1 ? 's' : ''}`}
+              </button>
+            </div>
+          </aside>
+
+          {/* RESULTADOS */}
+          <div>
+            <div className="cat-barra">
+              <div className="cat-activos">
+                {!loading && <span className="cat-total">{totalCount} resultado{totalCount !== 1 ? 's' : ''}{totalPages > 1 ? ` · página ${page} de ${totalPages}` : ''}</span>}
+                {filtrosActivos.map(([k, v]) => (
+                  <span key={k} className="cat-activo">{etiqueta[k](v)}<button onClick={() => quitar(k)} aria-label={`Quitar filtro ${etiqueta[k](v)}`}>×</button></span>
+                ))}
+                {filtrosActivos.length > 0 && <button className="cat-limpiar" onClick={limpiarFiltros}>Limpiar filtros</button>}
+              </div>
+              <label className="cat-ordenar">Ordenar por
+                <select value={ordenar} onChange={e => { setOrdenar(e.target.value); setPage(1) }}>
+                  {ORDENES.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+                </select>
+              </label>
+            </div>
+
+            {loading
+              ? <div className="cat-grilla">{[1, 2, 3, 4, 5, 6].map(i => <CarCardSkeleton key={i} />)}</div>
+              : cargaError
+                ? <ErrorState texto="No pudimos cargar los vehículos. Revisá tu conexión." onRetry={() => fetchAutos(page)} />
+              : autos.length === 0
+                ? <EmptyState titulo="No encontramos vehículos con esos filtros" texto="Probá con menos filtros o limpialos para ver todo el stock." accion={filtrosActivos.length > 0 ? 'Limpiar filtros' : undefined} onClick={limpiarFiltros} />
+                : <>
+                    <div className="cat-grilla">{tarjetas.slice(0, 6)}</div>
+                    {aviso}
+                    {tarjetas.length > 6 && <div className="cat-grilla">{tarjetas.slice(6)}</div>}
+
+                    {totalPages > 1 && (
+                      <nav className="cat-paginas" aria-label="Páginas">
+                        <button onClick={() => irAPagina(page - 1)} disabled={page === 1}>← Anterior</button>
+                        {Array.from({ length: totalPages }, (_, i) => i + 1).map(p => {
+                          const show = p === 1 || p === totalPages || Math.abs(p - page) <= 1
+                          const isDot = (!show && p === 2 && page > 4) || (!show && p === totalPages - 1 && page < totalPages - 3)
+                          if (!show && !isDot) return null
+                          if (isDot) return <span key={p}>…</span>
+                          return <button key={p} onClick={() => irAPagina(p)} aria-current={p === page ? 'page' : undefined}>{p}</button>
+                        })}
+                        <button onClick={() => irAPagina(page + 1)} disabled={page === totalPages}>Siguiente →</button>
+                      </nav>
+                    )}
+                  </>
             }
           </div>
         </div>
-        {/* RESULTS */}
-        <div className="catalogo-results">
-          {!loading && totalCount > 0 && (
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-              <div style={{ fontSize: '13px', color: 'var(--gray4)' }}>{totalCount} resultado{totalCount !== 1 ? 's' : ''}</div>
-              <select value={ordenar} onChange={e => { setOrdenar(e.target.value); setPage(1) }}
-                style={{ background: 'var(--gray1)', border: '1px solid var(--gray2)', color: 'var(--white)', padding: '7px 12px', borderRadius: 'var(--radius)', fontSize: '13px', outline: 'none', cursor: 'pointer' }}>
-                <option value="relevancia">Relevancia</option>
-                <option value="precio_asc">Precio: menor a mayor</option>
-                <option value="precio_desc">Precio: mayor a menor</option>
-                <option value="anio_desc">Año: más reciente</option>
-                <option value="anio_asc">Año: más antiguo</option>
-              </select>
-            </div>
-          )}
-          {loading
-            ? <div className="catalogo-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(min(280px,100%),1fr))', gap: '1.5px', background: 'var(--gray2)' }}>
-                {[1, 2, 3, 4, 5, 6].map(i => <CarCardSkeleton key={i} />)}
-              </div>
-            : cargaError
-              ? <ErrorState texto="No pudimos cargar los vehículos. Revisá tu conexión." onRetry={() => fetchAutos(page)} />
-            : autos.length === 0
-              ? <EmptyState titulo="No encontramos vehículos con esos filtros" texto="Probá con menos filtros o limpialos para ver todo el stock." accion={filtrosActivosCount > 0 ? 'Limpiar filtros' : undefined} onClick={limpiarFiltros} />
-              : <>
-                  <div className="catalogo-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(min(280px,100%),1fr))', gap: '1.5px', background: 'var(--gray2)' }}>
-                    {autosPagina.map(a => <CarCard key={a.id} auto={a} isFavorito={favoritoIds.has(a.id)} onToggleFavorito={esParticular ? toggleFavorito : undefined} />)}
-                  </div>
-
-                  {totalPages > 1 && (
-                    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '6px', padding: '2.5rem 0 1rem', flexWrap: 'wrap' }}>
-                      <button onClick={() => irAPagina(page - 1)} disabled={page === 1}
-                        style={{ padding: '8px 14px', borderRadius: 'var(--radius)', border: '1px solid var(--gray2)', background: 'transparent', color: page === 1 ? 'var(--gray3)' : 'var(--white)', cursor: page === 1 ? 'not-allowed' : 'pointer', fontSize: '13px' }}>
-                        ← Anterior
-                      </button>
-
-                      {Array.from({ length: totalPages }, (_, i) => i + 1).map(p => {
-                        const show = p === 1 || p === totalPages || Math.abs(p - page) <= 1
-                        const isDot = !show && (p === 2 && page > 4) || (!show && p === totalPages - 1 && page < totalPages - 3)
-                        if (!show && !isDot) return null
-                        if (isDot) return <span key={p} style={{ color: 'var(--gray4)', padding: '0 4px' }}>…</span>
-                        return (
-                          <button key={p} onClick={() => irAPagina(p)}
-                            style={{ width: '36px', height: '36px', borderRadius: 'var(--radius)', border: `1px solid ${p === page ? 'var(--accent)' : 'var(--gray2)'}`, background: p === page ? 'var(--accent)' : 'transparent', color: p === page ? '#fff' : 'var(--gray4)', cursor: 'pointer', fontSize: '13px', fontWeight: p === page ? 700 : 400 }}>
-                            {p}
-                          </button>
-                        )
-                      })}
-
-                      <button onClick={() => irAPagina(page + 1)} disabled={page === totalPages}
-                        style={{ padding: '8px 14px', borderRadius: 'var(--radius)', border: '1px solid var(--gray2)', background: 'transparent', color: page === totalPages ? 'var(--gray3)' : 'var(--white)', cursor: page === totalPages ? 'not-allowed' : 'pointer', fontSize: '13px' }}>
-                        Siguiente →
-                      </button>
-                    </div>
-                  )}
-                </>
-          }
-        </div>
       </div>
+
+      {/* BARRA FLOTANTE — solo celular */}
+      {!filtrosAbiertos && (
+        <div className="cat-barra-movil">
+          <button onClick={() => setFiltrosAbiertos(true)}>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+            Filtros{filtrosActivos.length > 0 && <small>{filtrosActivos.length}</small>}
+          </button>
+          <label>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4" /></svg>
+            Ordenar
+            <select value={ordenar} onChange={e => { setOrdenar(e.target.value); setPage(1) }} aria-label="Ordenar resultados">
+              {ORDENES.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+            </select>
+          </label>
+        </div>
+      )}
     </div>
   )
 }

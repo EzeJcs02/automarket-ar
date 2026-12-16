@@ -1,7 +1,8 @@
 // Encabezado de las páginas internas: el mismo panel oscuro redondeado del hero de la home.
-export default function PageHeader({ etiqueta, titulo, children, aside }) {
+// `compacto`: tira baja con el buscador al costado, para páginas de listados.
+export default function PageHeader({ etiqueta, titulo, children, aside, compacto = false }) {
   return (
-    <header className="page-head">
+    <header className={`page-head${compacto ? ' page-head--compacto' : ''}`}>
       <div className="page-head__panel zona-oscura">
         <div className="page-head__texto">
           {etiqueta && <span className="page-head__etiqueta">{etiqueta}</span>}

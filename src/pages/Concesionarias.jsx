@@ -1,5 +1,5 @@
 ﻿import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { Skeleton, PanelSkeleton, EmptyState } from '../components/Estados'
 import { useAuth } from '../context/AuthContext'
@@ -10,107 +10,113 @@ import { colorDe } from '../lib/marca'
 import PageHeader, { PageBuscador } from '../components/PageHeader'
 
 const COLORS = ['var(--accent)', '#1a7a4a', '#185FA5', '#a07a1c', '#7F77DD', '#D85A30']
-
-const PLAN_BADGE = {
-  premium: { label: 'PREMIUM', bg: 'rgba(230,51,41,.15)', color: 'var(--accent)', border: 'rgba(230,51,41,.3)' },
-  pro:     { label: 'PRO',     bg: 'rgba(201,168,76,.12)', color: '#a07a1c',        border: 'rgba(201,168,76,.3)' },
-  basico:  { label: 'BÁSICO',  bg: 'rgba(74,222,128,.1)',  color: '#15803d',        border: 'rgba(74,222,128,.25)' },
-}
+const PLAN = { premium: 'Plan Premium', pro: 'Plan Pro', basico: 'Plan Básico' }
 
 function LogoConc({ c, i, size = 64 }) {
+  const radio = Math.round(size / 4)
   if (c.logo_url) {
-    return <img src={c.logo_url} alt={c.nombre} style={{ width: size, height: size, borderRadius: 'var(--radius)', objectFit: 'cover', flexShrink: 0 }} />
+    return <img src={c.logo_url} alt="" style={{ width: size, height: size, borderRadius: radio, objectFit: 'cover', flexShrink: 0 }} />
   }
   return (
-    <div style={{ width: size, height: size, borderRadius: 'var(--radius)', background: COLORS[i % COLORS.length], display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-display)', fontSize: size * 0.44, flexShrink: 0, color: '#fff' }}>
+    <div aria-hidden="true" style={{ width: size, height: size, borderRadius: radio, background: COLORS[i % COLORS.length], display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: size * 0.42, flexShrink: 0, color: '#fff' }}>
       {c.nombre?.[0]?.toUpperCase()}
     </div>
   )
 }
 
+const IconoPin = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" /><circle cx="12" cy="10" r="2.5" /></svg>
+const IconoCheck = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>
+const IconoWa = () => <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.99 0C5.37 0 0 5.373 0 12c0 2.117.554 4.104 1.523 5.83L.057 23.998l6.306-1.654A11.954 11.954 0 0011.99 24C18.627 24 24 18.627 24 12S18.627 0 11.99 0zm.01 21.818a9.818 9.818 0 01-5.002-1.368l-.36-.214-3.733.979 1-3.64-.234-.374a9.818 9.818 0 119.33 4.617z" /></svg>
+
+const waLink = c => `https://wa.me/${c.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent('Hola! Vi su concesionaria en FIORA MARKET')}`
+
 export function Concesionarias() {
-  const navigate = useNavigate()
   const [lista, setLista] = useState([])
+  const [stock, setStock] = useState({})
+  const [resenas, setResenas] = useState({})
   const [loading, setLoading] = useState(true)
   const [busqueda, setBusqueda] = useState('')
 
   useEffect(() => {
     setPageMeta({ title: 'Concesionarias', description: 'Encontrá la concesionaria ideal. Agencias verificadas de Salta y el NOA con catálogo online, reseñas y contacto directo.', path: '/concesionarias' })
-    supabase
-      .from('concesionarias')
-      .select('*, autos(count)')
-      .eq('aprobada', true)
-      .order('destacada', { ascending: false })
-      .order('nombre')
-      .then(({ data }) => { setLista(data || []); setLoading(false) })
+    Promise.all([
+      supabase.from('concesionarias').select('*').eq('aprobada', true).order('destacada', { ascending: false }).order('nombre'),
+      supabase.from('autos').select('concesionaria_id, fotos').eq('activo', true).order('destacado', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false }),
+      supabase.from('resenas').select('concesionaria_id, rating'),
+    ]).then(([conc, autos, res]) => {
+      // Cantidad de vehículos publicados y las primeras fotos de cada agencia
+      const s = {}
+      for (const a of autos.data || []) {
+        const x = (s[a.concesionaria_id] ||= { n: 0, fotos: [] })
+        x.n++
+        if (a.fotos?.[0] && x.fotos.length < 3) x.fotos.push(a.fotos[0])
+      }
+      const r = {}
+      for (const x of res.data || []) {
+        const y = (r[x.concesionaria_id] ||= { suma: 0, n: 0 })
+        y.suma += x.rating; y.n++
+      }
+      setStock(s)
+      setResenas(r)
+      setLista(conc.data || [])
+      setLoading(false)
+    })
   }, [])
 
-  const filtradas = busqueda.trim()
-    ? lista.filter(c =>
-        c.nombre?.toLowerCase().includes(busqueda.toLowerCase()) ||
-        c.ciudad?.toLowerCase().includes(busqueda.toLowerCase())
-      )
-    : lista
-
-  const destacadas = filtradas.filter(c => c.destacada)
-  const resto = filtradas.filter(c => !c.destacada)
+  const q = busqueda.trim().toLowerCase()
+  const filtradas = q ? lista.filter(c => c.nombre?.toLowerCase().includes(q) || c.ciudad?.toLowerCase().includes(q)) : lista
+  const destacadas = q ? [] : lista.filter(c => c.destacada)
+  const totalAutos = Object.values(stock).reduce((s, x) => s + x.n, 0)
+  const datos = c => ({ stock: stock[c.id] || { n: 0, fotos: [] }, resena: resenas[c.id] })
 
   return (
     <div className="page-wrapper">
-
-      <PageHeader etiqueta="Salta y el NOA" titulo="Concesionarias" aside={<GuiaBoton seccion="agencias" />}>
-        <p>Agencias verificadas con catálogo online, reseñas reales y contacto directo.</p>
-        <div className="page-head__fila">
-          <PageBuscador value={busqueda} onChange={setBusqueda} placeholder="Buscar por nombre o ciudad" label="Buscar concesionarias por nombre o ciudad" />
-          {!loading && (
-            <div className="page-head__dato">
-              {busqueda.trim() ? `${filtradas.length} resultado${filtradas.length !== 1 ? 's' : ''}` : `${lista.length} agencia${lista.length !== 1 ? 's' : ''} activa${lista.length !== 1 ? 's' : ''}`}
-            </div>
-          )}
-        </div>
+      <PageHeader compacto titulo="Concesionarias de Salta" aside={
+        <PageBuscador value={busqueda} onChange={setBusqueda} placeholder="Buscar agencia por nombre o ciudad" label="Buscar concesionarias por nombre o ciudad" />
+      }>
+        <p>{loading ? 'Agencias verificadas de Salta y el NOA' : `${lista.length} agencia${lista.length !== 1 ? 's' : ''} verificada${lista.length !== 1 ? 's' : ''} · ${totalAutos} vehículo${totalAutos !== 1 ? 's' : ''} publicado${totalAutos !== 1 ? 's' : ''}`}</p>
       </PageHeader>
 
-      <div className="responsive-section" style={{ padding: '3rem 4rem' }}>
+      <div className="cat-contenedor">
         {loading ? (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(280px, 100%), 1fr))', gap: '1.5rem' }}>
-            {[1, 2, 3, 4, 5, 6].map(i => <Skeleton key={i} h={220} r="12px" />)}
-          </div>
-        ) : filtradas.length === 0 ? (
-          <div style={{ padding: '5rem 0', textAlign: 'center' }}>
-            <div style={{ fontSize: '40px', marginBottom: '1rem', opacity: .3 }}>🏢</div>
-            <p style={{ color: 'var(--gray4)', fontSize: '15px' }}>
-              {lista.length === 0 ? 'Todavía no hay concesionarias registradas.' : 'No hay resultados para esa búsqueda.'}
-            </p>
+          <div className="ag-grilla" style={{ marginTop: '32px' }}>
+            {[1, 2, 3].map(i => <Skeleton key={i} h={260} r="20px" />)}
           </div>
         ) : (
           <>
-            {/* SECCIÓN DESTACADAS */}
             {destacadas.length > 0 && (
-              <div style={{ marginBottom: '3rem' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '1.5rem' }}>
-                  <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent)' }}>Agencias destacadas</div>
-                  <div style={{ flex: 1, height: '1px', background: 'var(--gray2)' }} />
+              <section>
+                <div className="sec-titulo"><h2>{destacadas.length > 1 ? 'Destacadas' : 'Destacada'}</h2></div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                  {destacadas.map(c => <AgenciaCard key={c.id} c={c} i={lista.indexOf(c)} {...datos(c)} destacada />)}
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(min(340px,100%),1fr))', gap: '1rem' }}>
-                  {destacadas.map((c, i) => <ConcCard key={c.id} c={c} i={i} navigate={navigate} featured />)}
-                </div>
-              </div>
+              </section>
             )}
 
-            {/* SECCIÓN RESTO */}
-            {resto.length > 0 && (
-              <div>
-                {destacadas.length > 0 && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '1.5rem' }}>
-                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--gray4)', letterSpacing: '.15em', textTransform: 'uppercase' }}>Todas las agencias</div>
-                    <div style={{ flex: 1, height: '1px', background: 'var(--gray2)' }} />
+            <section>
+              <div className="sec-titulo">
+                <h2>{q ? `${filtradas.length} resultado${filtradas.length !== 1 ? 's' : ''}` : 'Todas las agencias'}</h2>
+                <GuiaBoton seccion="agencias" />
+              </div>
+              {q && filtradas.length === 0
+                ? <p style={{ color: 'var(--gray4)', fontSize: '15px', margin: '0 0 56px' }}>No hay agencias que coincidan con “{busqueda.trim()}”.</p>
+                : (
+                  <div className="ag-grilla">
+                    {filtradas.map(c => <AgenciaCard key={c.id} c={c} i={lista.indexOf(c)} {...datos(c)} />)}
+                    {!q && (
+                      <div className="ag-sumate">
+                        <strong>¿Tenés una agencia en Salta o el NOA?</strong>
+                        <ul>
+                          <li><IconoCheck /> Publicá tu stock con fotos y precios</li>
+                          <li><IconoCheck /> Tu propia página con tu logo</li>
+                          <li><IconoCheck /> Consultas directas por WhatsApp</li>
+                        </ul>
+                        <Link to="/registro" className="pill-btn pill-btn--blanco">Sumar mi agencia →</Link>
+                      </div>
+                    )}
                   </div>
                 )}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(min(300px,100%),1fr))', gap: '1rem' }}>
-                  {resto.map((c, i) => <ConcCard key={c.id} c={c} i={i + destacadas.length} navigate={navigate} />)}
-                </div>
-              </div>
-            )}
+            </section>
           </>
         )}
       </div>
@@ -118,105 +124,51 @@ export function Concesionarias() {
   )
 }
 
-function ConcCard({ c, i, navigate, featured = false }) {
-  const badge = PLAN_BADGE[c.plan]
-  const autoCount = c.autos?.[0]?.count ?? 0
-  const accentColor = COLORS[i % COLORS.length]
-
+function AgenciaCard({ c, i, stock, resena, destacada = false }) {
+  const url = `/concesionaria/${c.id}`
+  const n = stock.n
+  const vehiculos = `${n} vehículo${n !== 1 ? 's' : ''}`
   return (
-    <div
-      onClick={() => navigate(`/concesionaria/${c.id}`)}
-      onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate(`/concesionaria/${c.id}`) } }}
-      role="link"
-      tabIndex={0}
-      aria-label={`Ver ${c.nombre}`}
-      style={{
-        background: 'var(--gray1)',
-        border: `1px solid ${featured ? 'rgba(230,51,41,.3)' : 'var(--gray2)'}`,
-        borderRadius: 'var(--radius-lg)',
-        cursor: 'pointer',
-        transition: 'border-color .2s, transform .15s, box-shadow .2s',
-        display: 'flex',
-        flexDirection: 'column',
-        overflow: 'hidden',
-      }}
-      onMouseEnter={e => {
-        e.currentTarget.style.borderColor = featured ? 'rgba(230,51,41,.6)' : 'var(--gray3)'
-        e.currentTarget.style.transform = 'translateY(-3px)'
-        e.currentTarget.style.boxShadow = '0 16px 40px rgba(0,0,0,.1)'
-      }}
-      onMouseLeave={e => {
-        e.currentTarget.style.borderColor = featured ? 'rgba(230,51,41,.3)' : 'var(--gray2)'
-        e.currentTarget.style.transform = 'translateY(0)'
-        e.currentTarget.style.boxShadow = 'none'
-      }}
-    >
-      {/* BANNER */}
-      <div style={{
-        height: '72px',
-        background: c.portada_url
-          ? `url(${c.portada_url}) center/cover`
-          : `linear-gradient(135deg, ${featured ? 'rgba(230,51,41,.25)' : accentColor + '22'} 0%, var(--gray1) 100%)`,
-        position: 'relative',
-        overflow: 'hidden',
-        flexShrink: 0,
-      }}>
-        <div style={{ position: 'absolute', top: '-40px', right: '-40px', width: '180px', height: '180px', borderRadius: '50%', background: `radial-gradient(circle, ${featured ? 'rgba(230,51,41,.18)' : accentColor + '18'} 0%, transparent 70%)`, pointerEvents: 'none' }} />
-        {featured && (
-          <div style={{ position: 'absolute', top: '10px', right: '12px', fontSize: '9px', fontFamily: 'var(--font-mono)', fontWeight: 800, letterSpacing: '.12em', padding: '3px 9px', borderRadius: '2px', background: 'var(--accent)', color: '#fff', border: '1px solid var(--accent)' }}>
-            DESTACADA
-          </div>
-        )}
-      </div>
-
-      {/* BODY */}
-      <div style={{ padding: '0 1.25rem 1.25rem', flex: 1, display: 'flex', flexDirection: 'column' }}>
-        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: '-26px', marginBottom: '10px' }}>
-          <div style={{ padding: '3px', background: 'var(--gray1)', borderRadius: 'calc(var(--radius) + 4px)', border: '2px solid var(--gray1)', lineHeight: 0 }}>
-            <LogoConc c={c} i={i} size={50} />
-          </div>
-          {badge && (
-            <span style={{ fontSize: '9px', fontWeight: 800, padding: '3px 8px', borderRadius: '100px', background: badge.bg, color: badge.color, border: `1px solid ${badge.border}`, letterSpacing: '.1em', fontFamily: 'var(--font-mono)', marginBottom: '2px' }}>
-              {badge.label}
-            </span>
-          )}
-        </div>
-
-        <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--white)', marginBottom: '4px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-          {c.nombre}
-        </div>
-        {c.ciudad && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '12px', color: 'var(--gray4)' }}>
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            {c.ciudad}
-          </div>
-        )}
-        {c.descripcion && (
-          <p style={{ fontSize: '12px', color: 'var(--gray4)', lineHeight: 1.6, margin: '0.6rem 0 0', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-            {c.descripcion}
-          </p>
-        )}
-      </div>
-
-      {/* FOOTER */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.75rem 1.25rem', borderTop: '1px solid var(--gray2)' }}>
-        <div style={{ display: 'flex', gap: '1.25rem', alignItems: 'center' }}>
+    <article className={`ag-card${destacada ? ' ag-card--destacada' : ''}`}>
+      <div className="ag-card__info">
+        <div className="ag-card__cabeza">
+          <LogoConc c={c} i={i} size={destacada ? 72 : 54} />
           <div>
-            <span style={{ fontSize: '14px', fontWeight: 700, fontFamily: 'var(--font-display)', color: 'var(--white)' }}>{autoCount}</span>
-            <span style={{ fontSize: '11px', color: 'var(--gray4)', marginLeft: '5px', textTransform: 'uppercase', letterSpacing: '.06em' }}>autos</span>
+            <Link to={url} className="ag-card__nombre">{c.nombre}</Link>
+            {(c.direccion || c.ciudad) && (
+              <div className="ag-card__dir"><IconoPin />{destacada ? [c.direccion, c.ciudad].filter(Boolean).join(' · ') : c.ciudad || c.direccion}</div>
+            )}
           </div>
+        </div>
+        <div className="ag-sellos">
+          <span className="ag-sello ag-sello--ok"><IconoCheck /> Verificada</span>
+          {resena && <span className="ag-sello">★ {(resena.suma / resena.n).toFixed(1).replace('.', ',')} · {resena.n} reseña{resena.n !== 1 ? 's' : ''}</span>}
+          <span className="ag-sello">{vehiculos}</span>
+          {PLAN[c.plan] && <span className="ag-sello">{PLAN[c.plan]}</span>}
+        </div>
+        {c.descripcion && <p className="ag-card__desc">{c.descripcion}</p>}
+        {!destacada && <Fotos stock={stock} />}
+        <div className="ag-acciones">
+          <Link to={url} className={`pill-btn ${destacada ? 'pill-btn--negro' : 'pill-btn--borde'}`}>{destacada && n > 0 ? `Ver los ${vehiculos}` : 'Ver stock'}{destacada && ' →'}</Link>
           {c.whatsapp && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '11px', color: '#25D366' }}>
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413z"/><path d="M11.99 0C5.37 0 0 5.373 0 12c0 2.117.554 4.104 1.523 5.83L.057 23.998l6.306-1.654A11.954 11.954 0 0011.99 24C18.627 24 24 18.627 24 12S18.627 0 11.99 0zm.01 21.818a9.818 9.818 0 01-5.002-1.368l-.36-.214-3.733.979 1-3.64-.234-.374a9.818 9.818 0 119.33 4.617z"/></svg>
-              WhatsApp
-            </div>
+            <a href={waLink(c)} target="_blank" rel="noopener noreferrer" className={`pill-btn pill-btn--wa${destacada ? '' : ' pill-btn--icono'}`} aria-label={`WhatsApp de ${c.nombre}`}>
+              <IconoWa />{destacada && 'WhatsApp'}
+            </a>
           )}
         </div>
-        <div style={{ fontSize: '12px', color: featured ? 'var(--accent)' : 'var(--gray4)', fontFamily: 'var(--font-mono)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-          Ver stock
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </div>
       </div>
+      {destacada && <Fotos stock={stock} />}
+    </article>
+  )
+}
+
+function Fotos({ stock }) {
+  if (stock.fotos.length === 0) return <div className="ag-fotos ag-fotos--vacio">Todavía no publicó vehículos</div>
+  const resto = stock.n - stock.fotos.length
+  return (
+    <div className="ag-fotos">
+      {stock.fotos.map(f => <img key={f} src={f} alt="" loading="lazy" />)}
+      {resto > 0 && <span>+{resto}</span>}
     </div>
   )
 }

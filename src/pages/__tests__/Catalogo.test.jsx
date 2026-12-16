@@ -62,9 +62,8 @@ describe('Catalogo — botón Limpiar', () => {
     // Esperar a que termine la carga inicial (efecto de montaje).
     await waitFor(() => expect(autosCalls.length).toBeGreaterThan(0))
 
-    // Aplicar un filtro de condición y confirmarlo.
+    // Elegir un filtro de condición: se aplica solo, sin botón de confirmar.
     await user.click(screen.getByRole('button', { name: 'Nuevo' }))
-    await user.click(screen.getByRole('button', { name: /Aplicar filtros/i }))
 
     await waitFor(() => {
       const ultima = autosCalls[autosCalls.length - 1]
@@ -74,7 +73,7 @@ describe('Catalogo — botón Limpiar', () => {
     // Limpiar: la siguiente query a `autos` no debe tener el filtro de tipo
     // (este es exactamente el bug: fetchAutos usaba la clausura vieja de
     // `filtros` en vez de los valores recién limpiados).
-    await user.click(screen.getByRole('button', { name: 'Limpiar' }))
+    await user.click(screen.getAllByRole('button', { name: 'Limpiar filtros' })[0])
 
     await waitFor(() => {
       const ultima = autosCalls[autosCalls.length - 1]

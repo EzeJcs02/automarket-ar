@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import CarCard from '../components/CarCard'
 import HomeHero from '../components/HomeHero'
-import { RevealTitle, useScrollReveal } from '../components/Reveal'
 import './Home.css'
 import CarCardSkeleton from '../components/CarCardSkeleton'
 import { ErrorState, Skeleton } from '../components/Estados'
@@ -12,41 +11,39 @@ import { setPageMeta } from '../lib/seo'
 import { GuiaBoton } from '../components/GuiaModal'
 import { FONDO_SHOWROOM_DEFAULT } from '../lib/marca'
 
-const TIPOS = {
-  autos: [
-    { tipo: 'SUV', img: '/img/tipos/icon_suv.webp' },
-    { tipo: 'Hatchback', img: '/img/tipos/icon_hatchback.webp' },
-    { tipo: 'Sedán', img: '/img/tipos/icon_sedan.webp' },
-    { tipo: 'Pickup', img: '/img/tipos/icon_pickup.webp' },
-    { tipo: 'Minivan', img: '/img/tipos/icon_minivan.webp' },
-    { tipo: 'Coupé', img: '/img/tipos/icon_coupe.webp' },
-  ],
-  motos: [
-    { tipo: 'Naked', img: '/img/tipos/icon_moto_naked.webp' },
-    { tipo: 'Deportiva', img: '/img/tipos/icon_moto_deportiva.webp' },
-    { tipo: 'Touring', img: '/img/tipos/icon_moto_touring.webp' },
-    { tipo: 'Scooter', img: '/img/tipos/icon_moto_scooter.webp' },
-    { tipo: 'Enduro', img: '/img/tipos/icon_moto_enduro.webp' },
-    { tipo: 'Custom', img: '/img/tipos/icon_moto_custom.webp' },
-  ],
-  nautica: [
-    { tipo: 'Lancha', img: '/img/tipos/icon_nautica_lancha.webp' },
-    { tipo: 'Velero', img: '/img/tipos/icon_nautica_velero.webp' },
-    { tipo: 'Yate', img: '/img/tipos/icon_nautica_yate.webp' },
-    { tipo: 'Moto de Agua', img: '/img/tipos/icon_nautica_motoagua.webp' },
-    { tipo: 'Semi-rígido', img: '/img/tipos/icon_nautica_semirigido.webp' },
-  ],
+// Íconos de línea para los tipos: se leen bien sobre fondo claro.
+const RUEDAS = <><circle cx="10" cy="21" r="3.5" /><circle cx="33" cy="21" r="3.5" /></>
+const ICONOS = {
+  SUV: <><path d="M3 20v-7l4-2 5-7h18l6 7 5 1v8h-4M14 20h15M14 4v7" />{RUEDAS}</>,
+  Hatchback: <><path d="M3 20v-5l5-2 6-7h14l7 7 6 1v6h-4M14 20h15" />{RUEDAS}</>,
+  Sedán: <><path d="M2 20v-5l7-2 6-6h12l7 6 8 2v5h-4M14 20h15" />{RUEDAS}</>,
+  Pickup: <><path d="M3 20v-7h4l4-7h10v7h20v7h-4M21 13H7M14 20h15" />{RUEDAS}</>,
+  Minivan: <><path d="M3 20V9l5-5h24l9 9v7h-4M14 20h15M3 11h38" />{RUEDAS}</>,
+  Coupé: <><path d="M2 20v-4l9-3 7-6h9l9 6 6 2v5h-4M14 20h15" />{RUEDAS}</>,
+  moto: <><circle cx="9" cy="20" r="6" /><circle cx="35" cy="20" r="6" /><path d="M9 20l8-10h8l4 4h-9M25 10l10 10M14 10h6" /></>,
+  nautica: <><path d="M3 18h38l-5 6H8zM22 18V3l12 13H22M22 6L12 16h10" /></>,
+}
+
+const TIPOS = [
+  ...['SUV', 'Hatchback', 'Sedán', 'Pickup', 'Minivan', 'Coupé'].map(tipo => ({ tipo, icono: tipo, grupo: 'autos' })),
+  ...['Naked', 'Deportiva', 'Touring', 'Scooter', 'Enduro', 'Custom'].map(tipo => ({ tipo, icono: 'moto', grupo: 'motos' })),
+  ...['Lancha', 'Velero', 'Yate', 'Moto de Agua', 'Semi-rígido'].map(tipo => ({ tipo, icono: 'nautica', grupo: 'nautica' })),
+]
+const NOMBRES = { autos: ['auto', 'autos'], motos: ['moto', 'motos'], nautica: ['embarcación', 'embarcaciones'] }
+
+const colors = ['var(--accent)', '#1a7a4a', '#185FA5', '#a07a1c', '#5b52c4', '#c2471c']
+
+function LogoConcesionaria({ c, i }) {
+  if (c.logo_url) return <img src={c.logo_url} alt="" className="home-dealer__logo" />
+  return <div className="home-dealer__logo" style={{ background: colors[i % colors.length] }} aria-hidden="true">{c.nombre?.[0]?.toUpperCase()}</div>
 }
 
 export default function Home() {
-  const navigate = useNavigate()
   const { user, concesionaria } = useAuth()
   const [autos, setAutos] = useState([])
   const [concesionarias, setConcesionarias] = useState([])
-  const [tabGuia, setTabGuia] = useState('comprar')
-  const [tipoCategoria, setTipoCategoria] = useState('autos')
-  // null = todavía no sabemos qué hay en stock: se muestran todos los tipos
-  const [categoriasConStock, setCategoriasConStock] = useState(null)
+  // null = todavía no sabemos qué hay en stock
+  const [stockPorTipo, setStockPorTipo] = useState(null)
   const [banners, setBanners] = useState([])
   const [rightAds, setRightAds] = useState([])
   const [autoFijado, setAutoFijado] = useState(null)
@@ -55,10 +52,13 @@ export default function Home() {
   const [adsPaused, setAdsPaused] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [loading, setLoading] = useState(true)
   const [configMissing] = useState(!import.meta.env.VITE_SUPABASE_URL)
-
-  useScrollReveal([loading, autos.length, concesionarias.length, autoFijado, tabGuia])
-
   const [cargaError, setCargaError] = useState(false)
+
+  // La home usa el tema claro; el resto del sitio sigue oscuro por ahora.
+  useEffect(() => {
+    document.body.classList.add('tema-claro')
+    return () => document.body.classList.remove('tema-claro')
+  }, [])
 
   useEffect(() => {
     setPageMeta({ title: null, description: 'La plataforma de vehículos del NOA. Autos y motos de concesionarias verificadas de Salta: filtrá, compará y contactá directo.', path: '/' })
@@ -81,7 +81,11 @@ export default function Home() {
         if (rAutos.error || rConc.error) throw rAutos.error || rConc.error
 
         setAutos(rAutos.data || [])
-        if (!rCategorias.error) setCategoriasConStock(new Set((rCategorias.data || []).map(a => a.categoria)))
+        if (!rCategorias.error) {
+          const conteo = new Map()
+          for (const { categoria } of rCategorias.data || []) conteo.set(categoria, (conteo.get(categoria) || 0) + 1)
+          setStockPorTipo(conteo)
+        }
         setConcesionarias(rConc.data || [])
         setBanners(rBanners.data || [])
         setRightAds(rAds.data || [])
@@ -108,51 +112,12 @@ export default function Home() {
     return () => clearInterval(t)
   }, [banners.length, adsPaused])
 
-  const colors = ['var(--accent)', '#1a7a4a', '#185FA5', '#c9a84c', '#7F77DD', '#D85A30']
-
-  function LogoConcesionaria({ c, i, size = 46, fontSize = 22 }) {
-    if (c.logo_url) {
-      return (
-        <img src={c.logo_url} alt={c.nombre}
-          style={{ width: size, height: size, borderRadius: 'var(--radius)', objectFit: 'cover', flexShrink: 0 }} />
-      )
-    }
-    return (
-      <div style={{ width: size, height: size, borderRadius: 'var(--radius)', background: colors[i % colors.length], display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-display)', fontSize, flexShrink: 0 }}>
-        {c.nombre?.[0]?.toUpperCase()}
-      </div>
-    )
-  }
-
-  const guiaData = {
-    comprar: {
-      para: 'Para compradores',
-      headline: 'Encontrá el vehículo ideal al mejor precio del mercado',
-      cta: 'Ver catálogo →',
-      steps: [
-        { num: '01', title: 'Explorá el catálogo', desc: 'Filtrá por marca, modelo, precio, año y ubicación para encontrar el vehículo ideal.' },
-        { num: '02', title: 'Elegí la concesionaria', desc: 'Revisá el perfil de la agencia, su reputación y el stock disponible.' },
-        { num: '03', title: 'Contactá y coordiná', desc: 'Escribí por WhatsApp o enviá una consulta directa. Sin intermediarios ni comisiones.' },
-      ],
-    },
-    vender: {
-      para: 'Para vendedores',
-      headline: 'Publicá tu vehículo y llegá a compradores de todo el NOA',
-      cta: 'Publicar vehículo →',
-      steps: [
-        { num: '01', title: 'Ingresá los datos', desc: 'Completá los detalles de tu vehículo: marca, modelo, año, km y estado.' },
-        { num: '02', title: 'Publicá tu vehículo', desc: 'Sumá fotos y precio. Tu publicación queda online en minutos.' },
-        { num: '03', title: 'Coordiná la venta', desc: 'Respondé consultas y cerrá el trato directamente con el interesado.' },
-      ],
-    },
-  }
-  const guiaActual = guiaData[tabGuia]
-
+  const total = stockPorTipo ? [...stockPorTipo.values()].reduce((s, n) => s + n, 0) : null
   // Solo tipos con vehículos publicados, para no mandar a nadie a un catálogo vacío.
-  const conStock = ({ tipo }) => !categoriasConStock || categoriasConStock.has(tipo)
-  const tabsTipo = [['autos', 'Autos'], ['motos', 'Motos'], ['nautica', 'Náutica']].filter(([key]) => TIPOS[key].some(conStock))
-  const tabTipo = tabsTipo.some(([key]) => key === tipoCategoria) ? tipoCategoria : tabsTipo[0]?.[0]
-  const isComprar = tabGuia === 'comprar'
+  const tiposConStock = stockPorTipo ? TIPOS.filter(t => stockPorTipo.get(t.tipo) > 0) : []
+  const principal = autoFijado || autos[0] || null
+  const secundarios = autos.filter(a => a.id !== principal?.id).slice(0, 2)
+  const publicarHref = concesionaria ? '/panel' : user ? '/mi-cuenta' : '/registro'
 
   return (
     <div className="market-home">
@@ -162,41 +127,77 @@ export default function Home() {
         </div>
       )}
 
-      <HomeHero />
+      <HomeHero principal={principal} secundarios={secundarios} esFijado={!!autoFijado} total={total} loading={loading} publicarHref={publicarHref} />
 
-      {/* EXPLORAR POR TIPO */}
-      {tabTipo && (
-        <div className="animate-fade-in home-section responsive-section" style={{ padding: '4rem', borderTop: '1px solid var(--gray2)', background: 'var(--gray1)' }}>
-          <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1.5rem', marginBottom: '2.5rem' }}>
-            <div>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '.15em', color: 'var(--accent)', textTransform: 'uppercase', marginBottom: '1rem' }}>Catálogo</div>
-              <RevealTitle as="h2" style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(24px,3vw,36px)', lineHeight: 1.1, margin: 0 }}>EXPLORAR POR TIPO DE VEHÍCULO</RevealTitle>
-            </div>
-            {tabsTipo.length > 1 && (
-              <div className="market-type-tabs">
-                {tabsTipo.map(([key, label]) => (
-                  <button key={key} onClick={() => setTipoCategoria(key)} className={tabTipo === key ? 'is-active' : ''}>{label}</button>
-                ))}
-              </div>
-            )}
+      {/* TIPOS */}
+      {tiposConStock.length > 0 && (
+        <section className="home-section" aria-labelledby="home-tipos">
+          <h2 id="home-tipos" className="home-titulo">¿Qué estás buscando?</h2>
+          <div className="home-tipos">
+            {tiposConStock.map(({ tipo, icono, grupo }) => {
+              const n = stockPorTipo.get(tipo)
+              return (
+                <Link key={tipo} to={`/catalogo?categoria=${encodeURIComponent(tipo)}`} className="home-tipo">
+                  <svg width="44" height="28" viewBox="0 0 44 28" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONOS[icono]}</svg>
+                  <span className="home-tipo__nombre">{tipo}</span>
+                  <span className="home-tipo__cantidad">{n} {NOMBRES[grupo][n === 1 ? 0 : 1]}</span>
+                </Link>
+              )
+            })}
+            <Link to="/catalogo" className="home-tipo home-tipo--todo">
+              <svg width="44" height="28" viewBox="0 0 44 28" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M10 14h24M22 3v22" /></svg>
+              <span className="home-tipo__nombre">Ver todo</span>
+              <span className="home-tipo__cantidad">{total} {total === 1 ? 'vehículo' : 'vehículos'}</span>
+            </Link>
           </div>
-          <div data-reveal-stagger style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
-            {TIPOS[tabTipo].filter(conStock).map(({ tipo, img }) => (
-              <button key={tipo} onClick={() => navigate(`/catalogo?categoria=${encodeURIComponent(tipo)}`)}
-                className="type-card"
-                style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', padding: '1.5rem 2rem', background: 'var(--black)', borderRadius: 'var(--radius-lg)', cursor: 'pointer', minWidth: '130px', color: 'var(--white)', flex: '1 1 130px' }}>
-                <div style={{ height: '75px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <img src={img} alt={tipo} width="75" height="75" loading="lazy" decoding="async" style={{ maxWidth: '110px', maxHeight: '100%', objectFit: 'contain', filter: 'drop-shadow(0 8px 16px rgba(0,0,0,0.8))', borderRadius: '8px' }} />
-                </div>
-                <span style={{ fontSize: '12px', fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase' }}>{tipo}</span>
-              </button>
-            ))}
-          </div>
-        </div>
+        </section>
       )}
 
+      {/* DOS BANNERS: comprador y agencia */}
+      <section className="home-section home-promos">
+        <Link to="/catalogo" className="home-promo home-promo--rojo">
+          <strong>¿Cuánto pagarías por mes?</strong>
+          <span>Cada publicación tiene simulador de cuotas: elegí plazo y tasa y mirá la cuota antes de llamar.</span>
+          <span className="home-promo__cta">Elegir un vehículo →</span>
+        </Link>
+        <div className="home-promo home-promo--negro">
+          <strong>¿Tenés una concesionaria?</strong>
+          <span>Publicá tu stock gratis y recibí consultas de compradores de Salta y el NOA.</span>
+          <div className="home-promo__acciones">
+            <Link to={publicarHref} className="home-promo__cta">Sumar mi agencia →</Link>
+            <GuiaBoton seccion="vendedores" style={{ color: '#d6d6d6', borderColor: '#555', borderRadius: '100px' }} />
+          </div>
+        </div>
+      </section>
+
+      {/* RECIÉN PUBLICADOS */}
+      <section className="home-section" aria-labelledby="home-recientes">
+        <div className="home-section__cabecera">
+          <h2 id="home-recientes" className="home-titulo">Recién publicados</h2>
+          <Link to="/catalogo" className="home-link">{total ? `Ver los ${total} vehículos →` : 'Ver todos →'}</Link>
+        </div>
+        {loading ? (
+          <div className="market-vehicle-grid">
+            {[1, 2, 3, 4, 5, 6].map(i => <CarCardSkeleton key={i} />)}
+          </div>
+        ) : cargaError ? (
+          <ErrorState onRetry={fetchAll} />
+        ) : autos.length === 0 ? (
+          <p className="home-vacio">Todavía no hay vehículos publicados.</p>
+        ) : (
+          <div className="market-vehicle-grid">
+            {autos.map(a => <CarCard key={a.id} auto={a} />)}
+          </div>
+        )}
+        {autos.length > 0 && (
+          <div className="home-ver-todos">
+            <Link to="/catalogo" className="home-boton-borde">{total ? `Ver los ${total} vehículos` : 'Ver todos los vehículos'}</Link>
+          </div>
+        )}
+      </section>
+
       {(rightAds.length > 0 || banners.length > 0) && (
-        <aside data-reveal="up" className="market-partners" aria-label="Publicidad">
+        <aside className="market-partners" aria-label="Publicidad">
           <div className="market-partners-label"><span>ESPACIO PUBLICITARIO</span><strong>Conectá con los que <br />conocen el camino.</strong><Link to="/publicitate">Tu marca, acá ↗</Link>
             {(rightAds.length > 1 || banners.length > 1) && <button className="market-ad-pause" onClick={() => setAdsPaused(!adsPaused)}>{adsPaused ? 'Reanudar publicidad' : 'Pausar publicidad'}</button>}
           </div>
@@ -219,170 +220,32 @@ export default function Home() {
         </aside>
       )}
 
-      {/* VEHÍCULO FIJADO */}
-      {autoFijado && (
-        <div className="home-section responsive-section" style={{ padding: '3rem 4rem', borderBottom: '1px solid var(--gray2)', background: 'rgba(230,51,41,0.03)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontFamily: 'var(--font-mono)', fontSize: '11px', color: '#c9a84c', letterSpacing: '.18em', textTransform: 'uppercase', marginBottom: '1.5rem' }}>
-            <span style={{ display: 'inline-block', width: '24px', height: '1px', background: '#c9a84c', flexShrink: 0 }} />
-            Vehículo destacado del día
+      {/* CONCESIONARIAS */}
+      <section className="home-banda" aria-labelledby="home-dealers">
+        <div className="home-section">
+          <div className="home-section__cabecera">
+            <h2 id="home-dealers" className="home-titulo">Concesionarias verificadas</h2>
+            <Link to="/concesionarias" className="home-link">Ver todas →</Link>
           </div>
-          <div data-reveal="up" className="home-fijado-card" onClick={() => navigate(`/auto/${autoFijado.id}`)}
-            onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate(`/auto/${autoFijado.id}`) } }}
-            role="link" tabIndex={0} aria-label={`Ver ${autoFijado.marca} ${autoFijado.modelo}`}>
-            <div className="home-fijado-card__media">
-              {autoFijado.fotos?.[0]
-                ? <img src={autoFijado.fotos[0]} alt={autoFijado.modelo} />
-                : <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="var(--gray3)" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"><path d="M5 17H3a2 2 0 01-2-2v-4l2.5-6h13L19 11v4a2 2 0 01-2 2h-2"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="17.5" r="2.5"/></svg>}
-            </div>
-            <div className="home-fijado-card__body">
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--accent)', marginBottom: '4px' }}>{autoFijado.marca}</div>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: '32px', lineHeight: 1, marginBottom: '8px' }}>{autoFijado.modelo?.toUpperCase()}</div>
-              <div style={{ fontSize: '13px', color: 'var(--gray4)', marginBottom: '12px' }}>{autoFijado.anio} · {Number(autoFijado.kilometraje || 0).toLocaleString('es-AR')} km · {autoFijado.combustible}</div>
-              {autoFijado.precio_ars && <div style={{ fontFamily: 'var(--font-display)', fontSize: '24px', color: 'var(--white)' }}>${Number(autoFijado.precio_ars).toLocaleString('es-AR')}</div>}
-              <div style={{ fontSize: '12px', color: 'var(--gray4)', marginTop: '4px' }}>{autoFijado.concesionarias?.nombre} · {autoFijado.concesionarias?.ciudad}</div>
-              <div style={{ marginTop: '12px', fontSize: '12px', color: 'var(--accent)', fontFamily: 'var(--font-mono)', letterSpacing: '.08em' }}>Ver detalle →</div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* FEATURED CARS */}
-      <div className="home-section responsive-section" style={{ padding: '4rem', borderTop: '1px solid var(--gray2)' }}>
-        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', marginBottom: '2rem' }}>
-          <div>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '.15em', color: 'var(--accent)', textTransform: 'uppercase', marginBottom: '1rem' }}>Lo último</div>
-            <RevealTitle as="h2" style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(26px,3vw,40px)', lineHeight: 1.1, margin: 0 }}>Encontrá tu próximo vehículo</RevealTitle>
-          </div>
-        </div>
-        {loading ? (
-          <div className="market-vehicle-grid" data-reveal-stagger>
-            {[1, 2, 3, 4, 5, 6].map(i => <CarCardSkeleton key={i} />)}
-          </div>
-        ) : cargaError ? (
-          <ErrorState onRetry={fetchAll} />
-        ) : autos.length === 0 ? (
-          <p style={{ color: 'var(--gray4)', fontSize: '15px' }}>Todavía no hay vehículos publicados.</p>
-        ) : (
-          <div className="market-vehicle-grid" data-reveal-stagger>
-            {autos.map(a => <CarCard key={a.id} auto={a} />)}
-          </div>
-        )}
-        <div style={{ marginTop: '2rem' }}>
-          <button className="btn-secondary" onClick={() => navigate('/catalogo')}>Ver todos los vehículos →</button>
-        </div>
-      </div>
-
-      {/* INSTRUCCIONES COMPRAR Y VENDER */}
-      <div className="animate-fade-in home-section responsive-section" style={{ padding: '5rem 4rem', borderTop: '1px solid var(--gray2)', background: 'var(--black)' }}>
-
-        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1.5rem', marginBottom: '3rem' }}>
-          <div>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '.15em', color: 'var(--accent)', textTransform: 'uppercase', marginBottom: '0.75rem' }}>Guía práctica</div>
-            <RevealTitle as="h2" style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(24px,3vw,36px)', lineHeight: 1.1, margin: 0 }}>CÓMO FUNCIONA</RevealTitle>
-          </div>
-          <div className="market-pill-tabs">
-            {['comprar', 'vender'].map(t => (
-              <button key={t} onClick={() => setTabGuia(t)} className={tabGuia === t ? 'is-active' : ''}>
-                {t === 'comprar' ? 'Comprar' : 'Vender'}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div key={tabGuia} className="animate-fade-in">
-          <div className="home-guide-inner" style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '1px', background: 'var(--gray2)', borderRadius: '16px', overflow: 'hidden' }}>
-            <div style={{ background: 'var(--gray1)', padding: '2.5rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '2rem', borderLeft: '3px solid var(--accent)' }}>
-              <div>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--accent)', letterSpacing: '.15em', textTransform: 'uppercase', marginBottom: '1rem' }}>
-                  {guiaActual.para}
-                </div>
-                <div style={{ fontSize: '21px', fontWeight: 700, color: 'var(--white)', lineHeight: 1.35 }}>
-                  {guiaActual.headline}
-                </div>
-              </div>
-              <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-                <button className="btn-primary hover-lift" style={{ fontSize: '14px', padding: '10px 24px' }}
-                  onClick={() => isComprar ? navigate('/catalogo') : (concesionaria ? navigate('/panel') : user ? navigate('/mi-cuenta') : navigate('/registro'))}>
-                  {guiaActual.cta}
-                </button>
-                <GuiaBoton seccion={isComprar ? 'compradores' : 'vendedores'} />
-              </div>
-            </div>
-
-            <div className="home-guide-steps" data-reveal-stagger style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1px', background: 'var(--gray2)' }}>
-              {guiaActual.steps.map((p) => (
-                <div key={p.num} className="step-card" style={{ background: 'var(--gray1)', padding: '2.5rem 2rem' }}>
-                  <div style={{ width: '32px', height: '32px', borderRadius: '50%', border: '1px solid rgba(230,51,41,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 800, color: 'var(--accent)', marginBottom: '1.75rem' }}>
-                    {p.num}
-                  </div>
-                  <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--white)', marginBottom: '.75rem', lineHeight: 1.3 }}>{p.title}</div>
-                  <div style={{ fontSize: '13px', color: 'var(--gray4)', lineHeight: 1.75 }}>{p.desc}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* DEALERS */}
-      <div className="animate-fade-in home-section responsive-section" style={{ padding: '4rem', borderTop: '1px solid var(--gray2)' }}>
-        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', marginBottom: '2.5rem' }}>
-          <div>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '.15em', color: 'var(--accent)', textTransform: 'uppercase', marginBottom: '0.75rem' }}>Red de concesionarias</div>
-            <RevealTitle as="h2" style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(26px,3vw,40px)', lineHeight: 1.1, margin: 0 }}>Conocé a tu próxima<br />concesionaria</RevealTitle>
-          </div>
-          <button className="btn-secondary" onClick={() => navigate('/concesionarias')} style={{ flexShrink: 0 }}>Ver todas →</button>
-        </div>
-        {loading || cargaError
-          ? <div className="market-dealer-rail">{[1, 2, 3].map(i => <Skeleton key={i} h={180} r="12px" style={{ minWidth: 240, flex: 1 }} />)}</div>
-          : concesionarias.length === 0
-          ? <p style={{ color: 'var(--gray4)', fontSize: '15px' }}>Todavía no hay concesionarias registradas.</p>
-          : <div className="market-dealer-rail" data-reveal-stagger>
-              {concesionarias.map((c, i) => {
-                const isPremium = c.plan === 'premium'
-                const isPro = c.plan === 'pro'
-                const cardColor = colors[i % colors.length]
-                return (
-                  <div key={c.id} onClick={() => navigate(`/concesionaria/${c.id}`)}
-                    onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate(`/concesionaria/${c.id}`) } }}
-                    role="link" tabIndex={0} aria-label={`Ver ${c.nombre}`}
-                    className="dealer-card market-dealer-card"
-                    style={{ borderColor: isPremium ? 'rgba(230,51,41,.3)' : 'var(--gray2)' }}>
-                    <div style={{ height: '70px', background: c.portada_url ? `url(${c.portada_url}) center/cover` : `linear-gradient(135deg, ${isPremium ? 'rgba(230,51,41,.25)' : cardColor + '33'} 0%, #0d0d0d 100%)` }} />
-                    <div style={{ padding: '0 1.25rem 1rem' }}>
-                      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: '-23px', marginBottom: '10px' }}>
-                        <div style={{ padding: '3px', background: 'var(--gray1)', borderRadius: 'calc(var(--radius) + 3px)', border: '3px solid var(--gray1)', lineHeight: 0 }}>
-                          <LogoConcesionaria c={c} i={i} />
-                        </div>
-                        {(isPremium || isPro) && (
-                          <span style={{ fontSize: '9px', fontFamily: 'var(--font-mono)', fontWeight: 800, letterSpacing: '.12em', padding: '3px 8px', borderRadius: '100px', flexShrink: 0, marginBottom: '2px', background: isPremium ? 'rgba(230,51,41,.15)' : 'rgba(201,168,76,.15)', color: isPremium ? 'var(--accent)' : '#c9a84c', border: `1px solid ${isPremium ? 'rgba(230,51,41,.3)' : 'rgba(201,168,76,.3)'}` }}>
-                            {isPremium ? 'PREMIUM' : 'PRO'}
-                          </span>
-                        )}
-                      </div>
-                      <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--white)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', marginBottom: '3px' }}>{c.nombre}</div>
-                      {c.ciudad && (
-                        <div style={{ fontSize: '11px', color: 'var(--gray4)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                          {c.ciudad}
-                        </div>
-                      )}
+          {loading || cargaError
+            ? <div className="home-dealers">{[1, 2].map(i => <Skeleton key={i} h={82} r="16px" />)}</div>
+            : concesionarias.length === 0
+            ? <p className="home-vacio">Todavía no hay concesionarias registradas.</p>
+            : <div className="home-dealers">
+                {concesionarias.map((c, i) => (
+                  <Link key={c.id} to={`/concesionaria/${c.id}`} className="home-dealer">
+                    <LogoConcesionaria c={c} i={i} />
+                    <div className="home-dealer__datos">
+                      <strong>{c.nombre}</strong>
+                      {c.ciudad && <span>{c.ciudad}</span>}
                     </div>
-                    <div style={{ padding: '0.625rem 1.25rem', borderTop: '1px solid var(--gray2)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                      <div style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', letterSpacing: '.06em', color: c.destacada ? '#c9a84c' : 'var(--gray4)' }}>
-                        {c.destacada ? '✓ VERIFICADA' : 'AGENCIA'}
-                      </div>
-                      <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--accent)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        Ver stock
-                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                      </div>
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-        }
-      </div>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803d" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="Verificada"><path d="M20 6L9 17l-5-5" /></svg>
+                  </Link>
+                ))}
+              </div>
+          }
+        </div>
+      </section>
     </div>
   )
 }

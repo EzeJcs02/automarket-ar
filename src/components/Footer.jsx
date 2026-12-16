@@ -9,7 +9,7 @@ export default function Footer() {
           {/* Marca */}
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '1rem' }}>
-              <img src="/fiora_logo.png" alt="Fiora Market Logo" style={{ height: '28px', mixBlendMode: 'lighten', borderRadius: '2px' }} />
+              <img className="marca-logo" src="/fiora_logo.png" alt="Fiora Market Logo" style={{ height: '28px', mixBlendMode: 'lighten', borderRadius: '2px' }} />
               <div style={{ fontFamily: 'var(--font-display)', fontSize: '20px', letterSpacing: '2px' }}>
                 FIORA<span style={{ color: 'var(--accent)' }}> MARKET</span>
               </div>

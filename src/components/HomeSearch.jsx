@@ -42,7 +42,7 @@ export default function HomeSearch() {
       </label>
       <label className="home-search__field">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg>
-        <input type="text" list="home-ciudades" aria-label="Ciudad" placeholder="Cerca de… (ciudad)" value={ciudad} onChange={e => setCiudad(e.target.value)} />
+        <input type="text" list="home-ciudades" aria-label="Ciudad" placeholder="Ciudad" value={ciudad} onChange={e => setCiudad(e.target.value)} />
         <datalist id="home-ciudades">
           {ciudades.map(c => <option key={c} value={c} />)}
         </datalist>

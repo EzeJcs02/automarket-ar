@@ -20,7 +20,26 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { overflow-x: clip; }
-body { font-family: var(--font-body); background: var(--black); color: var(--white); min-height: 100vh; cursor: default; overflow-x: clip; }
+/* font-synthesis: la Bebas solo existe en peso 400; sin esto el navegador la engordaba a la fuerza en los h1/h2 y las letras se empastaban. */
+body { font-family: var(--font-body); background: var(--black); color: var(--white); min-height: 100vh; cursor: default; overflow-x: clip; font-synthesis: style; }
+
+/* Tema claro (por ahora solo en la home): los mismos tokens con valores invertidos, así barra, footer y modales acompañan. */
+body.tema-claro {
+  --black: #ffffff;
+  --white: #141414;
+  --accent: #d0261c;
+  --gray1: #f6f5f3;
+  --gray2: #e7e5e2;
+  --gray3: #c9c6c1;
+  --gray4: #5f5f5f;
+  --gray5: #555;
+  --gray6: #333;
+  --font-body: 'DM Sans Variable', 'Inter', sans-serif;
+}
+.tema-claro .btn-primary { color: #fff; box-shadow: none; }
+.tema-claro .btn-primary:hover { background: #b51f16; box-shadow: none; }
+.tema-claro .btn-secondary:hover { background: rgba(0, 0, 0, .04); }
+.tema-claro .marca-logo { mix-blend-mode: normal !important; border-radius: 8px !important; }
 a { text-decoration: none; color: inherit; }
 button { cursor: pointer; font-family: var(--font-body); }
 input, select, textarea { font-family: var(--font-body); }

@@ -1,39 +1,73 @@
 import { Link } from 'react-router-dom'
-import { RevealTitle } from './Reveal'
 import HomeSearch from './HomeSearch'
 
-export default function HomeHero() {
+function precioDe(auto) {
+  if (auto.precio_ars) return '$' + Number(auto.precio_ars).toLocaleString('es-AR')
+  if (auto.precio_usd) return 'USD ' + Number(auto.precio_usd).toLocaleString('es-AR')
+  return 'Consultar'
+}
+
+function kmDe(auto) {
+  return auto.kilometraje === 0 ? '0 km' : `${Number(auto.kilometraje || 0).toLocaleString('es-AR')} km`
+}
+
+function FotoAuto({ auto }) {
+  return auto.fotos?.[0]
+    ? <img src={auto.fotos[0]} alt={`${auto.marca} ${auto.modelo} ${auto.anio}`} />
+    : <div className="home-hero-car__sin-foto" aria-hidden="true" />
+}
+
+// principal: el auto fijado (pago) o el más reciente; secundarios: hasta dos más.
+export default function HomeHero({ principal, secundarios = [], esFijado = false, total, loading, publicarHref }) {
   return (
-    <section
-      className="home-hero"
-      aria-labelledby="market-title"
-      style={{
-        position: 'relative', minHeight: '68vh', overflow: 'hidden', display: 'flex', alignItems: 'center',
-        padding: 'clamp(4rem,8vh,6rem) 0',
-      }}
-    >
-      <div style={{ position: 'absolute', inset: 0, backgroundImage: 'url("/img/hero-bg.webp")', backgroundSize: 'cover', backgroundPosition: '72% center' }} />
-      <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(245,243,238,.05) 1px, transparent 1px)', backgroundSize: '26px 26px', maskImage: 'radial-gradient(ellipse 70% 60% at 50% 40%, black 30%, transparent 75%)', WebkitMaskImage: 'radial-gradient(ellipse 70% 60% at 50% 40%, black 30%, transparent 75%)' }} />
-      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, var(--black) 0%, rgba(10,10,10,.82) 40%, rgba(10,10,10,.35) 62%, transparent 88%), linear-gradient(0deg, var(--black) 0%, transparent 18%)' }} />
-
-      <div className="animate-fade-in" style={{ position: 'relative', maxWidth: '700px', padding: '0 clamp(20px,5vw,64px)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--accent)', letterSpacing: '.2em', textTransform: 'uppercase', marginBottom: '1.25rem' }}>
-          <span style={{ width: '26px', height: '1px', background: 'var(--accent)' }} />
-          Tu próxima historia empieza acá
+    <section className="home-hero" aria-labelledby="market-title">
+      <div className="home-hero__panel">
+        <div className="home-hero__texto">
+          <span className="home-hero__lugar">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg>
+            Salta y el NOA
+          </span>
+          <h1 id="market-title">Autos y motos de agencias <span>que podés visitar</span></h1>
+          <p>Concesionarias verificadas de Salta. Precio en pesos y en dólares, simulador de cuotas y contacto directo por WhatsApp.</p>
+          <HomeSearch />
+          <div className="home-hero__acciones">
+            <Link to="/catalogo" className="home-hero__link">
+              {total ? `Ver los ${total} vehículos →` : 'Ver vehículos →'}
+            </Link>
+            <Link to={publicarHref} className="home-hero__link home-hero__link--suave">Publicar mi agencia →</Link>
+          </div>
         </div>
-        <RevealTitle as="h1" id="market-title" style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(30px,4vw,52px)', color: 'var(--white)', lineHeight: 1.1, margin: '0 0 1.2rem' }}>
-          LA PLATAFORMA<br />DE VEHÍCULOS<br />DEL NOA
-        </RevealTitle>
-        <p data-reveal="up" style={{ fontSize: '16px', color: 'var(--white)', maxWidth: '440px', lineHeight: 1.7, marginBottom: '2.25rem' }}>
-          Autos y motos de concesionarias verificadas de Salta y el NOA. Explorá, compará y contactá directo, sin comisiones.
-        </p>
 
-        <HomeSearch />
-
-        <div className="home-hero-cta" style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-          <Link to="/catalogo"><button className="btn-primary" style={{ padding: '12px 26px', fontSize: '14px' }}>Explorar Catálogo</button></Link>
-          <Link to="/registro"><button className="btn-secondary" style={{ padding: '12px 26px', fontSize: '14px' }}>Publicar Vehículo</button></Link>
-        </div>
+        {(loading || principal) && (
+          <div className={`home-hero__autos${secundarios.length ? '' : ' home-hero__autos--solo'}`}>
+            {loading ? (
+              <div className="home-hero-car home-hero-car--principal home-hero-car--cargando" aria-hidden="true" />
+            ) : (
+              <>
+                <Link to={`/auto/${principal.id}`} className="home-hero-car home-hero-car--principal">
+                  <div className="home-hero-car__foto">
+                    <FotoAuto auto={principal} />
+                    {(esFijado || principal.destacado) && <span className="home-hero-car__etiqueta">{esFijado ? 'Destacado del día' : 'Destacado'}</span>}
+                  </div>
+                  <div className="home-hero-car__datos">
+                    <strong>{principal.marca} {principal.modelo}</strong>
+                    <span className="home-hero-car__precio">{precioDe(principal)}</span>
+                    <small>{principal.anio} · {kmDe(principal)}{principal.concesionarias?.nombre ? ` · ${principal.concesionarias.nombre}` : ''}</small>
+                  </div>
+                </Link>
+                {secundarios.map(a => (
+                  <Link key={a.id} to={`/auto/${a.id}`} className="home-hero-car">
+                    <div className="home-hero-car__foto"><FotoAuto auto={a} /></div>
+                    <div className="home-hero-car__datos">
+                      <strong>{a.marca} {a.modelo}</strong>
+                      <span className="home-hero-car__precio">{precioDe(a)}</span>
+                    </div>
+                  </Link>
+                ))}
+              </>
+            )}
+          </div>
+        )}
       </div>
     </section>
   )

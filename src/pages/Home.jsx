@@ -67,7 +67,7 @@ export default function Home() {
           // Los pagos (urgente/destacado) van primero; después lo más nuevo, para que la sección nunca quede casi vacía.
           supabase.from('autos').select('*, concesionarias(nombre, ciudad)').eq('activo', true).order('urgente', { ascending: false, nullsFirst: false }).order('destacado', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false }).limit(6),
           supabase.from('concesionarias').select('*').eq('aprobada', true).limit(6),
-          supabase.from('concesionarias').select('id, nombre, portada_url').eq('banner_activo', true).limit(10),
+          supabase.from('concesionarias').select('id, nombre, portada_url, logo_url').eq('banner_activo', true).limit(10),
           supabase.from('publicidades').select('id, nombre, imagen_url, link_url, fondo').eq('activo', true).order('created_at', { ascending: false }),
           supabase.from('autos').select('*, concesionarias(nombre, ciudad)').eq('fijado_home', true).eq('activo', true).limit(20),
           supabase.from('autos').select('categoria').eq('activo', true)
@@ -192,7 +192,7 @@ export default function Home() {
 
       {(rightAds.length > 0 || banners.length > 0) && (
         <aside className="market-partners" aria-label="Publicidad">
-          <div className="market-partners-label"><span>ESPACIO PUBLICITARIO</span><strong>Conectá con los que <br />conocen el camino.</strong><Link to="/publicitate">Tu marca, acá ↗</Link>
+          <div className="market-partners-label"><span>Publicidad</span><strong>Conectá con los que <br />conocen el camino.</strong><Link to="/publicitate">Tu marca, acá ↗</Link>
             {(rightAds.length > 1 || banners.length > 1) && <button className="market-ad-pause" onClick={() => setAdsPaused(!adsPaused)}>{adsPaused ? 'Reanudar publicidad' : 'Pausar publicidad'}</button>}
           </div>
           {rightAds.length > 0 && (
@@ -206,10 +206,16 @@ export default function Home() {
             </div>
           )}
           {banners.length > 0 && (
-            <div className="market-banner" style={{ backgroundImage: `url("${banners[bottomIdx]?.portada_url || FONDO_SHOWROOM_DEFAULT}")` }}>
-              <span>CONCESIONARIA DESTACADA</span>
-              <Link to={`/concesionaria/${banners[bottomIdx]?.id}`}><strong>{banners[bottomIdx]?.nombre}</strong><span>Conocé sus vehículos →</span></Link>
-            </div>
+            <Link to={`/concesionaria/${banners[bottomIdx]?.id}`} className="market-banner" style={{ backgroundImage: `url("${banners[bottomIdx]?.portada_url || FONDO_SHOWROOM_DEFAULT}")` }}>
+              {banners[bottomIdx]?.logo_url
+                ? <img className="market-banner__logo" src={banners[bottomIdx].logo_url} alt="" />
+                : <span className="market-banner__logo market-banner__logo--inicial" aria-hidden="true">{banners[bottomIdx]?.nombre?.[0]?.toUpperCase()}</span>}
+              <span className="market-banner__texto">
+                <span className="market-banner__tag">Concesionaria destacada</span>
+                <strong>{banners[bottomIdx]?.nombre}</strong>
+                <span className="market-banner__cta">Ver sus vehículos →</span>
+              </span>
+            </Link>
           )}
         </aside>
       )}

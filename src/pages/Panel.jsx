@@ -126,14 +126,14 @@ export default function Panel() {
   const navItems = [
     { id: 'dashboard', label: 'Resumen' },
     { id: 'mis-autos', label: 'Inventario' },
-    { id: 'nuevo-auto', label: 'Nueva Publicación' },
+    { id: 'nuevo-auto', label: 'Nueva publicación' },
     { id: 'consultas', label: 'Consultas', count: noLeidas },
-    { id: 'pagos', label: 'Mis Pagos' },
-    { id: 'perfil', label: 'Perfil de Agencia' },
+    { id: 'pagos', label: 'Mis pagos' },
+    { id: 'perfil', label: 'Perfil de la agencia' },
   ]
 
   const planColor = 'var(--gray5)'
-  const planLabel = 'AGENCIA'
+  const planLabel = 'Agencia'
 
   return (
     <div className="page-wrapper panel-layout">
@@ -151,17 +151,17 @@ export default function Panel() {
             )}
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: '13px', fontWeight: '600', color: 'var(--white)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{concesionaria?.nombre || 'Mi Agencia'}</div>
-              <div style={{ fontSize: '10px', color: planColor, marginTop: '3px', fontFamily: 'var(--font-mono)', fontWeight: '700', letterSpacing: '0.08em' }}>{planLabel}</div>
+              <div style={{ fontSize: '10px', color: planColor, marginTop: '3px', fontFamily: 'var(--font-mono)', fontWeight: '700' }}>{planLabel}</div>
             </div>
           </div>
           <div style={{ display: 'flex', gap: '6px' }}>
             <div style={{ flex: 1, background: 'rgba(0,0,0,0.04)', border: '1px solid rgba(0,0,0,0.07)', borderRadius: '8px', padding: '8px 10px', textAlign: 'center' }}>
               <div style={{ fontFamily: 'var(--font-display)', fontSize: '19px', color: 'var(--white)', lineHeight: 1 }}>{autosActivos}</div>
-              <div style={{ fontSize: '9px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginTop: '3px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Activos</div>
+              <div style={{ fontSize: '9px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginTop: '3px' }}>Activos</div>
             </div>
             <div style={{ flex: 1, background: 'rgba(0,0,0,0.04)', border: '1px solid rgba(0,0,0,0.07)', borderRadius: '8px', padding: '8px 10px', textAlign: 'center' }}>
               <div style={{ fontFamily: 'var(--font-display)', fontSize: '19px', color: noLeidas > 0 ? 'var(--accent)' : 'var(--white)', lineHeight: 1 }}>{noLeidas}</div>
-              <div style={{ fontSize: '9px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginTop: '3px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Sin leer</div>
+              <div style={{ fontSize: '9px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginTop: '3px' }}>Sin leer</div>
             </div>
           </div>
         </div>
@@ -183,7 +183,7 @@ export default function Panel() {
 
         {/* Footer sidebar */}
         <div style={{ marginTop: 'auto', padding: '1.25rem', borderTop: '1px solid rgba(0,0,0,0.05)' }}>
-          <div style={{ fontSize: '10px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', textAlign: 'center', letterSpacing: '0.06em' }}>FIORA MARKET · PANEL</div>
+          <div style={{ fontSize: '10px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', textAlign: 'center' }}>FIORA MARKET · PANEL</div>
         </div>
       </div>
 
@@ -229,21 +229,21 @@ function Dashboard({ autos, consultas, concesionaria }) {
               <button aria-label="Cerrar" onClick={() => setConsultaDetalle(null)} style={{ background: 'transparent', border: 'none', color: 'var(--gray4)', fontSize: '24px', cursor: 'pointer' }}>✕</button>
             </div>
             <div style={{ background: 'var(--gray2)', borderRadius: 'var(--radius)', padding: '1.25rem', marginBottom: '1.5rem' }}>
-              <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', textTransform: 'uppercase', marginBottom: '4px' }}>Vehículo</div>
+              <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>Vehículo</div>
               <div style={{ fontSize: '16px', fontWeight: 600, color: 'var(--white)' }}>{consultaDetalle.autos?.marca} {consultaDetalle.autos?.modelo}</div>
             </div>
             <div className="form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1.5rem' }}>
               <div style={{ background: 'var(--gray2)', borderRadius: 'var(--radius)', padding: '1rem' }}>
-                <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', textTransform: 'uppercase', marginBottom: '4px' }}>Nombre</div>
+                <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>Nombre</div>
                 <div style={{ fontSize: '14px', color: 'var(--white)' }}>{consultaDetalle.nombre_comprador}</div>
               </div>
               <div style={{ background: 'var(--gray2)', borderRadius: 'var(--radius)', padding: '1rem' }}>
-                <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', textTransform: 'uppercase', marginBottom: '4px' }}>Email</div>
+                <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>Email</div>
                 <div style={{ fontSize: '14px', color: 'var(--accent)' }}>{consultaDetalle.email_comprador}</div>
               </div>
             </div>
             <div style={{ background: 'var(--gray2)', borderRadius: 'var(--radius)', padding: '1.25rem', marginBottom: '2rem' }}>
-              <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', textTransform: 'uppercase', marginBottom: '8px' }}>Mensaje</div>
+              <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '8px' }}>Mensaje</div>
               <p style={{ fontSize: '14px', color: 'var(--white)', lineHeight: 1.7 }}>{consultaDetalle.mensaje}</p>
             </div>
             <div style={{ fontSize: '12px', color: 'var(--gray4)', marginBottom: '1.5rem', fontFamily: 'var(--font-mono)' }}>
@@ -263,7 +263,7 @@ function Dashboard({ autos, consultas, concesionaria }) {
             <span style={{ display: 'inline-block', width: '6px', height: '6px', borderRadius: '50%', background: 'var(--accent)', boxShadow: '0 0 8px var(--accent)', animation: 'pulse 2s infinite' }} />
             {new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
           </div>
-          <div className="panel-page-title">Resumen de Actividad</div>
+          <div className="panel-page-title">Resumen de actividad</div>
           <div className="panel-page-sub">Actividad de <strong style={{ color: 'var(--white)' }}>{concesionaria?.nombre}</strong></div>
         </div>
       </div>
@@ -271,21 +271,21 @@ function Dashboard({ autos, consultas, concesionaria }) {
       {/* BANNER INFO */}
       <div style={{ borderRadius: 'var(--radius-lg)', padding: '1.25rem 2rem', marginBottom: '2rem', border: '1px solid var(--gray2)', background: 'var(--gray1)', display: 'flex', alignItems: 'center', gap: '2rem', flexWrap: 'wrap' }}>
         <div>
-          <div style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--gray4)', textTransform: 'uppercase', letterSpacing: '.1em', marginBottom: '4px' }}>Agencia</div>
+          <div style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--gray4)', marginBottom: '4px' }}>Agencia</div>
           <div style={{ fontFamily: 'var(--font-display)', fontSize: '19px', color: 'var(--white)' }}>{concesionaria?.nombre}</div>
         </div>
         <div style={{ height: '40px', width: '1px', background: 'var(--gray2)' }} />
         <div>
-          <div style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--gray4)', textTransform: 'uppercase', letterSpacing: '.1em', marginBottom: '4px' }}>Publicaciones activas</div>
+          <div style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--gray4)', marginBottom: '4px' }}>Publicaciones activas</div>
           <div style={{ fontFamily: 'var(--font-display)', fontSize: '19px', color: 'var(--white)' }}>{autos.filter(a => a.activo).length}</div>
         </div>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '1rem', marginBottom: '3rem' }}>
         {[
-          { label: 'Stock Activo',    val: autos.filter(a => a.activo).length,                                   icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9l-2.3-2.3c-.3-.3-.7-.5-1.2-.5H6c-.5 0-.9.2-1.2.5L2.5 11.1C1.7 11.3 1 12.1 1 13v3c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M5 12h14"/><path d="m7 7 2-4h6l2 4"/></svg>, color: '#15803d' },
-          { label: 'Stock Pausado',   val: autos.filter(a => !a.activo).length,                                  icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>,  color: '#64748b' },
-          { label: 'Vistas Totales',  val: autos.reduce((s, a) => s + (a.vistas || 0), 0),                      icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>,  color: '#3b82f6' },
+          { label: 'Stock activo',    val: autos.filter(a => a.activo).length,                                   icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9l-2.3-2.3c-.3-.3-.7-.5-1.2-.5H6c-.5 0-.9.2-1.2.5L2.5 11.1C1.7 11.3 1 12.1 1 13v3c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M5 12h14"/><path d="m7 7 2-4h6l2 4"/></svg>, color: '#15803d' },
+          { label: 'Stock pausado',   val: autos.filter(a => !a.activo).length,                                  icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>,  color: '#64748b' },
+          { label: 'Vistas totales',  val: autos.reduce((s, a) => s + (a.vistas || 0), 0),                      icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>,  color: '#3b82f6' },
           { label: 'Consultas',       val: consultas.length,                                                     icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>, color: 'var(--accent)' },
           { label: 'Últimos 7 días',  val: consultas.filter(c => new Date(c.created_at) > sevenDaysAgo).length, icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>, color: 'var(--gold)' },
         ].map(({ label, val, icon, color }) => (
@@ -549,7 +549,7 @@ function MisAutos({ autos, reload, setTab, concesionaria }) {
           <div className="panel-page-title">Inventario</div>
           <div className="panel-page-sub">Administrá los vehículos de tu catálogo.</div>
         </div>
-        <button className="btn-primary" onClick={() => setTab('nuevo-auto')}>NUEVA PUBLICACIÓN</button>
+        <button className="btn-primary" onClick={() => setTab('nuevo-auto')}>Nueva publicación</button>
       </div>
 
       {limiteDestacados > 0 && (
@@ -620,7 +620,7 @@ function MisAutos({ autos, reload, setTab, concesionaria }) {
                   </td>
                   <td style={{ padding: '16px 20px' }}>
                     <span style={{ padding: '4px 10px', borderRadius: '100px', fontSize: '11px', fontWeight: 600, background: a.activo ? 'rgba(74,222,128,0.1)' : 'rgba(0,0,0,0.05)', color: a.activo ? '#15803d' : 'var(--gray4)' }}>
-                      {a.activo ? 'ACTIVO' : 'PAUSADO'}
+                      {a.activo ? 'Activo' : 'Pausado'}
                     </span>
                   </td>
                   <td style={{ padding: '16px 20px', display: 'flex', gap: '8px' }}>
@@ -694,7 +694,7 @@ function NuevoAuto({ concesionaria, onSuccess }) {
 
   return (
     <div style={{ maxWidth: '800px' }}>
-      <div className="panel-page-title">Alta de Stock</div>
+      <div className="panel-page-title">Nueva publicación</div>
       <div className="panel-page-sub">Ingresá las especificaciones del nuevo vehículo.</div>
 
       <form onSubmit={handleSubmit}>
@@ -703,26 +703,26 @@ function NuevoAuto({ concesionaria, onSuccess }) {
             <FotosUploader fotos={fotos} setFotos={setFotos} minimo={5} />
           </div>
 
-          <div style={{ fontSize: '13px', fontWeight: 'bold', color: 'var(--white)', marginBottom: '1.5rem', borderBottom: '1px solid var(--gray2)', paddingBottom: '10px' }}>ESPECIFICACIONES TÉCNICAS</div>
+          <div style={{ fontSize: '13px', fontWeight: 'bold', color: 'var(--white)', marginBottom: '1.5rem', borderBottom: '1px solid var(--gray2)', paddingBottom: '10px' }}>Especificaciones técnicas</div>
           <div className="form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginBottom: '2rem' }}>
             <div className="form-field"><label>Marca *</label><MarcaInput aria-label="Marca" placeholder="Ej: KTM, BMW, Honda..." value={form.marca} onChange={e => setF('marca', e.target.value)} required /></div>
-            <div className="form-field"><label>Modelo Exacto *</label><input aria-label="Modelo Exacto" type="text" placeholder="Ej: Amarok 2.0 TDI" value={form.modelo} onChange={e => setF('modelo', e.target.value)} required /></div>
+            <div className="form-field"><label>Modelo exacto *</label><input aria-label="Modelo exacto" type="text" placeholder="Ej: Amarok 2.0 TDI" value={form.modelo} onChange={e => setF('modelo', e.target.value)} required /></div>
             <div className="form-field"><label>Año *</label><input aria-label="Año" type="number" placeholder="2024" min="1900" max="2030" value={form.anio} onChange={e => setF('anio', e.target.value)} required /></div>
             <div className="form-field"><label>Kilometraje *</label><NumeroInput aria-label="Kilometraje" sufijo="km" value={form.kilometraje} onChange={v => setF('kilometraje', v)} required /></div>
             <div className="form-field"><label>Condición *</label><select aria-label="Condición" value={form.tipo} onChange={e => setF('tipo', e.target.value)} required><option value="nuevo">0KM / Nuevo</option><option value="usado">Usado</option></select></div>
             <div className="form-field"><label>Categoría *</label><select aria-label="Categoría" value={form.categoria} onChange={e => setF('categoria', e.target.value)} required><optgroup label="Autos"><option value="SUV">SUV</option><option value="Hatchback">Hatchback</option><option value="Sedán">Sedán</option><option value="Pickup">Pickup</option><option value="Minivan">Minivan</option><option value="Coupé">Coupé</option></optgroup><optgroup label="Motos"><option value="Naked">Naked</option><option value="Deportiva">Deportiva</option><option value="Touring">Touring</option><option value="Scooter">Scooter</option><option value="Enduro">Enduro</option><option value="Custom">Custom</option></optgroup><optgroup label="Náutica"><option value="Lancha">Lancha</option><option value="Velero">Velero</option><option value="Yate">Yate</option><option value="Moto de Agua">Moto de Agua</option><option value="Semi-rígido">Semi-rígido</option></optgroup></select></div>
             <div className="form-field"><label>Combustible *</label><select aria-label="Combustible" value={form.combustible} onChange={e => setF('combustible', e.target.value)} required><option>Nafta</option><option>Diesel</option><option>Híbrido</option><option>Eléctrico</option></select></div>
             <div className="form-field"><label>Transmisión *</label><select aria-label="Transmisión" value={form.transmision} onChange={e => setF('transmision', e.target.value)} required><option>Manual</option><option>Automática</option></select></div>
-            <div className="form-field"><label>Color Exterior *</label><input aria-label="Color Exterior" type="text" placeholder="Ej: Plata Metalizado" value={form.color} onChange={e => setF('color', e.target.value)} required /></div>
+            <div className="form-field"><label>Color exterior *</label><input aria-label="Color exterior" type="text" placeholder="Ej: Plata Metalizado" value={form.color} onChange={e => setF('color', e.target.value)} required /></div>
           </div>
 
-          <div style={{ fontSize: '13px', fontWeight: 'bold', color: 'var(--white)', marginBottom: '1.5rem', borderBottom: '1px solid var(--gray2)', paddingBottom: '10px' }}>VALOR COMERCIAL</div>
+          <div style={{ fontSize: '13px', fontWeight: 'bold', color: 'var(--white)', marginBottom: '1.5rem', borderBottom: '1px solid var(--gray2)', paddingBottom: '10px' }}>Precio</div>
           <div className="form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginBottom: '2rem' }}>
-            <div className="form-field"><label>Precio de Lista (ARS) *</label><NumeroInput aria-label="Precio de Lista (ARS)" prefijo="$" placeholder="25.000.000" value={form.precio_ars} onChange={v => setF('precio_ars', v)} required /></div>
-            <div className="form-field"><label>Referencia USD (Opcional)</label><NumeroInput aria-label="Referencia USD (Opcional)" prefijo="US$" placeholder="15.000" value={form.precio_usd} onChange={v => setF('precio_usd', v)} /></div>
+            <div className="form-field"><label>Precio de lista (ARS) *</label><NumeroInput aria-label="Precio de lista (ARS)" prefijo="$" placeholder="25.000.000" value={form.precio_ars} onChange={v => setF('precio_ars', v)} required /></div>
+            <div className="form-field"><label>Precio en USD (opcional)</label><NumeroInput aria-label="Precio en USD (opcional)" prefijo="US$" placeholder="15.000" value={form.precio_usd} onChange={v => setF('precio_usd', v)} /></div>
           </div>
 
-          <div style={{ fontSize: '13px', fontWeight: 'bold', color: 'var(--white)', marginBottom: '1.5rem', borderBottom: '1px solid var(--gray2)', paddingBottom: '10px' }}>INFORMACIÓN ADICIONAL</div>
+          <div style={{ fontSize: '13px', fontWeight: 'bold', color: 'var(--white)', marginBottom: '1.5rem', borderBottom: '1px solid var(--gray2)', paddingBottom: '10px' }}>Información adicional</div>
           <div className="form-field">
             <label>Descripción detallada *</label>
             <textarea aria-label="Descripción detallada" style={{ height: '140px', resize: 'vertical' }} placeholder="Detallar estado general, mantenimientos realizados, accesorios extra, etc." value={form.descripcion} onChange={e => setF('descripcion', e.target.value)} required />
@@ -764,21 +764,21 @@ function Consultas({ consultas, reload }) {
               <button aria-label="Cerrar" onClick={() => setDetalle(null)} style={{ background: 'transparent', border: 'none', color: 'var(--gray4)', fontSize: '24px', cursor: 'pointer' }}>✕</button>
             </div>
             <div style={{ background: 'var(--gray2)', borderRadius: 'var(--radius)', padding: '1.25rem', marginBottom: '1.5rem' }}>
-              <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', textTransform: 'uppercase', marginBottom: '4px' }}>Vehículo</div>
+              <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>Vehículo</div>
               <div style={{ fontSize: '16px', fontWeight: 600, color: 'var(--white)' }}>{detalle.autos?.marca} {detalle.autos?.modelo}</div>
             </div>
             <div className="form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1.5rem' }}>
               <div style={{ background: 'var(--gray2)', borderRadius: 'var(--radius)', padding: '1rem' }}>
-                <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', textTransform: 'uppercase', marginBottom: '4px' }}>Nombre</div>
+                <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>Nombre</div>
                 <div style={{ fontSize: '14px', color: 'var(--white)' }}>{detalle.nombre_comprador}</div>
               </div>
               <div style={{ background: 'var(--gray2)', borderRadius: 'var(--radius)', padding: '1rem' }}>
-                <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', textTransform: 'uppercase', marginBottom: '4px' }}>Email</div>
+                <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>Email</div>
                 <div style={{ fontSize: '14px', color: 'var(--accent)' }}>{detalle.email_comprador}</div>
               </div>
             </div>
             <div style={{ background: 'var(--gray2)', borderRadius: 'var(--radius)', padding: '1.25rem', marginBottom: '2rem' }}>
-              <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', textTransform: 'uppercase', marginBottom: '8px' }}>Mensaje</div>
+              <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '8px' }}>Mensaje</div>
               <p style={{ fontSize: '14px', color: 'var(--white)', lineHeight: 1.7 }}>{detalle.mensaje}</p>
             </div>
             <div style={{ fontSize: '12px', color: 'var(--gray4)', marginBottom: '1.5rem', fontFamily: 'var(--font-mono)' }}>
@@ -888,7 +888,7 @@ function Perfil({ concesionaria, onSave }) {
   return (
     <div style={{ maxWidth: '800px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '.5rem' }}>
-        <div className="panel-page-title">Perfil Comercial</div>
+        <div className="panel-page-title">Perfil de la agencia</div>
         <a href={`/concesionaria/${concesionaria.id}`} target="_blank" rel="noopener noreferrer">
           <button className="btn-secondary" style={{ padding: '8px 18px', fontSize: '13px' }}>Ver perfil público →</button>
         </a>
@@ -901,14 +901,14 @@ function Perfil({ concesionaria, onSave }) {
             {form.logo_url ? <img src={form.logo_url} alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <span style={{ fontSize: '24px', fontWeight: 700, color: 'var(--gray4)', fontFamily: 'var(--font-display)' }}>{form.nombre?.[0]?.toUpperCase() || '?'}</span>}
           </div>
           <div style={{ flex: 1 }} className="form-field">
-            <label style={{ color: 'var(--white)', fontWeight: 'bold' }}>Logo de la Empresa (URL)</label>
-            <input aria-label="Logo de la Empresa (URL)" type="text" placeholder="Pegar enlace de la imagen" value={form.logo_url} onChange={e => setF('logo_url', e.target.value)} style={{ marginTop: '8px' }} />
+            <label style={{ color: 'var(--white)', fontWeight: 'bold' }}>Logo (URL)</label>
+            <input aria-label="Logo (URL)" type="text" placeholder="Pegar enlace de la imagen" value={form.logo_url} onChange={e => setF('logo_url', e.target.value)} style={{ marginTop: '8px' }} />
             <span style={{ fontSize: '12px', color: 'var(--gray5)', marginTop: '4px' }}>Esta imagen aparecerá en tus publicaciones y perfil.</span>
           </div>
         </div>
 
         <div style={{ marginBottom: '2rem', paddingBottom: '2rem', borderBottom: '1px solid var(--gray2)' }}>
-          <div style={{ fontSize: '13px', fontWeight: 'bold', color: 'var(--white)', marginBottom: '1rem' }}>IMAGEN DE PORTADA (BANNER)</div>
+          <div style={{ fontSize: '13px', fontWeight: 'bold', color: 'var(--white)', marginBottom: '1rem' }}>Imagen de portada</div>
           {form.portada_url && (
             <div style={{ height: '120px', borderRadius: 'var(--radius)', overflow: 'hidden', marginBottom: '1rem', border: '1px solid var(--gray3)' }}>
               <img src={form.portada_url} alt="Portada" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
@@ -922,19 +922,19 @@ function Perfil({ concesionaria, onSave }) {
         </div>
 
         <div className="form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
-          <div className="form-field"><label>Razón Social / Nombre Comercial</label><input aria-label="Razón Social / Nombre Comercial" type="text" value={form.nombre} onChange={e => setF('nombre', e.target.value)} /></div>
-          <div className="form-field"><label>Responsable de Ventas</label><input aria-label="Responsable de Ventas" type="text" value={form.responsable} onChange={e => setF('responsable', e.target.value)} /></div>
-          <div className="form-field"><label>Teléfono Fijo</label><input aria-label="Teléfono Fijo" type="text" value={form.telefono} onChange={e => setF('telefono', e.target.value)} /></div>
-          <div className="form-field"><label>Línea WhatsApp Comercial</label><input aria-label="Línea WhatsApp Comercial" type="text" placeholder="+54 9 387 421-0000" value={form.whatsapp} onChange={e => setF('whatsapp', e.target.value)} /></div>
-          <div className="form-field"><label>Correo Electrónico Oficial</label><input aria-label="Correo Electrónico Oficial" type="email" value={form.email} onChange={e => setF('email', e.target.value)} /></div>
-          <div className="form-field"><label>Provincia y Localidad</label><input aria-label="Provincia y Localidad" type="text" value={form.ciudad} onChange={e => setF('ciudad', e.target.value)} /></div>
+          <div className="form-field"><label>Nombre comercial</label><input aria-label="Nombre comercial" type="text" value={form.nombre} onChange={e => setF('nombre', e.target.value)} /></div>
+          <div className="form-field"><label>Responsable de ventas</label><input aria-label="Responsable de ventas" type="text" value={form.responsable} onChange={e => setF('responsable', e.target.value)} /></div>
+          <div className="form-field"><label>Teléfono</label><input aria-label="Teléfono" type="text" value={form.telefono} onChange={e => setF('telefono', e.target.value)} /></div>
+          <div className="form-field"><label>WhatsApp</label><input aria-label="WhatsApp" type="text" placeholder="+54 9 387 421-0000" value={form.whatsapp} onChange={e => setF('whatsapp', e.target.value)} /></div>
+          <div className="form-field"><label>Email</label><input aria-label="Email" type="email" value={form.email} onChange={e => setF('email', e.target.value)} /></div>
+          <div className="form-field"><label>Ciudad y provincia</label><input aria-label="Ciudad y provincia" type="text" value={form.ciudad} onChange={e => setF('ciudad', e.target.value)} /></div>
         </div>
-        <div className="form-field" style={{ marginTop: '1.5rem' }}><label>Dirección del Local</label><input aria-label="Dirección del Local" type="text" placeholder="Calle, Número, Barrio" value={form.direccion} onChange={e => setF('direccion', e.target.value)} /></div>
-        <div className="form-field" style={{ marginTop: '1.5rem' }}><label>Breve Reseña de la Empresa</label><textarea aria-label="Breve Reseña de la Empresa" style={{ height: '100px', resize: 'vertical' }} placeholder="Trayectoria, servicios, métodos de pago..." value={form.descripcion} onChange={e => setF('descripcion', e.target.value)} /></div>
+        <div className="form-field" style={{ marginTop: '1.5rem' }}><label>Dirección</label><input aria-label="Dirección" type="text" placeholder="Calle, Número, Barrio" value={form.direccion} onChange={e => setF('direccion', e.target.value)} /></div>
+        <div className="form-field" style={{ marginTop: '1.5rem' }}><label>Descripción de la agencia</label><textarea aria-label="Descripción de la agencia" style={{ height: '100px', resize: 'vertical' }} placeholder="Trayectoria, servicios, métodos de pago..." value={form.descripcion} onChange={e => setF('descripcion', e.target.value)} /></div>
 
         <div style={{ marginTop: '3rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid var(--gray2)', paddingTop: '2rem' }}>
           <div>{ok && <span style={{ color: '#15803d', fontSize: '14px', fontWeight: 500 }}>✓ Configuración guardada exitosamente</span>}</div>
-          <button type="submit" className="btn-primary" disabled={loading}>{loading ? 'ACTUALIZANDO...' : 'GUARDAR CONFIGURACIÓN'}</button>
+          <button type="submit" className="btn-primary" disabled={loading}>{loading ? 'Guardando…' : 'Guardar cambios'}</button>
         </div>
       </form>
     </div>
@@ -959,7 +959,7 @@ function MisPagos({ pagos }) {
   if (pagos.length === 0) {
     return (
       <div>
-        <div className="panel-page-title">Mis Pagos</div>
+        <div className="panel-page-title">Mis pagos</div>
         <div style={{ padding: '5rem', textAlign: 'center', background: '#fff', borderRadius: '12px', color: 'var(--gray4)', border: '1px solid rgba(0,0,0,0.06)' }}>
           <p style={{ fontSize: '15px' }}>No hay pagos registrados aún.</p>
         </div>
@@ -969,7 +969,7 @@ function MisPagos({ pagos }) {
 
   return (
     <div>
-      <div className="panel-page-title">Mis Pagos</div>
+      <div className="panel-page-title">Mis pagos</div>
       <div className="panel-page-sub">Historial de pagos procesados vía MercadoPago.</div>
       
       <table className="panel-table">
@@ -996,7 +996,7 @@ function MisPagos({ pagos }) {
                 ${Number(p.monto).toLocaleString('es-AR')}
               </td>
               <td style={{ padding: '16px 20px' }}>
-                <span style={{ fontSize: '10px', fontWeight: 700, padding: '3px 8px', borderRadius: '100px', background: p.estado === 'approved' ? 'rgba(74,222,128,.15)' : 'rgba(0,0,0,.08)', color: p.estado === 'approved' ? '#15803d' : 'var(--gray4)', letterSpacing: '.05em' }}>
+                <span style={{ fontSize: '10px', fontWeight: 700, padding: '3px 8px', borderRadius: '100px', background: p.estado === 'approved' ? 'rgba(74,222,128,.15)' : 'rgba(0,0,0,.08)', color: p.estado === 'approved' ? '#15803d' : 'var(--gray4)' }}>
                   {estadoPago(p.estado).toUpperCase()}
                 </span>
               </td>

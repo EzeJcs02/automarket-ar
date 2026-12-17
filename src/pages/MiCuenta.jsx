@@ -125,15 +125,15 @@ export default function MiCuenta() {
   }
 
   const tabStyle = active => ({
-    padding: '10px 20px', borderRadius: 'var(--radius)', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: 600, letterSpacing: '.05em', transition: 'all .2s',
-    background: active ? 'var(--accent)' : 'transparent',
-    color: active ? '#fff' : 'var(--gray4)',
+    padding: '10px 20px', borderRadius: '999px', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: 600, transition: 'all .2s',
+    background: active ? 'var(--white)' : 'transparent',
+    color: active ? 'var(--black)' : 'var(--gray4)',
   })
 
   if (loading) return <div className="page-wrapper"><div className="responsive-section" style={{ padding: '3rem 4rem' }}><PanelSkeleton stats={0} filas={5} /></div></div>
 
   return (
-    <div className="page-wrapper">
+    <div className="page-wrapper panel-claro">
       <div className="responsive-section" style={{ padding: '3rem 4rem', borderBottom: '1px solid var(--gray2)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
           <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent)', marginBottom: '.5rem' }}>Mi cuenta</div>
@@ -308,10 +308,10 @@ export default function MiCuenta() {
                         <div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                             <div style={{ fontWeight: 700, color: 'var(--white)', fontSize: '15px' }}>{a.marca} {a.modelo}</div>
-                            {a.destacado && <span style={{ fontSize: '10px', fontWeight: 800, background: 'rgba(201,168,76,.2)', color: '#a07a1c', padding: '2px 8px', borderRadius: '100px', letterSpacing: '.05em' }}>★ DESTACADO</span>}
-                            {a.urgente && <span style={{ fontSize: '10px', fontWeight: 800, background: 'rgba(230,51,41,.2)', color: 'var(--accent)', padding: '2px 8px', borderRadius: '100px', letterSpacing: '.05em' }}>⚡ URGENTE</span>}
-                            {!a.activo && <span style={{ fontSize: '10px', fontWeight: 800, background: 'rgba(0,0,0,.08)', color: 'var(--gray4)', padding: '2px 8px', borderRadius: '100px', letterSpacing: '.05em' }}>VENCIDA O DESACTIVADA</span>}
-                            {a.fijado_home && <span style={{ fontSize: '10px', fontWeight: 800, background: 'rgba(74,222,128,.15)', color: '#15803d', padding: '2px 8px', borderRadius: '100px', letterSpacing: '.05em' }}>📌 FIJADO HOME</span>}
+                            {a.destacado && <span style={{ fontSize: '10px', fontWeight: 800, background: 'rgba(201,168,76,.2)', color: '#a07a1c', padding: '2px 8px', borderRadius: '100px' }}>★ Destacado</span>}
+                            {a.urgente && <span style={{ fontSize: '10px', fontWeight: 800, background: 'rgba(230,51,41,.2)', color: 'var(--accent)', padding: '2px 8px', borderRadius: '100px' }}>⚡ Urgente</span>}
+                            {!a.activo && <span style={{ fontSize: '10px', fontWeight: 800, background: 'rgba(0,0,0,.08)', color: 'var(--gray4)', padding: '2px 8px', borderRadius: '100px' }}>Vencida o desactivada</span>}
+                            {a.fijado_home && <span style={{ fontSize: '10px', fontWeight: 800, background: 'rgba(74,222,128,.15)', color: '#15803d', padding: '2px 8px', borderRadius: '100px' }}>📌 Fijada en el inicio</span>}
                           </div>
                           <div style={{ fontSize: '12px', color: 'var(--gray4)', marginTop: '4px' }}>{a.anio} · {Number(a.kilometraje || 0).toLocaleString('es-AR')} km</div>
                           <div style={{ fontSize: '13px', color: 'var(--accent)', fontWeight: 700, marginTop: '4px' }}>${Number(a.precio_ars).toLocaleString('es-AR')}</div>
@@ -349,7 +349,7 @@ export default function MiCuenta() {
         <div className="responsive-section" style={{ padding: '2rem 4rem' }}>
           <div className="mi-cuenta-planes-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem', maxWidth: '900px', marginBottom: '3rem' }}>
             <div style={{ background: 'var(--gray1)', border: '1px solid var(--gray2)', borderRadius: 'var(--radius-lg)', padding: '2.5rem' }}>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', letterSpacing: '.15em', color: 'var(--gray4)', textTransform: 'uppercase', marginBottom: '1rem' }}>Base</div>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--gray4)', marginBottom: '1rem' }}>Base</div>
               <div style={{ fontFamily: 'var(--font-display)', fontSize: '43px', color: '#15803d', lineHeight: 1, marginBottom: '2rem' }}>Gratis</div>
               {['Hasta 4 publicaciones activas por 30 días', 'Sin prioridad en resultados', 'Acceso al catálogo completo', 'Consultas directas a agencias', 'Guardado de favoritos'].map(b => (
                 <div key={b} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', marginBottom: '12px' }}>
@@ -377,7 +377,7 @@ export default function MiCuenta() {
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
                         <div style={{ fontFamily: 'var(--font-display)', fontSize: '15px', color: 'var(--accent)' }}>${Number(p.monto).toLocaleString('es-AR')}</div>
-                        <span style={{ fontSize: '10px', fontWeight: 700, padding: '3px 8px', borderRadius: '100px', background: p.estado === 'approved' ? 'rgba(74,222,128,.15)' : 'rgba(0,0,0,.08)', color: p.estado === 'approved' ? '#15803d' : 'var(--gray4)', letterSpacing: '.05em' }}>
+                        <span style={{ fontSize: '10px', fontWeight: 700, padding: '3px 8px', borderRadius: '100px', background: p.estado === 'approved' ? 'rgba(74,222,128,.15)' : 'rgba(0,0,0,.08)', color: p.estado === 'approved' ? '#15803d' : 'var(--gray4)' }}>
                           {estadoPago(p.estado).toUpperCase()}
                         </span>
                       </div>
@@ -451,7 +451,7 @@ function PublicarForm({ user, onSuccess, onCancel }) {
         </div>
 
         <div style={{ background: 'var(--gray1)', padding: '2rem', borderRadius: 'var(--radius-lg)', border: '1px solid var(--gray2)', marginBottom: '1.5rem' }}>
-          <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--white)', marginBottom: '1.5rem', borderBottom: '1px solid var(--gray2)', paddingBottom: '8px' }}>DATOS DEL VEHÍCULO</div>
+          <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--white)', marginBottom: '1.5rem', borderBottom: '1px solid var(--gray2)', paddingBottom: '8px' }}>Datos del vehículo</div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(200px,100%), 1fr))', gap: '1rem' }}>
             <div className="form-field"><label>Marca *</label><MarcaInput aria-label="Marca" placeholder="Ej: Honda" value={form.marca} onChange={e => setF('marca', e.target.value)} required /></div>
             <div className="form-field"><label>Modelo *</label><input aria-label="Modelo" type="text" placeholder="Ej: Civic" value={form.modelo} onChange={e => setF('modelo', e.target.value)} required /></div>
@@ -582,21 +582,21 @@ function ConsultasRecibidasList({ consultas, onRead }) {
               <button aria-label="Cerrar" onClick={() => setDetalle(null)} style={{ background: 'transparent', border: 'none', color: 'var(--gray4)', fontSize: '24px', cursor: 'pointer' }}>✕</button>
             </div>
             <div style={{ background: 'var(--gray2)', borderRadius: 'var(--radius)', padding: '1.25rem', marginBottom: '1.5rem' }}>
-              <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', textTransform: 'uppercase', marginBottom: '4px' }}>Vehículo</div>
+              <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>Vehículo</div>
               <div style={{ fontSize: '16px', fontWeight: 600, color: 'var(--white)' }}>{detalle.autos?.marca} {detalle.autos?.modelo}</div>
             </div>
             <div className="form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1.5rem' }}>
               <div style={{ background: 'var(--gray2)', borderRadius: 'var(--radius)', padding: '1rem' }}>
-                <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', textTransform: 'uppercase', marginBottom: '4px' }}>Nombre</div>
+                <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>Nombre</div>
                 <div style={{ fontSize: '14px', color: 'var(--white)' }}>{detalle.nombre_comprador}</div>
               </div>
               <div style={{ background: 'var(--gray2)', borderRadius: 'var(--radius)', padding: '1rem' }}>
-                <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', textTransform: 'uppercase', marginBottom: '4px' }}>Email</div>
+                <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>Email</div>
                 <div style={{ fontSize: '14px', color: 'var(--accent)', wordBreak: 'break-all' }}>{detalle.email_comprador}</div>
               </div>
             </div>
             <div style={{ background: 'var(--gray2)', borderRadius: 'var(--radius)', padding: '1.25rem', marginBottom: '2rem' }}>
-              <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', textTransform: 'uppercase', marginBottom: '8px' }}>Mensaje</div>
+              <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '8px' }}>Mensaje</div>
               <p style={{ fontSize: '14px', color: 'var(--white)', lineHeight: 1.7 }}>{detalle.mensaje}</p>
             </div>
             <div style={{ fontSize: '12px', color: 'var(--gray4)', marginBottom: '1.5rem', fontFamily: 'var(--font-mono)' }}>
@@ -677,7 +677,7 @@ function ExtrasConMP({ user, autos }) {
 
   return (
     <div style={{ background: 'var(--gray1)', border: '1px solid var(--gray2)', borderRadius: 'var(--radius-lg)', padding: '2.5rem' }}>
-      <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', letterSpacing: '.15em', color: 'var(--gray4)', textTransform: 'uppercase', marginBottom: '1rem' }}>Extras pagos</div>
+      <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--gray4)', marginBottom: '1rem' }}>Extras pagos</div>
       {autos.length > 0 && (
         <label style={{ display: 'block', marginBottom: '1rem' }}>
           <span style={{ display: 'block', fontSize: '12px', color: 'var(--gray4)', marginBottom: '6px' }}>Publicación</span>

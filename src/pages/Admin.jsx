@@ -186,15 +186,15 @@ export default function Admin() {
   }
 
   const navItems = [
-    { id: 'pendientes', label: 'Solicitudes Pendientes', count: pendientes.length },
-    { id: 'aprobadas', label: 'Agencias Activas', count: aprobadas.length },
+    { id: 'pendientes', label: 'Solicitudes pendientes', count: pendientes.length },
+    { id: 'aprobadas', label: 'Agencias activas', count: aprobadas.length },
     { id: 'publicaciones', label: 'Publicaciones', count: publicaciones.length },
-    { id: 'pagos', label: 'Historial de Pagos', count: pagos.length },
-    { id: 'usuarios', label: 'Usuarios Registrados', count: usuarios.length },
-    { id: 'publicidades', label: 'Publicidades Laterales', count: publicidades.filter(a => a.activo).length },
-    { id: 'consultas-admin', label: 'Consultas Globales', count: consultasAdmin.filter(c => !c.leido).length },
-    { id: 'prof-pendientes', label: 'Profesionales Pendientes', count: profesionalesPendientes.length },
-    { id: 'profesionales', label: 'Profesionales Activos', count: profesionalesActivos.length },
+    { id: 'pagos', label: 'Historial de pagos', count: pagos.length },
+    { id: 'usuarios', label: 'Usuarios registrados', count: usuarios.length },
+    { id: 'publicidades', label: 'Publicidades laterales', count: publicidades.filter(a => a.activo).length },
+    { id: 'consultas-admin', label: 'Consultas globales', count: consultasAdmin.filter(c => !c.leido).length },
+    { id: 'prof-pendientes', label: 'Profesionales pendientes', count: profesionalesPendientes.length },
+    { id: 'profesionales', label: 'Profesionales activos', count: profesionalesActivos.length },
   ]
 
   return (
@@ -202,8 +202,8 @@ export default function Admin() {
 
       {/* SIDEBAR */}
       <div className="panel-sidebar" style={{ borderRight: '1px solid var(--gray2)', padding: '2rem 0', background: 'var(--gray1)' }}>
-        <div style={{ padding: '0 1.5rem 1.5rem', fontFamily: 'var(--font-mono)', fontSize: '13px', color: 'var(--accent)', letterSpacing: '.15em', borderBottom: '1px solid var(--gray2)', marginBottom: '1.5rem', fontWeight: 'bold' }}>
-          ADMINISTRACIÓN
+        <div style={{ padding: '0 1.5rem 1.5rem', fontFamily: 'var(--font-display)', fontSize: '18px', color: 'var(--white)', borderBottom: '1px solid var(--gray2)', marginBottom: '1.5rem', fontWeight: 'bold' }}>
+          Administración
         </div>
         <div className="sidebar-nav">
           {navItems.map(item => (
@@ -212,10 +212,10 @@ export default function Admin() {
               role="button"
               tabIndex={0}
               aria-pressed={tab === item.id}
-              style={{ padding: '14px 1.5rem', fontSize: '13px', fontWeight: tab === item.id ? '600' : '400', color: tab === item.id ? 'var(--white)' : 'var(--gray4)', cursor: 'pointer', transition: 'all .2s', borderLeft: `3px solid ${tab === item.id ? 'var(--accent)' : 'transparent'}`, background: tab === item.id ? 'var(--gray1)' : 'transparent', display: 'flex', justifyContent: 'space-between', alignItems: 'center', textTransform: 'uppercase', letterSpacing: '.05em' }}>
+              className={`sidebar-nav-item${tab === item.id ? ' active' : ''}`}>
               {item.label}
               {item.count > 0 && (
-                <span style={{ background: tab === item.id ? 'var(--accent)' : 'var(--gray2)', color: tab === item.id ? '#fff' : 'var(--white)', padding: '2px 8px', borderRadius: '100px', fontSize: '11px', fontWeight: 'bold' }}>
+                <span className="sidebar-badge">
                   {item.count}
                 </span>
               )}
@@ -248,8 +248,8 @@ export default function Admin() {
                             <td style={{ padding: '16px 20px', color: 'var(--gray4)', fontSize: '13px' }}>{c.email}</td>
                             <td style={{ padding: '16px 20px', color: 'var(--gray5)', fontSize: '12px', fontFamily: 'var(--font-mono)' }}>{new Date(c.created_at).toLocaleDateString('es-AR')}</td>
                             <td style={{ padding: '16px 20px', display: 'flex', gap: '8px' }}>
-                              <button className="btn-primary" onClick={() => aprobar(c.id)} style={{ padding: '6px 16px', fontSize: '12px', background: '#1a7a4a' }}>APROBAR</button>
-                              <button className="btn-secondary" onClick={() => rechazar(c.id)} style={{ padding: '6px 16px', fontSize: '12px', borderColor: 'rgba(230,51,41,0.5)', color: 'var(--accent)' }}>RECHAZAR</button>
+                              <button className="btn-primary" onClick={() => aprobar(c.id)} style={{ padding: '6px 16px', fontSize: '12px', background: '#1a7a4a' }}>Aprobar</button>
+                              <button className="btn-secondary" onClick={() => rechazar(c.id)} style={{ padding: '6px 16px', fontSize: '12px', borderColor: 'rgba(230,51,41,0.5)', color: 'var(--accent)' }}>Rechazar</button>
                             </td>
                           </tr>
                         ))}
@@ -336,12 +336,12 @@ export default function Admin() {
                             <td style={{ padding: '16px 20px', color: 'var(--gray4)', fontSize: '13px', fontFamily: 'var(--font-mono)' }}>{c.autos?.[0]?.count ?? 0}</td>
                             <td style={{ padding: '16px 20px' }}>
                               <button onClick={() => toggleDestacada(c)} style={{ padding: '4px 12px', borderRadius: '100px', fontSize: '11px', fontWeight: 600, border: 'none', cursor: 'pointer', background: c.destacada ? 'rgba(230,51,41,.2)' : 'rgba(0,0,0,.06)', color: c.destacada ? 'var(--accent)' : 'var(--gray4)', transition: 'all .2s' }}>
-                                {c.destacada ? 'DESTACADA' : 'Normal'}
+                                {c.destacada ? 'Destacada' : 'Normal'}
                               </button>
                             </td>
                             <td style={{ padding: '16px 20px' }}>
                               <button onClick={() => toggleBanner(c)} style={{ padding: '4px 12px', borderRadius: '100px', fontSize: '11px', fontWeight: 600, border: 'none', cursor: 'pointer', background: c.banner_activo ? 'rgba(230,51,41,.2)' : 'rgba(0,0,0,.06)', color: c.banner_activo ? 'var(--accent)' : 'var(--gray4)', transition: 'all .2s' }}>
-                                {c.banner_activo ? 'ACTIVO' : 'Inactivo'}
+                                {c.banner_activo ? 'Activo' : 'Inactivo'}
                               </button>
                             </td>
                             <td style={{ padding: '16px 20px' }}>
@@ -396,7 +396,7 @@ export default function Admin() {
                           { label: 'Ticket promedio', value: aprobados.length ? '$' + Math.round(total / aprobados.length).toLocaleString('es-AR') : '—', sub: 'por pago aprobado' },
                         ].map(({ label, value, sub }) => (
                           <div key={label} style={{ background: 'var(--gray1)', border: '1px solid var(--gray2)', borderRadius: 'var(--radius-lg)', padding: '1.5rem 2rem' }}>
-                            <div style={{ fontSize: '11px', color: 'var(--gray5)', textTransform: 'uppercase', letterSpacing: '.1em', fontFamily: 'var(--font-mono)', marginBottom: '8px' }}>{label}</div>
+                            <div style={{ fontSize: '11px', color: 'var(--gray5)', fontFamily: 'var(--font-mono)', marginBottom: '8px' }}>{label}</div>
                             <div style={{ fontSize: '24px', fontFamily: 'var(--font-display)', color: 'var(--white)', marginBottom: '4px' }}>{value}</div>
                             <div style={{ fontSize: '12px', color: 'var(--gray4)' }}>{sub}</div>
                           </div>
@@ -407,11 +407,11 @@ export default function Admin() {
                         {/* Gráfico por tipo */}
                         {top.length > 0 && (
                           <div style={{ background: 'var(--gray1)', border: '1px solid var(--gray2)', borderRadius: 'var(--radius-lg)', padding: '1.5rem 2rem' }}>
-                            <div style={{ fontSize: '11px', color: 'var(--gray5)', textTransform: 'uppercase', letterSpacing: '.1em', fontFamily: 'var(--font-mono)', marginBottom: '1.25rem' }}>Ingresos por tipo de servicio</div>
+                            <div style={{ fontSize: '11px', color: 'var(--gray5)', fontFamily: 'var(--font-mono)', marginBottom: '1.25rem' }}>Ingresos por tipo de servicio</div>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                               {top.map(([tipo, monto]) => (
                                 <div key={tipo} style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                                  <div style={{ width: '120px', fontSize: '12px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', textTransform: 'uppercase', flexShrink: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tipo.replace(/_/g, ' ')}</div>
+                                  <div style={{ width: '120px', fontSize: '12px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', textTransform: 'capitalize', flexShrink: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tipo.replace(/_/g, ' ')}</div>
                                   <div style={{ flex: 1, background: 'var(--gray2)', borderRadius: '100px', height: '6px', overflow: 'hidden' }}>
                                     <div style={{ height: '100%', background: 'var(--accent)', borderRadius: '100px', width: `${Math.round((monto / top[0][1]) * 100)}%`, transition: 'width .4s' }} />
                                   </div>
@@ -424,7 +424,7 @@ export default function Admin() {
 
                         {/* Gráfico evolución mensual */}
                         <div style={{ background: 'var(--gray1)', border: '1px solid var(--gray2)', borderRadius: 'var(--radius-lg)', padding: '1.5rem 2rem' }}>
-                          <div style={{ fontSize: '11px', color: 'var(--gray5)', textTransform: 'uppercase', letterSpacing: '.1em', fontFamily: 'var(--font-mono)', marginBottom: '1.25rem' }}>Evolución mensual</div>
+                          <div style={{ fontSize: '11px', color: 'var(--gray5)', fontFamily: 'var(--font-mono)', marginBottom: '1.25rem' }}>Evolución mensual</div>
                           {meses.length === 0 ? (
                             <div style={{ height: '150px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--gray4)', fontSize: '13px' }}>Sin datos históricos</div>
                           ) : (
@@ -460,7 +460,7 @@ export default function Admin() {
                           <tr key={p.id} style={{ borderBottom: '1px solid var(--gray2)', transition: 'background .2s' }} onMouseEnter={e => e.currentTarget.style.background = 'var(--gray1)'} onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
                             <td style={{ padding: '16px 20px', color: 'var(--gray5)', fontSize: '12px', fontFamily: 'var(--font-mono)', whiteSpace: 'nowrap' }}>{new Date(p.created_at).toLocaleString('es-AR')}</td>
                             <td style={{ padding: '16px 20px' }}>
-                              <span style={{ background: 'rgba(201,168,76,.15)', color: '#a07a1c', padding: '3px 10px', borderRadius: '100px', fontSize: '11px', fontWeight: 700, fontFamily: 'var(--font-mono)', textTransform: 'uppercase' }}>{p.tipo?.replace(/_/g, ' ')}</span>
+                              <span style={{ background: 'rgba(201,168,76,.15)', color: '#a07a1c', padding: '3px 10px', borderRadius: '100px', fontSize: '11px', fontWeight: 700, fontFamily: 'var(--font-mono)', textTransform: 'capitalize' }}>{p.tipo?.replace(/_/g, ' ')}</span>
                             </td>
                             <td style={{ padding: '16px 20px' }}>
                               {p.autos ? <div style={{ color: 'var(--white)', fontSize: '13px', fontWeight: 600 }}>{p.autos.marca} {p.autos.modelo}</div> : null}
@@ -575,22 +575,22 @@ export default function Admin() {
                         <button aria-label="Cerrar" onClick={() => setConsultaDetalle(null)} style={{ background: 'transparent', border: 'none', color: 'var(--gray4)', fontSize: '24px', cursor: 'pointer' }}>✕</button>
                       </div>
                       <div style={{ background: 'var(--gray2)', borderRadius: 'var(--radius)', padding: '1rem', marginBottom: '1rem' }}>
-                        <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>VEHÍCULO</div>
+                        <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>Vehículo</div>
                         <div style={{ fontWeight: 600 }}>{consultaDetalle.autos?.marca} {consultaDetalle.autos?.modelo}</div>
                         <div style={{ fontSize: '12px', color: 'var(--gray4)', marginTop: '2px' }}>Concesionaria: {consultaDetalle.concesionarias?.nombre || '—'}</div>
                       </div>
                       <div className="form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
                         <div style={{ background: 'var(--gray2)', borderRadius: 'var(--radius)', padding: '1rem' }}>
-                          <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>NOMBRE</div>
+                          <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>Nombre</div>
                           <div style={{ fontSize: '14px' }}>{consultaDetalle.nombre_comprador}</div>
                         </div>
                         <div style={{ background: 'var(--gray2)', borderRadius: 'var(--radius)', padding: '1rem' }}>
-                          <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>EMAIL</div>
+                          <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>Email</div>
                           <div style={{ fontSize: '13px', color: 'var(--accent)' }}>{consultaDetalle.email_comprador}</div>
                         </div>
                       </div>
                       <div style={{ background: 'var(--gray2)', borderRadius: 'var(--radius)', padding: '1rem', marginBottom: '1.5rem' }}>
-                        <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '8px' }}>MENSAJE</div>
+                        <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '8px' }}>Mensaje</div>
                         <p style={{ fontSize: '14px', lineHeight: 1.7, margin: 0 }}>{consultaDetalle.mensaje}</p>
                       </div>
                       <button className="btn-primary" style={{ width: '100%' }}
@@ -704,8 +704,8 @@ export default function Admin() {
                             <td style={{ padding: '16px 20px', color: 'var(--gray4)', fontSize: '13px' }}>{p.email}</td>
                             <td style={{ padding: '16px 20px', color: 'var(--gray5)', fontSize: '12px', fontFamily: 'var(--font-mono)' }}>{new Date(p.created_at).toLocaleDateString('es-AR')}</td>
                             <td style={{ padding: '16px 20px', display: 'flex', gap: '8px' }}>
-                              <button className="btn-primary" onClick={() => aprobarProfesional(p.id)} style={{ padding: '6px 16px', fontSize: '12px', background: '#1a7a4a' }}>APROBAR</button>
-                              <button className="btn-secondary" onClick={() => rechazarProfesional(p.id)} style={{ padding: '6px 16px', fontSize: '12px', borderColor: 'rgba(230,51,41,0.5)', color: 'var(--accent)' }}>RECHAZAR</button>
+                              <button className="btn-primary" onClick={() => aprobarProfesional(p.id)} style={{ padding: '6px 16px', fontSize: '12px', background: '#1a7a4a' }}>Aprobar</button>
+                              <button className="btn-secondary" onClick={() => rechazarProfesional(p.id)} style={{ padding: '6px 16px', fontSize: '12px', borderColor: 'rgba(230,51,41,0.5)', color: 'var(--accent)' }}>Rechazar</button>
                             </td>
                           </tr>
                         ))}

@@ -1324,3 +1324,17 @@ a.ad-vendedor:hover { background: var(--gray2); }
   }
   .acciones-form > .btn-primary { flex: 1; width: 100%; }
 }
+
+/* ── PANELES CON SESIÓN (concesionaria, mi cuenta, profesional, admin) ── */
+.stat-label, .panel-table thead th { text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 600; }
+.chart-title, .panel-section-title {
+  font-family: var(--font-display); font-size: 17px; font-weight: 700;
+  letter-spacing: -.01em; text-transform: none; color: var(--white);
+}
+.chart-title::before, .panel-section-title::before { display: none; }
+.sidebar-nav-item { letter-spacing: 0; }
+.sidebar-nav-item.active { background: #fff; border-color: var(--gray2); box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+:is(.panel-layout, .panel-claro) :is(.btn-primary, .btn-secondary) { border-radius: 999px; letter-spacing: 0; }
+:is(.panel-layout, .panel-claro) .btn-primary { background: var(--white); }
+:is(.panel-layout, .panel-claro) .btn-primary:hover { background: #000; box-shadow: 0 6px 16px rgba(0,0,0,.18); }
+:is(.panel-layout, .panel-claro) .btn-secondary { background: #fff; }

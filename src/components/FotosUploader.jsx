@@ -83,7 +83,7 @@ export default function FotosUploader({ fotos, setFotos, minimo = 0 }) {
       onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget)) setArrastrando(false) }}
       onDrop={onDrop}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '10px', gap: '1rem', flexWrap: 'wrap' }}>
-        <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--white)' }}>FOTOS</div>
+        <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--white)' }}>Fotos</div>
         <div style={{ fontSize: '12px', color: faltan ? 'var(--gray4)' : '#15803d' }} aria-live="polite">
           {fotos.length} foto{fotos.length !== 1 ? 's' : ''}{minimo ? ` · mínimo ${minimo}` : ''}{minimo && !faltan ? ' ✓' : ''}
         </div>

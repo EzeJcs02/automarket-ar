@@ -235,11 +235,11 @@ export default function Admin() {
                 <div style={{ fontSize: '14px', color: 'var(--gray5)', marginBottom: '3rem' }}>Aprobá o rechazá las nuevas solicitudes de concesionarias.</div>
                 {pendientes.length === 0
                   ? <div style={{ padding: '4rem', textAlign: 'center', background: 'var(--gray1)', borderRadius: 'var(--radius-lg)' }}><p style={{ color: 'var(--gray4)', fontSize: '15px' }}>No hay solicitudes de alta pendientes.</p></div>
-                  : <div style={{ overflowX: 'auto' }}><table style={{ width: '100%', borderCollapse: 'collapse', background: 'var(--gray1)', borderRadius: 'var(--radius-lg)', overflow: 'hidden', minWidth: '600px' }}>
-                      <thead><tr>{['Concesionaria','Ubicación','Contacto','Fecha','Resolución'].map(h => <th key={h} style={{ textAlign: 'left', fontSize: '11px', color: 'var(--gray5)', padding: '16px 20px', borderBottom: '1px solid var(--gray2)' }}>{h}</th>)}</tr></thead>
+                  : <div style={{ overflowX: 'auto' }}><table className="panel-table" style={{ minWidth: '600px' }}>
+                      <thead><tr>{['Concesionaria','Ubicación','Contacto','Fecha','Resolución'].map(h => <th key={h}>{h}</th>)}</tr></thead>
                       <tbody>
                         {pendientes.map(c => (
-                          <tr key={c.id} style={{ borderBottom: '1px solid var(--gray2)', transition: 'background .2s' }} onMouseEnter={e => e.currentTarget.style.background = 'var(--gray1)'} onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                          <tr key={c.id}>
                             <td style={{ padding: '16px 20px' }}>
                               <div style={{ color: 'var(--white)', fontWeight: 600, fontSize: '14px' }}>{c.nombre}</div>
                               <div style={{ color: 'var(--gray4)', fontSize: '12px', marginTop: '4px' }}>Responsable: {c.responsable}</div>
@@ -266,19 +266,17 @@ export default function Admin() {
                 <div style={{ fontSize: '14px', color: 'var(--gray5)', marginBottom: '3rem' }}>Marcá autos como Destacados o Urgentes con un clic.</div>
                 {publicaciones.length === 0
                   ? <div style={{ padding: '4rem', textAlign: 'center', background: 'var(--gray1)', borderRadius: 'var(--radius-lg)' }}><p style={{ color: 'var(--gray4)', fontSize: '15px' }}>No hay publicaciones activas.</p></div>
-                  : <div style={{ overflowX: 'auto' }}><table style={{ width: '100%', borderCollapse: 'collapse', background: 'var(--gray1)', borderRadius: 'var(--radius-lg)', overflow: 'hidden', minWidth: '650px' }}>
+                  : <div style={{ overflowX: 'auto' }}><table className="panel-table" style={{ minWidth: '650px' }}>
                       <thead>
                         <tr>
                           {['Vehículo', 'Agencia', 'Precio', 'Destacado', 'Urgente', 'Fijado Home'].map(h => (
-                            <th key={h} style={{ textAlign: 'left', fontSize: '11px', color: 'var(--gray5)', padding: '16px 20px', borderBottom: '1px solid var(--gray2)' }}>{h}</th>
+                            <th key={h}>{h}</th>
                           ))}
                         </tr>
                       </thead>
                       <tbody>
                         {publicaciones.map(a => (
-                          <tr key={a.id} style={{ borderBottom: '1px solid var(--gray2)', transition: 'background .2s' }}
-                            onMouseEnter={e => e.currentTarget.style.background = 'var(--gray1)'}
-                            onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                          <tr key={a.id}>
                             <td style={{ padding: '16px 20px' }}>
                               <div style={{ color: 'var(--white)', fontWeight: 600, fontSize: '14px' }}>{a.marca} {a.modelo}</div>
                               <div style={{ color: 'var(--gray5)', fontSize: '12px', marginTop: '2px' }}>{a.anio} · {Number(a.kilometraje || 0).toLocaleString('es-AR')} km</div>
@@ -326,11 +324,11 @@ export default function Admin() {
                 <div style={{ fontSize: '14px', color: 'var(--gray5)', marginBottom: '3rem' }}>Gestión de concesionarias, planes y publicidad.</div>
                 {aprobadas.length === 0
                   ? <div style={{ padding: '4rem', textAlign: 'center', background: 'var(--gray1)', borderRadius: 'var(--radius-lg)' }}><p style={{ color: 'var(--gray4)', fontSize: '15px' }}>No hay agencias activas actualmente.</p></div>
-                  : <div style={{ overflowX: 'auto' }}><table style={{ width: '100%', borderCollapse: 'collapse', background: 'var(--gray1)', borderRadius: 'var(--radius-lg)', overflow: 'hidden', minWidth: '600px' }}>
-                      <thead><tr>{['Concesionaria','Ciudad','Vehículos','Destacada','Banner Home','Acciones'].map(h => <th key={h} style={{ textAlign: 'left', fontSize: '11px', color: 'var(--gray5)', padding: '16px 20px', borderBottom: '1px solid var(--gray2)' }}>{h}</th>)}</tr></thead>
+                  : <div style={{ overflowX: 'auto' }}><table className="panel-table" style={{ minWidth: '600px' }}>
+                      <thead><tr>{['Concesionaria','Ciudad','Vehículos','Destacada','Banner Home','Acciones'].map(h => <th key={h}>{h}</th>)}</tr></thead>
                       <tbody>
                         {aprobadas.map(c => (
-                          <tr key={c.id} style={{ borderBottom: '1px solid var(--gray2)', transition: 'background .2s' }} onMouseEnter={e => e.currentTarget.style.background = 'var(--gray1)'} onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                          <tr key={c.id}>
                             <td style={{ padding: '16px 20px', color: 'var(--white)', fontWeight: 600, fontSize: '14px' }}>{c.nombre}</td>
                             <td style={{ padding: '16px 20px', color: 'var(--gray4)', fontSize: '13px' }}>{c.ciudad}</td>
                             <td style={{ padding: '16px 20px', color: 'var(--gray4)', fontSize: '13px', fontFamily: 'var(--font-mono)' }}>{c.autos?.[0]?.count ?? 0}</td>
@@ -453,11 +451,11 @@ export default function Admin() {
 
                 {pagos.length === 0
                   ? <div style={{ padding: '4rem', textAlign: 'center', background: 'var(--gray1)', borderRadius: 'var(--radius-lg)' }}><p style={{ color: 'var(--gray4)', fontSize: '15px' }}>No hay pagos registrados aún.</p></div>
-                  : <div style={{ overflowX: 'auto' }}><table style={{ width: '100%', borderCollapse: 'collapse', background: 'var(--gray1)', borderRadius: 'var(--radius-lg)', overflow: 'hidden', minWidth: '620px' }}>
-                      <thead><tr>{['Fecha','Tipo','Vehículo / Agencia','Monto','Estado','MP ID'].map(h => <th key={h} style={{ textAlign: 'left', fontSize: '11px', color: 'var(--gray5)', padding: '16px 20px', borderBottom: '1px solid var(--gray2)' }}>{h}</th>)}</tr></thead>
+                  : <div style={{ overflowX: 'auto' }}><table className="panel-table" style={{ minWidth: '620px' }}>
+                      <thead><tr>{['Fecha','Tipo','Vehículo / Agencia','Monto','Estado','MP ID'].map(h => <th key={h}>{h}</th>)}</tr></thead>
                       <tbody>
                         {pagos.map(p => (
-                          <tr key={p.id} style={{ borderBottom: '1px solid var(--gray2)', transition: 'background .2s' }} onMouseEnter={e => e.currentTarget.style.background = 'var(--gray1)'} onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                          <tr key={p.id}>
                             <td style={{ padding: '16px 20px', color: 'var(--gray5)', fontSize: '12px', fontFamily: 'var(--font-mono)', whiteSpace: 'nowrap' }}>{new Date(p.created_at).toLocaleString('es-AR')}</td>
                             <td style={{ padding: '16px 20px' }}>
                               <span style={{ background: 'rgba(201,168,76,.15)', color: '#a07a1c', padding: '3px 10px', borderRadius: '100px', fontSize: '11px', fontWeight: 700, fontFamily: 'var(--font-mono)', textTransform: 'capitalize' }}>{p.tipo?.replace(/_/g, ' ')}</span>
@@ -604,11 +602,11 @@ export default function Admin() {
                 <div style={{ fontSize: '14px', color: 'var(--gray5)', marginBottom: '3rem' }}>Todas las consultas recibidas en la plataforma ({consultasAdmin.length} total).</div>
                 {consultasAdmin.length === 0
                   ? <div style={{ padding: '4rem', textAlign: 'center', background: 'var(--gray1)', borderRadius: 'var(--radius-lg)' }}><p style={{ color: 'var(--gray4)', fontSize: '15px' }}>No hay consultas registradas.</p></div>
-                  : <table className="scroll-table" style={{ width: '100%', borderCollapse: 'collapse', background: 'var(--gray1)', borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}>
-                      <thead><tr>{['Fecha','Vehículo','Agencia','Comprador','Mensaje',''].map(h => <th key={h} style={{ textAlign: 'left', fontSize: '11px', color: 'var(--gray5)', padding: '16px 20px', borderBottom: '1px solid var(--gray2)' }}>{h}</th>)}</tr></thead>
+                  : <table className="panel-table">
+                      <thead><tr>{['Fecha','Vehículo','Agencia','Comprador','Mensaje',''].map(h => <th key={h}>{h}</th>)}</tr></thead>
                       <tbody>
                         {consultasAdmin.map(c => (
-                          <tr key={c.id} style={{ borderBottom: '1px solid var(--gray2)', cursor: 'pointer', transition: 'background .2s', background: c.leido ? 'transparent' : 'rgba(230,51,41,0.04)' }}
+                          <tr key={c.id} style={{ background: c.leido ? undefined : 'rgba(230,51,41,0.04)' }}
                             onClick={() => verConsulta(c)}
                             onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); verConsulta(c) } }}
                             role="button"
@@ -658,15 +656,15 @@ export default function Admin() {
                   <div style={{ fontSize: '14px', color: 'var(--gray5)', marginBottom: '3rem' }}>Todos los usuarios registrados en la plataforma.</div>
                   {usuarios.length === 0
                     ? <div style={{ padding: '4rem', textAlign: 'center', background: 'var(--gray1)', borderRadius: 'var(--radius-lg)' }}><p style={{ color: 'var(--gray4)', fontSize: '15px' }}>No hay usuarios registrados aún.</p></div>
-                    : <table className="scroll-table" style={{ width: '100%', borderCollapse: 'collapse', background: 'var(--gray1)', borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}>
-                        <thead><tr>{['Nombre','Email','Tipo','Registro','Último acceso',''].map(h => <th key={h} style={{ textAlign: 'left', fontSize: '11px', color: 'var(--gray5)', padding: '16px 20px', borderBottom: '1px solid var(--gray2)' }}>{h}</th>)}</tr></thead>
+                    : <table className="panel-table">
+                        <thead><tr>{['Nombre','Email','Tipo','Registro','Último acceso',''].map(h => <th key={h}>{h}</th>)}</tr></thead>
                         <tbody>
                           {usuarios.map(u => {
                             const c = concByUser[u.id]
                             const p = profByUser[u.id]
                             const displayName = u.nombre || c?.nombre || p?.nombre || <span style={{ color: 'var(--gray4)', fontWeight: 400 }}>—</span>
                             return (
-                              <tr key={u.id} style={{ borderBottom: '1px solid var(--gray2)', transition: 'background .2s' }} onMouseEnter={e => e.currentTarget.style.background = 'var(--gray1)'} onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                              <tr key={u.id}>
                                 <td style={{ padding: '16px 20px', color: 'var(--white)', fontWeight: 600, fontSize: '14px' }}>{displayName}</td>
                                 <td style={{ padding: '16px 20px', color: 'var(--gray4)', fontSize: '13px' }}>{u.email}</td>
                                 <td style={{ padding: '16px 20px', fontSize: '13px' }}>{getTipo(u)}</td>
@@ -693,11 +691,11 @@ export default function Admin() {
                 <div style={{ fontSize: '14px', color: 'var(--gray5)', marginBottom: '3rem' }}>Solicitudes de alta de profesionales automotores.</div>
                 {profesionalesPendientes.length === 0
                   ? <div style={{ padding: '4rem', textAlign: 'center', background: 'var(--gray1)', borderRadius: 'var(--radius-lg)' }}><p style={{ color: 'var(--gray4)', fontSize: '15px' }}>No hay solicitudes pendientes.</p></div>
-                  : <table className="scroll-table" style={{ width: '100%', borderCollapse: 'collapse', background: 'var(--gray1)', borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}>
-                      <thead><tr>{['Nombre','Categoría','Ciudad','Email','Fecha','Resolución'].map(h => <th key={h} style={{ textAlign: 'left', fontSize: '11px', color: 'var(--gray5)', padding: '16px 20px', borderBottom: '1px solid var(--gray2)' }}>{h}</th>)}</tr></thead>
+                  : <table className="panel-table">
+                      <thead><tr>{['Nombre','Categoría','Ciudad','Email','Fecha','Resolución'].map(h => <th key={h}>{h}</th>)}</tr></thead>
                       <tbody>
                         {profesionalesPendientes.map(p => (
-                          <tr key={p.id} style={{ borderBottom: '1px solid var(--gray2)', transition: 'background .2s' }} onMouseEnter={e => e.currentTarget.style.background = 'var(--gray1)'} onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                          <tr key={p.id}>
                             <td style={{ padding: '16px 20px', color: 'var(--white)', fontWeight: 600, fontSize: '14px' }}>{p.nombre}</td>
                             <td style={{ padding: '16px 20px', color: 'var(--gray4)', fontSize: '13px' }}>{p.categoria}</td>
                             <td style={{ padding: '16px 20px', color: 'var(--gray4)', fontSize: '13px' }}>{p.ciudad || '—'}</td>
@@ -722,11 +720,11 @@ export default function Admin() {
                 <div style={{ fontSize: '14px', color: 'var(--gray5)', marginBottom: '3rem' }}>Gestión de profesionales del directorio.</div>
                 {profesionalesActivos.length === 0
                   ? <div style={{ padding: '4rem', textAlign: 'center', background: 'var(--gray1)', borderRadius: 'var(--radius-lg)' }}><p style={{ color: 'var(--gray4)', fontSize: '15px' }}>No hay profesionales activos aún.</p></div>
-                  : <table className="scroll-table" style={{ width: '100%', borderCollapse: 'collapse', background: 'var(--gray1)', borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}>
-                      <thead><tr>{['Nombre','Categoría','Ciudad','Plan','Verificado','Destacado','Acciones'].map(h => <th key={h} style={{ textAlign: 'left', fontSize: '11px', color: 'var(--gray5)', padding: '16px 20px', borderBottom: '1px solid var(--gray2)' }}>{h}</th>)}</tr></thead>
+                  : <table className="panel-table">
+                      <thead><tr>{['Nombre','Categoría','Ciudad','Plan','Verificado','Destacado','Acciones'].map(h => <th key={h}>{h}</th>)}</tr></thead>
                       <tbody>
                         {profesionalesActivos.map(p => (
-                          <tr key={p.id} style={{ borderBottom: '1px solid var(--gray2)', transition: 'background .2s' }} onMouseEnter={e => e.currentTarget.style.background = 'var(--gray1)'} onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                          <tr key={p.id}>
                             <td style={{ padding: '16px 20px', color: 'var(--white)', fontWeight: 600, fontSize: '14px' }}>{p.nombre}</td>
                             <td style={{ padding: '16px 20px', color: 'var(--gray4)', fontSize: '13px' }}>{p.categoria}</td>
                             <td style={{ padding: '16px 20px', color: 'var(--gray4)', fontSize: '13px' }}>{p.ciudad || '—'}</td>

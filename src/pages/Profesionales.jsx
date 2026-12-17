@@ -215,6 +215,7 @@ export default function Profesionales() {
     return matchCategoria && matchBusqueda
   })
 
+  const vacio = !loading && lista.length === 0
   const cuantos = id => lista.filter(p => p.categoria === id).length
   const activa = CATEGORIAS.find(c => c.id === categoriaActiva)
 
@@ -225,10 +226,12 @@ export default function Profesionales() {
 
   return (
     <div className="page-wrapper">
-      <PageHeader compacto titulo="Profesionales para tu vehículo" aside={
+      <PageHeader compacto titulo="Profesionales para tu vehículo" aside={vacio ? null : (
         <PageBuscador value={busqueda} onChange={setBusqueda} placeholder="Buscar por nombre o ciudad" label="Buscar profesionales por nombre o ciudad" />
-      }>
-        <p>Todo lo que necesitás para comprar, vender o mantener tu vehículo en Salta.</p>
+      )}>
+        <p>{vacio
+          ? 'Estamos sumando los primeros profesionales de Salta: gestores, mecánicos, seguros y más.'
+          : 'Todo lo que necesitás para comprar, vender o mantener tu vehículo en Salta.'}</p>
       </PageHeader>
 
       <div className="cat-contenedor">

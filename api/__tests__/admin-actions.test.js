@@ -77,3 +77,38 @@ describe('admin-actions — propagación de errores de Supabase', () => {
     expect(res.statusCode).toBe(500)
   })
 })
+
+describe('admin-actions — aprobar y suspender no pisan las pausas de la concesionaria', () => {
+  function capturarPatches() {
+    const patches = []
+    mockFetch.mockImplementation(async (url, opts) => {
+      if (String(url).includes('/auth/v1/user')) {
+        return new Response(JSON.stringify({ email: 'admin@test.com', app_metadata: { role: 'admin' } }), { status: 200 })
+      }
+      if (opts?.method === 'PATCH') patches.push({ url: decodeURIComponent(String(url)), body: JSON.parse(opts.body) })
+      return new Response('{}', { status: 200 })
+    })
+    return patches
+  }
+
+  it('aprobar reactiva sólo los autos que apagó el sistema', async () => {
+    const patches = capturarPatches()
+    const res = makeRes()
+    await handler(makeReq({ body: { action: 'aprobar', id: 'c1' } }), res)
+    expect(res.statusCode).toBe(200)
+    const autos = patches.find(p => p.url.includes('/rest/v1/autos'))
+    expect(autos.body).toEqual({ activo: true, suspendido: false })
+    expect(autos.url).toContain('concesionaria_id=eq.c1')
+    expect(autos.url).toContain('suspendido=eq.true')
+  })
+
+  it('suspender marca sólo los autos que estaban publicados', async () => {
+    const patches = capturarPatches()
+    const res = makeRes()
+    await handler(makeReq({ body: { action: 'suspender', id: 'c1' } }), res)
+    expect(res.statusCode).toBe(200)
+    const autos = patches.find(p => p.url.includes('/rest/v1/autos'))
+    expect(autos.body).toEqual({ activo: false, suspendido: true })
+    expect(autos.url).toContain('activo=eq.true')
+  })
+})

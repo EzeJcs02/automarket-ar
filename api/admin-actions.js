@@ -50,7 +50,8 @@ export default async function handler(req, res) {
 
       case 'aprobar':
         await run(supabase.from('concesionarias').update({ aprobada: true }).eq('id', params.id))
-        await run(supabase.from('autos').update({ activo: true }).eq('concesionaria_id', params.id))
+        // Sólo vuelven los autos que apagó el sistema (suspensión o alta pendiente), no los que pausó la concesionaria.
+        await run(supabase.from('autos').update({ activo: true, suspendido: false }).eq('concesionaria_id', params.id).eq('suspendido', true))
         break
 
       case 'rechazar':
@@ -60,7 +61,8 @@ export default async function handler(req, res) {
         break
 
       case 'suspender':
-        await run(supabase.from('autos').update({ activo: false }).eq('concesionaria_id', params.id))
+        // Marca los que estaban publicados para devolverlos al aprobar de nuevo.
+        await run(supabase.from('autos').update({ activo: false, suspendido: true }).eq('concesionaria_id', params.id).eq('activo', true))
         await run(supabase.from('concesionarias').update({ aprobada: false }).eq('id', params.id))
         break
 

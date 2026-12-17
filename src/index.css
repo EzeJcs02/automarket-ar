@@ -1338,3 +1338,28 @@ a.ad-vendedor:hover { background: var(--gray2); }
 :is(.panel-layout, .panel-claro) .btn-primary { background: var(--white); }
 :is(.panel-layout, .panel-claro) .btn-primary:hover { background: #000; box-shadow: 0 6px 16px rgba(0,0,0,.18); }
 :is(.panel-layout, .panel-claro) .btn-secondary { background: #fff; }
+
+/* Inventario del panel: en celular cada vehículo es una tarjeta en vez de una fila de tabla.
+   (!important: los td traen padding inline y .panel-table tiene overflow/nowrap con !important en mobile) */
+@media (max-width: 760px) {
+  .panel-table.inv-tabla { display: block; overflow: visible !important; background: none; border: 0; border-radius: 0; }
+  .inv-tabla thead { display: none; }
+  .inv-tabla tbody { display: grid; gap: 12px; }
+  .panel-table.inv-tabla tbody tr {
+    display: grid; grid-template-columns: 1fr auto; gap: 10px 12px;
+    grid-template-areas: "auto estado" "precio vistas" "boosts boosts" "acciones acciones";
+    background: #fff; border: 1px solid var(--gray2); border-radius: 14px; padding: 14px 16px; cursor: default;
+  }
+  .panel-table.inv-tabla tbody tr:hover { background: #fff; }
+  .panel-table.inv-tabla td { padding: 0 !important; white-space: normal !important; }
+  .inv-auto { grid-area: auto; font-size: 15px !important; line-height: 1.3; }
+  .inv-auto span { margin-left: 4px !important; }
+  .inv-estado { grid-area: estado; align-self: start; }
+  .inv-precio { grid-area: precio; font-size: 17px !important; font-weight: 700; }
+  .inv-vistas { grid-area: vistas; align-self: center; }
+  .inv-vistas::after { content: ' vistas'; }
+  .inv-boosts { grid-area: boosts; padding-top: 10px !important; border-top: 1px solid var(--gray1); }
+  .inv-acciones { grid-area: acciones; }
+  .inv-acciones > button { flex: 1; padding: 9px 10px !important; font-size: 13px !important; }
+  .panel-layout .btn-primary { white-space: nowrap; }
+}

@@ -561,7 +561,7 @@ function MisAutos({ autos, reload, setTab, concesionaria }) {
 
       {autos.length === 0
         ? <EmptyState titulo="Todavía no cargaste vehículos" texto="Publicá tu primer vehículo para que aparezca en el catálogo." accion="Publicar vehículo" onClick={() => setTab('nuevo-auto')} />
-        : <table className="panel-table">
+        : <table className="panel-table inv-tabla">
             <thead>
               <tr>
                 {['Vehículo','Precio (ARS)','Vistas','Boosts','Estado','Administrar'].map(h => <th key={h}>{h}</th>)}
@@ -570,16 +570,16 @@ function MisAutos({ autos, reload, setTab, concesionaria }) {
             <tbody>
               {autos.map(a => (
                 <tr key={a.id}>
-                  <td style={{ padding: '16px 20px', color: 'var(--white)', fontSize: '14px', fontWeight: 600 }}>
+                  <td className="inv-auto" style={{ padding: '16px 20px', color: 'var(--white)', fontSize: '14px', fontWeight: 600 }}>
                     {a.marca} {a.modelo} <span style={{ color: 'var(--gray4)', fontWeight: 'normal', marginLeft: '6px' }}>{a.anio}</span>
                   </td>
-                  <td style={{ padding: '16px 20px', color: 'var(--white)', fontSize: '14px', fontFamily: 'var(--font-mono)' }}>
+                  <td className="inv-precio" style={{ padding: '16px 20px', color: 'var(--white)', fontSize: '14px', fontFamily: 'var(--font-mono)' }}>
                     ${Number(a.precio_ars || 0).toLocaleString('es-AR')}
                   </td>
-                  <td style={{ padding: '16px 20px', color: 'var(--gray4)', fontSize: '13px', fontFamily: 'var(--font-mono)' }}>
+                  <td className="inv-vistas" style={{ padding: '16px 20px', color: 'var(--gray4)', fontSize: '13px', fontFamily: 'var(--font-mono)' }}>
                     {a.vistas || 0}
                   </td>
-                  <td style={{ padding: '12px 20px' }}>
+                  <td className="inv-boosts" style={{ padding: '12px 20px' }}>
                     <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap' }}>
                       <button onClick={() => toggleDestacado(a)}
                         title={a.destacado ? 'Quitar destacado' : 'Destacar vehículo (incluido en plan o pago)'}
@@ -618,12 +618,12 @@ function MisAutos({ autos, reload, setTab, concesionaria }) {
                       )}
                     </div>
                   </td>
-                  <td style={{ padding: '16px 20px' }}>
+                  <td className="inv-estado" style={{ padding: '16px 20px' }}>
                     <span style={{ padding: '4px 10px', borderRadius: '100px', fontSize: '11px', fontWeight: 600, background: a.activo ? 'rgba(74,222,128,0.1)' : 'rgba(0,0,0,0.05)', color: a.activo ? '#15803d' : 'var(--gray4)' }}>
                       {a.activo ? 'Activo' : 'Pausado'}
                     </span>
                   </td>
-                  <td style={{ padding: '16px 20px', display: 'flex', gap: '8px' }}>
+                  <td className="inv-acciones" style={{ padding: '16px 20px', display: 'flex', gap: '8px' }}>
                     <button className="btn-secondary" onClick={() => abrirEdicion(a)} style={{ padding: '6px 14px', fontSize: '11px' }}>Editar</button>
                     <button className="btn-secondary" onClick={() => toggleActivo(a)} style={{ padding: '6px 14px', fontSize: '11px' }}>{a.activo ? 'Pausar' : 'Reactivar'}</button>
                     <button onClick={() => eliminar(a.id)} style={{ padding: '6px 14px', borderRadius: 'var(--radius)', border: '1px solid rgba(230,51,41,0.3)', background: 'transparent', color: 'var(--accent)', fontSize: '11px', cursor: 'pointer' }} onMouseEnter={e => e.currentTarget.style.background = 'rgba(230,51,41,0.1)'} onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>Eliminar</button>

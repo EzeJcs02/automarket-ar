@@ -426,7 +426,12 @@ function PublicarForm({ user, onSuccess, onCancel }) {
         whatsapp: form.whatsapp || null,
         nombre_vendedor: user.user_metadata?.nombre || null,
       })
-      if (insErr) { setError('No se pudo publicar el vehículo. Revisá los datos y probá de nuevo.'); return }
+      if (insErr) {
+        setError(insErr.message?.includes('LIMITE_PUBLICACIONES')
+          ? 'Ya tenés 4 publicaciones activas. Desactivá una para poder publicar otra.'
+          : 'No se pudo publicar el vehículo. Revisá los datos y probá de nuevo.')
+        return
+      }
       onSuccess()
     } catch {
       setError('Error de conexión. Probá de nuevo.')

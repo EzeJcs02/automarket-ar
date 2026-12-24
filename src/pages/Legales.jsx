@@ -40,7 +40,7 @@ export default function Legales() {
 
         <Section num="04" title="Publicación de vehículos">
           <p style={{ marginBottom: '12px' }}>Las publicaciones deben contener información veraz y actualizada sobre el vehículo. Queda prohibido publicar vehículos inexistentes, con datos falsos, o que no estén disponibles para la venta.</p>
-          <p style={{ marginBottom: '12px' }}>Los particulares tienen derecho a 1 (una) publicación gratuita por 30 días. Las publicaciones adicionales tienen un costo de $15.000 ARS cada una.</p>
+          <p style={{ marginBottom: '12px' }}>Los particulares pueden tener hasta 4 (cuatro) publicaciones gratuitas activas a la vez, por 30 días cada una. Al alcanzar ese límite, deberán desactivar una publicación para poder cargar otra.</p>
           <p>FIORA MARKET se reserva el derecho de eliminar publicaciones que incumplan estas condiciones sin previo aviso.</p>
         </Section>
 

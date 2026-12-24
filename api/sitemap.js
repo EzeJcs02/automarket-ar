@@ -1,3 +1,5 @@
+import { htmlVistaAuto } from './_lib/vista-auto.js'
+
 const BASE_URL = 'https://fioramarket.store'
 
 const STATIC_URLS = [
@@ -12,6 +14,14 @@ const STATIC_URLS = [
 ]
 
 export default async function handler(req, res) {
+  // Vista previa de un auto para lectores de links (ver rewrites en vercel.json). Comparte
+  // función con el sitemap porque el plan de Vercel admite 12 por deploy y ya están usadas.
+  if (req.query?.auto) {
+    res.setHeader('Content-Type', 'text/html; charset=utf-8')
+    res.setHeader('Cache-Control', 'no-store')
+    return res.status(200).send(await htmlVistaAuto(String(req.query.auto)))
+  }
+
   const supabaseUrl = process.env.SUPABASE_URL
   // Solo lee filas que ya son públicas por RLS (activo=true, aprobada=true) — alcanza con la anon key.
   const supabaseKey = process.env.SUPABASE_ANON_KEY

@@ -69,11 +69,15 @@ describe('vista previa de un auto al compartir', () => {
     expect(mockFetch).not.toHaveBeenCalled()
   })
 
-  it('sin auto sigue siendo el sitemap', async () => {
-    responder([{ id: ID, updated_at: '2026-12-24T00:00:00Z' }])
+  it('sin auto sigue siendo el sitemap, con autos y agencias', async () => {
+    // Como la base real: updated_at no existe en estas tablas y pedirla da 400.
+    mockFetch.mockImplementation(async url => String(url).includes('updated_at')
+      ? new Response('{"code":"42703"}', { status: 400 })
+      : new Response(JSON.stringify([{ id: ID, created_at: '2026-05-27T20:05:49Z', renovado_at: '2026-06-10T00:00:00Z' }]), { status: 200 }))
     const res = await pedir({})
     expect(res.headers['Content-Type']).toBe('application/xml')
-    expect(res.body).toContain(`/auto/${ID}</loc>`)
+    expect(res.body).toMatch(new RegExp(`/auto/${ID}</loc>\\s*<lastmod>2026-06-10<`))
+    expect(res.body).toMatch(new RegExp(`/concesionaria/${ID}</loc>\\s*<lastmod>2026-05-27<`))
   })
 })
 

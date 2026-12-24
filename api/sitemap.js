@@ -31,13 +31,14 @@ export default async function handler(req, res) {
 
   try {
     const [autosRes, concRes] = await Promise.all([
-      fetch(`${supabaseUrl}/rest/v1/autos?activo=eq.true&select=id,updated_at&order=updated_at.desc&limit=1000`, {
+      fetch(`${supabaseUrl}/rest/v1/autos?activo=eq.true&select=id,created_at,renovado_at&order=created_at.desc&limit=1000`, {
         headers: { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}` }
       }),
-      fetch(`${supabaseUrl}/rest/v1/concesionarias?aprobada=eq.true&select=id,updated_at`, {
+      fetch(`${supabaseUrl}/rest/v1/concesionarias?aprobada=eq.true&select=id,created_at`, {
         headers: { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}` }
       }),
     ])
+    if (!autosRes.ok || !concRes.ok) console.error(`Sitemap incompleto: autos ${autosRes.status}, concesionarias ${concRes.status}`)
     autos = await autosRes.json()
     concesionarias = await concRes.json()
   } catch {}
@@ -52,14 +53,14 @@ export default async function handler(req, res) {
     ...(Array.isArray(autos) ? autos : []).map(a => `
   <url>
     <loc>${BASE_URL}/auto/${a.id}</loc>
-    <lastmod>${a.updated_at?.slice(0, 10) || new Date().toISOString().slice(0, 10)}</lastmod>
+    <lastmod>${(a.renovado_at || a.created_at).slice(0, 10)}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>`),
     ...(Array.isArray(concesionarias) ? concesionarias : []).map(c => `
   <url>
     <loc>${BASE_URL}/concesionaria/${c.id}</loc>
-    <lastmod>${c.updated_at?.slice(0, 10) || new Date().toISOString().slice(0, 10)}</lastmod>
+    <lastmod>${c.created_at.slice(0, 10)}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>`),

@@ -1,4 +1,5 @@
 import { rateLimit } from './_lib/ratelimit.js'
+import { enviarEmail } from './_lib/email.js'
 
 const ALLOWED_ORIGIN = 'https://fioramarket.store'
 
@@ -43,6 +44,7 @@ export default async function handler(req, res) {
   const { nombre, email, telefono, nro_operacion, motivo, fecha_operacion, monto_pagado } = req.body || {}
   if (!nombre || !email || !nro_operacion) return res.status(400).json({ error: 'Faltan datos' })
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'Email inválido' })
+  if (String(nro_operacion).length > 100) return res.status(400).json({ error: 'Datos demasiado largos' })
   if (nombre.length > 200 || (motivo && motivo.length > 2000)) return res.status(400).json({ error: 'Datos demasiado largos' })
 
   // Validar monto_pagado: debe ser número positivo si se provee
@@ -140,17 +142,9 @@ export default async function handler(req, res) {
     console.error('[arrepentimiento] CRITICAL: RESEND_API_KEY no configurada — comprobante legal NO enviado al usuario. Registro ID:', registroId)
   }
 
-  let emailError = null
-  try {
-    if (RESEND_KEY) {
-      const emailRes = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${RESEND_KEY}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          from: 'FIORA MARKET <noreply@fioramarket.store>',
-          to: [ADMIN_EMAIL, email],
-          subject: `Solicitud de arrepentimiento — Operación ${sOperacion}`,
-          html: `
+  // Dos mails separados: el del solicitante no muestra la casilla del admin ni repite el texto
+  // libre (el formulario es público y la dirección la escribe cualquiera).
+  const armarHtml = (paraAdmin) => `
             <div style="font-family:sans-serif;max-width:540px;margin:0 auto;background:#0a0a0a;color:#f5f3ee;border-radius:12px;overflow:hidden">
               <div style="background:#e63329;padding:20px 28px">
                 <div style="font-size:20px;font-weight:900;letter-spacing:.05em">FIORA MARKET</div>
@@ -163,7 +157,7 @@ export default async function handler(req, res) {
                   <tr><td style="padding:8px 0;color:#888;font-size:12px;text-transform:uppercase;letter-spacing:.1em">Email</td><td style="padding:8px 0;color:#e63329">${sEmail}</td></tr>
                   ${sTelefono ? `<tr><td style="padding:8px 0;color:#888;font-size:12px;text-transform:uppercase;letter-spacing:.1em">Teléfono</td><td style="padding:8px 0">${sTelefono}</td></tr>` : ''}
                   <tr><td style="padding:8px 0;color:#888;font-size:12px;text-transform:uppercase;letter-spacing:.1em">Nro. Operación</td><td style="padding:8px 0;font-weight:bold">${sOperacion}</td></tr>
-                  ${sMotivo ? `<tr><td style="padding:8px 0;color:#888;font-size:12px;text-transform:uppercase;letter-spacing:.1em">Motivo</td><td style="padding:8px 0">${sMotivo}</td></tr>` : ''}
+                  ${paraAdmin && sMotivo ? `<tr><td style="padding:8px 0;color:#888;font-size:12px;text-transform:uppercase;letter-spacing:.1em">Motivo</td><td style="padding:8px 0">${sMotivo}</td></tr>` : ''}
                   <tr><td style="padding:8px 0;color:#888;font-size:12px;text-transform:uppercase;letter-spacing:.1em">ID Registro</td><td style="padding:8px 0;font-family:monospace;font-size:11px;color:#aaa">${registroId || 'N/A'}</td></tr>
                 </table>
                 <div style="margin-top:24px;padding:16px;background:#1a1a1a;border-radius:8px;font-size:13px;color:#888">
@@ -173,19 +167,16 @@ export default async function handler(req, res) {
                   Conforme a la Resolución 424/2020 de la Secretaría de Comercio Interior.
                 </div>
               </div>
-            </div>`,
-        }),
-      })
-      if (!emailRes.ok) emailError = await emailRes.text()
-    } else {
-      emailError = 'RESEND_KEY no configurada'
-    }
-  } catch (e) {
-    emailError = e.message
-  }
+            </div>`
 
-  if (emailError) {
-    console.error('[arrepentimiento] Email send failed (registro en DB OK, ID:', registroId, ') —', emailError)
+  const subject = `Solicitud de arrepentimiento — Operación ${sOperacion}`
+  const avisoAdmin = await enviarEmail({ to: ADMIN_EMAIL, reply_to: email, subject, html: armarHtml(true) })
+  if (!avisoAdmin) console.error('[arrepentimiento] CRITICAL: el admin no recibió el aviso. Registro ID:', registroId)
+  const destinoOk = await rateLimit('arrepentimiento-destino', email.toLowerCase(), { limit: 3, windowSec: 3600, failClosed: true })
+  const comprobante = destinoOk && await enviarEmail({ to: email, subject, html: armarHtml(false) })
+
+  if (!comprobante) {
+    console.error('[arrepentimiento] comprobante no enviado (registro en DB OK, ID:', registroId, ')')
     // La DB ya tiene el registro. Notificar al cliente sin bloquear.
     return res.json({ ok: true, warning: 'Solicitud registrada. El comprobante por email puede demorar.' })
   }

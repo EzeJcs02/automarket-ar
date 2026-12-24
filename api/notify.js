@@ -7,6 +7,7 @@
 //   'welcome' → email de bienvenida al usuario recién registrado
 
 import { rateLimit } from './_lib/ratelimit.js'
+import { enviarEmail } from './_lib/email.js'
 
 const ALLOWED_ORIGIN = 'https://fioramarket.store'
 
@@ -35,11 +36,7 @@ async function notifyAdmin(req, res) {
   const subjectPrefix = tipo === 'profesional' ? 'Nuevo profesional registrado' : 'Nueva concesionaria registrada'
 
   try {
-    await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${RESEND_API_KEY}` },
-      body: JSON.stringify({
-        from: 'FIORA MARKET <noreply@fioramarket.store>',
+    const enviado = await enviarEmail({
         to: ADMIN_EMAIL,
         subject: `${subjectPrefix}: ${sNombre}`,
         html: `
@@ -55,8 +52,8 @@ async function notifyAdmin(req, res) {
             <a href="https://fioramarket.store/admin" style="display:inline-block;margin-top:24px;background:#e63329;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:bold">Ir al panel admin →</a>
           </div>
         `,
-      }),
     })
+    if (!enviado) return res.status(502).json({ error: 'No se pudo enviar el aviso' })
     return res.json({ ok: true })
   } catch (err) {
     console.error('notify/admin error:', err)
@@ -88,11 +85,7 @@ async function sendWelcome(req, res) {
   const sNombre = sanitize(nombre)
 
   try {
-    await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${RESEND_API_KEY}` },
-      body: JSON.stringify({
-        from: 'FIORA MARKET <noreply@fioramarket.store>',
+    const sent = await enviarEmail({
         to: email,
         subject: esConcesionaria ? `Bienvenido a FIORA MARKET, ${sNombre}` : 'Bienvenido a FIORA MARKET',
         html: `
@@ -106,7 +99,7 @@ async function sendWelcome(req, res) {
               </div>
               <p style="color:#888;font-size:14px;line-height:1.7;margin-bottom:24px">
                 ${esConcesionaria
-                  ? `Tu concesionaria ya está activa en la plataforma. Podés empezar a publicar vehículos y recibir consultas de compradores de Salta y el NOA.`
+                  ? `Recibimos tu solicitud y la estamos revisando. Te avisamos por email cuando tu concesionaria esté aprobada y visible para los compradores de Salta y el NOA.`
                   : `Tu cuenta fue creada exitosamente. Ya podés explorar el catálogo, guardar tus favoritos y contactar concesionarias directamente.`
                 }
               </p>
@@ -115,8 +108,7 @@ async function sendWelcome(req, res) {
                 <div style="font-size:12px;color:#555;text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px">Primeros pasos</div>
                 <div style="display:flex;flex-direction:column;gap:10px">
                   <div style="font-size:14px">✓ &nbsp;Completá tu perfil de agencia (logo, descripción, WhatsApp)</div>
-                  <div style="font-size:14px">✓ &nbsp;Publicá tu primer vehículo</div>
-                  <div style="font-size:14px">✓ &nbsp;Activá tu plan para más publicaciones</div>
+                  <div style="font-size:14px">✓ &nbsp;Cargá tus vehículos: se publican solos cuando te aprobemos</div>
                 </div>
               </div>
               <a href="https://fioramarket.store/panel" style="display:inline-block;background:#e63329;color:#fff;padding:12px 28px;border-radius:6px;text-decoration:none;font-weight:bold">Ir al panel →</a>
@@ -129,9 +121,8 @@ async function sendWelcome(req, res) {
             </div>
           </div>
         `,
-      }),
     })
-    return res.json({ sent: true })
+    return res.json({ sent })
   } catch (err) {
     console.error('notify/welcome error:', err)
     return res.status(200).json({ sent: false })

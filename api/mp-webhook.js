@@ -1,5 +1,6 @@
 ﻿import crypto from 'crypto'
 import { PRECIOS } from './_lib/precios.js'
+import { enviarEmail } from './_lib/email.js'
 
 function verifyMpSignature(req) {
   const secret = process.env.MP_WEBHOOK_SECRET
@@ -21,7 +22,8 @@ function verifyMpSignature(req) {
 
   // 🔒 Evitar replay attacks (5 minutos)
   const now = Date.now()
-  const tsMs = Number(ts)
+  // MercadoPago documenta ts en segundos, pero también lo manda en milisegundos.
+  const tsMs = Number(ts) < 1e12 ? Number(ts) * 1000 : Number(ts)
   if (Math.abs(now - tsMs) > 5 * 60 * 1000) return false
 
   const dataId = req.body?.data?.id ?? req.query.id ?? ''
@@ -48,6 +50,13 @@ async function safeFetch(url, options) {
     throw new Error(`Fetch error: ${res.status} - ${text}`)
   }
   return res.json().catch(() => ({}))
+}
+
+const DIAS_30 = 30 * 24 * 60 * 60 * 1000
+
+// 30 días desde hoy, o desde el vencimiento actual si todavía no llegó: renovar antes no pierde días pagos.
+function vence(actual) {
+  return new Date(Math.max(Date.now(), Date.parse(actual) || 0) + DIAS_30).toISOString()
 }
 
 // PRECIOS_ESPERADOS deriva del módulo compartido (single source of truth)
@@ -117,7 +126,7 @@ export default async function handler(req, res) {
     // Requiere tabla `pagos_rechazados` (ver docs SQL). Si no existe, sólo loguea.
     async function registrarRechazado(motivo) {
       try {
-        await fetch(`${supabaseUrl}/rest/v1/pagos_rechazados`, {
+        const r = await fetch(`${supabaseUrl}/rest/v1/pagos_rechazados`, {
           method: 'POST',
           headers,
           body: JSON.stringify({
@@ -129,9 +138,16 @@ export default async function handler(req, res) {
             payer_email: payment.payer?.email || null,
           }),
         })
+        if (!r.ok) console.error('[mp-webhook] no se pudo registrar rechazado:', r.status)
       } catch (e) {
         console.error('[mp-webhook] no se pudo registrar rechazado:', e.message)
       }
+      // La plata ya se cobró: que el admin se entere para devolverla o aplicarla a mano.
+      await enviarEmail({
+        to: process.env.ADMIN_EMAIL,
+        subject: 'Pago cobrado que no se pudo aplicar – FIORA MARKET',
+        html: `<p>MercadoPago cobró un pago que el sitio no pudo aplicar.</p><p>ID de pago: ${id}<br>Motivo: ${motivo}<br>Monto: $${Number(payment.transaction_amount)}</p><p>Buscalo en MercadoPago por ese ID para devolverlo o activarlo a mano.</p>`,
+      })
     }
 
     // 🚨 VALIDACIÓN CRÍTICA CONTRA MANIPULACIÓN DE PRECIOS
@@ -157,10 +173,7 @@ export default async function handler(req, res) {
       return res.status(200).json({ received: true, duplicated: true })
     }
 
-    const in30days = new Date(
-      Date.now() + 30 * 24 * 60 * 60 * 1000
-    ).toISOString()
-
+    let autoTarget = {}
     // 🔒 SANEAMIENTO Y VALIDACIÓN DE OWNERSHIP COMPLETA
     if (auto_id) {
       const safeAutoId = encodeURIComponent(auto_id);
@@ -175,7 +188,7 @@ export default async function handler(req, res) {
         return res.status(200).json({ error: 'Auto not found' })
       }
 
-      const autoTarget = autos[0]
+      autoTarget = autos[0]
 
       if (concesionaria_id && autoTarget.concesionaria_id !== concesionaria_id) {
         await registrarRechazado('ownership_mismatch_concesionaria')
@@ -219,15 +232,20 @@ export default async function handler(req, res) {
     pagoRegistrado = true
 
     // 🔧 PATCH SEGÚN TIPO (Modificaciones directas a un auto_id)
+    const ahora = new Date().toISOString()
+    const destacado = { destacado: true, urgente: false, destacado_expira_at: vence(autoTarget.destacado_expira_at) }
+    const urgente = { urgente: true, destacado: false, urgente_expira_at: vence(autoTarget.urgente_expira_at) }
+    // El aviso vence 30 días después de renovado_at: si todavía le quedaban días, se suman.
+    const venceAviso = (Date.parse(autoTarget.renovado_at || autoTarget.created_at) || 0) + DIAS_30
     const patchMap = {
-      destacado: { destacado: true, urgente: false, destacado_expira_at: in30days },
-      urgente: { urgente: true, destacado: false, urgente_expira_at: in30days },
-      fijado_home: { fijado_home: true, fijado_home_expira_at: in30days },
-      destacado_individual: { destacado: true, urgente: false, destacado_expira_at: in30days },
-      urgente_individual: { urgente: true, destacado: false, urgente_expira_at: in30days },
-      subir_tope: { created_at: new Date().toISOString() },
+      destacado,
+      urgente,
+      fijado_home: { fijado_home: true, fijado_home_expira_at: vence(autoTarget.fijado_home_expira_at) },
+      destacado_individual: destacado,
+      urgente_individual: urgente,
+      subir_tope: { created_at: ahora },
       // El cron vence particulares por renovado_at: sin tocarlo, renovar no extendía nada.
-      renovar: { created_at: new Date().toISOString(), renovado_at: new Date().toISOString(), activo: true },
+      renovar: { created_at: ahora, renovado_at: new Date(Math.max(Date.now(), venceAviso)).toISOString(), activo: true },
     }
 
     if (patchMap[tipo] && auto_id) {
@@ -239,12 +257,16 @@ export default async function handler(req, res) {
     }
 
     if (tipo === 'banner_home' && concesionaria_id) {
+      const [conc] = await safeFetch(
+        `${supabaseUrl}/rest/v1/concesionarias?id=eq.${encodeURIComponent(concesionaria_id)}&select=banner_expira_at`,
+        { headers }
+      )
       await safeFetch(
         `${supabaseUrl}/rest/v1/concesionarias?id=eq.${encodeURIComponent(concesionaria_id)}`,
         {
           method: 'PATCH',
           headers,
-          body: JSON.stringify({ banner_activo: true, banner_expira_at: in30days }),
+          body: JSON.stringify({ banner_activo: true, banner_expira_at: vence(conc?.banner_expira_at) }),
         }
       )
     }
@@ -252,6 +274,10 @@ export default async function handler(req, res) {
     // 🔧 PLANES PROFESIONALES
     if (['plan_profesional_base', 'plan_profesional_destacado'].includes(tipo) && profesional_id) {
       const esDestacado = tipo === 'plan_profesional_destacado'
+      const [prof] = await safeFetch(
+        `${supabaseUrl}/rest/v1/profesionales?id=eq.${encodeURIComponent(profesional_id)}&select=plan_vence_at`,
+        { headers }
+      )
       await safeFetch(
         `${supabaseUrl}/rest/v1/profesionales?id=eq.${encodeURIComponent(profesional_id)}`,
         {
@@ -260,32 +286,18 @@ export default async function handler(req, res) {
           body: JSON.stringify({
             plan: esDestacado ? 'destacado' : 'base',
             destacado: esDestacado,
-            plan_vence_at: esDestacado ? in30days : null,
+            plan_vence_at: esDestacado ? vence(prof?.plan_vence_at) : null,
           }),
         }
       )
     }
 
     // 📧 EMAIL (Protegido para que no rompa el webhook)
-    if (user_email && process.env.RESEND_API_KEY) {
-      try {
-        await fetch('https://api.resend.com/emails', {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            from: 'FIORA MARKET <noreply@fioramarket.store>',
-            to: [user_email],
-            subject: '✅ Pago confirmado – FIORA MARKET',
-            html: `<p>Tu pago fue confirmado correctamente.</p>`,
-          }),
-        })
-      } catch (emailErr) {
-        console.error('Email failed to send:', emailErr);
-      }
-    }
+    await enviarEmail({
+      to: user_email,
+      subject: '✅ Pago confirmado – FIORA MARKET',
+      html: `<p>Tu pago fue confirmado correctamente.</p>`,
+    })
 
     res.status(200).json({ received: true, processed: true })
   } catch (err) {

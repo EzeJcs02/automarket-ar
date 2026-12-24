@@ -39,7 +39,10 @@ beforeEach(() => {
       return new Response(JSON.stringify({ id: USER_ID, email: 'dueño-real@test.com' }), { status: 200 })
     }
     if (url.includes('/rest/v1/concesionarias')) {
-      return new Response(JSON.stringify([{ user_id: USER_ID }]), { status: 200 })
+      return new Response(JSON.stringify([{ user_id: USER_ID, aprobada: true }]), { status: 200 })
+    }
+    if (url.includes('/rest/v1/autos')) {
+      return new Response(JSON.stringify([{ user_id: USER_ID, concesionaria_id: null, activo: true }]), { status: 200 })
     }
     if (url.includes('checkout/preferences')) {
       return new Response(JSON.stringify({ init_point: 'https://mp.test/checkout' }), { status: 200 })
@@ -100,7 +103,7 @@ describe('mp-create-preference — ownership', () => {
 describe('mp-create-preference — email del pagador', () => {
   it('usa el email verificado de la sesión, ignorando el que mande el cliente', async () => {
     const req = makeReq({
-      body: { tipo: 'destacado', user_email: 'atacante@evil.com' },
+      body: { tipo: 'destacado', auto_id: 'x', user_email: 'atacante@evil.com' },
       ip: '2.2.2.5',
     })
     const res = makeRes()
@@ -157,5 +160,52 @@ describe('mp-create-preference — renovar', () => {
     await handler(makeReq({ body: { tipo: 'renovar', auto_id: 'x' }, ip: '2.2.3.3' }), res)
     expect(res.statusCode).toBe(200)
     expect(res._json.init_point).toBeDefined()
+  })
+})
+
+describe('mp-create-preference — no cobra por algo que no sirve', () => {
+  function mockFila(tabla, fila) {
+    const base = mockFetch.getMockImplementation()
+    mockFetch.mockImplementation(async (url, opts) => (
+      url.includes(`/rest/v1/${tabla}`) ? new Response(JSON.stringify([fila]), { status: 200 }) : base(url, opts)
+    ))
+  }
+  const enUnaSemana = new Date(Date.now() + 7 * 864e5).toISOString()
+  const pedir = async (body, ip) => {
+    const res = makeRes()
+    await handler(makeReq({ body, ip }), res)
+    return res
+  }
+
+  it('rechaza promocionar una publicación pausada', async () => {
+    mockFila('autos', { user_id: USER_ID, concesionaria_id: null, activo: false })
+    expect((await pedir({ tipo: 'subir_tope', auto_id: 'x' }, '3.0.0.1')).statusCode).toBe(409)
+  })
+
+  it('rechaza promocionar un auto ajeno', async () => {
+    mockFila('autos', { user_id: OTHER_USER_ID, concesionaria_id: null, activo: true })
+    expect((await pedir({ tipo: 'destacado', auto_id: 'x' }, '3.0.0.2')).statusCode).toBe(403)
+  })
+
+  it('rechaza Urgente si apagaría un Destacado pago vigente', async () => {
+    mockFila('autos', { user_id: USER_ID, concesionaria_id: null, activo: true, destacado: true, destacado_expira_at: enUnaSemana })
+    const res = await pedir({ tipo: 'urgente_individual', auto_id: 'x' }, '3.0.0.3')
+    expect(res.statusCode).toBe(409)
+    expect(res._json.error).toMatch(/destacado pago vigente/)
+  })
+
+  it('permite renovar el mismo Destacado antes de que venza', async () => {
+    mockFila('autos', { user_id: USER_ID, concesionaria_id: null, activo: true, destacado: true, destacado_expira_at: enUnaSemana })
+    expect((await pedir({ tipo: 'destacado_individual', auto_id: 'x' }, '3.0.0.4')).statusCode).toBe(200)
+  })
+
+  it('rechaza el banner de una agencia sin aprobar', async () => {
+    mockFila('concesionarias', { user_id: USER_ID, aprobada: false })
+    expect((await pedir({ tipo: 'banner_home', concesionaria_id: CONCESIONARIA_ID }, '3.0.0.5')).statusCode).toBe(409)
+  })
+
+  it('rechaza el plan Base a un profesional que ya tiene Destacado', async () => {
+    mockFila('profesionales', { user_id: USER_ID, plan: 'destacado' })
+    expect((await pedir({ tipo: 'plan_profesional_base', profesional_id: 'p' }, '3.0.0.6')).statusCode).toBe(409)
   })
 })

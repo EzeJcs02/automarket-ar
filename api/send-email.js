@@ -5,6 +5,7 @@
 // Se invoca con body.action: 'consulta' (notifica al vendedor) | 'confirma' (notifica al comprador).
 
 import { rateLimit } from './_lib/ratelimit.js'
+import { enviarEmail } from './_lib/email.js'
 
 const ALLOWED_ORIGIN = 'https://fioramarket.store'
 
@@ -76,11 +77,7 @@ async function sendConsulta(req, res) {
 
     if (!sellerEmail) return res.status(200).json({ sent: false, reason: 'no-seller-email' })
 
-    await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        from: 'FIORA MARKET <noreply@fioramarket.store>',
+    const sent = await enviarEmail({
         to: [sellerEmail],
         reply_to: sEmail,
         subject: `Nueva consulta sobre tu ${auto.marca} ${auto.modelo} — FIORA MARKET`,
@@ -105,10 +102,9 @@ async function sendConsulta(req, res) {
             </div>
           </div>
         `,
-      }),
     })
 
-    return res.status(200).json({ sent: true })
+    return res.status(200).json({ sent })
   } catch (err) {
     console.error('send-email/consulta error:', err)
     return res.status(200).json({ sent: false })
@@ -129,6 +125,11 @@ async function sendConfirma(req, res) {
   const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!supabaseUrl || !supabaseKey) return res.status(200).json({ sent: false, reason: 'no-supabase' })
   const sbHeaders = { Authorization: `Bearer ${supabaseKey}`, apikey: supabaseKey }
+
+  // Tope por casilla: el formulario es público y la dirección la escribe cualquiera.
+  if (!(await rateLimit('confirma-destino', email.toLowerCase(), { limit: 5, windowSec: 3600, failClosed: true }))) {
+    return res.status(200).json({ sent: false, reason: 'rate-limit' })
+  }
 
   let sAuto = sanitizeHtml(String(auto).slice(0, 200))
   let sConcesionaria = sanitizeHtml(String(concesionaria || 'el vendedor').slice(0, 200))
@@ -152,11 +153,7 @@ async function sendConfirma(req, res) {
   }
 
   try {
-    await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        from: 'FIORA MARKET <noreply@fioramarket.store>',
+    const sent = await enviarEmail({
         to: [email],
         subject: `Tu consulta fue enviada — ${sAuto}`,
         html: `
@@ -181,9 +178,8 @@ async function sendConfirma(req, res) {
             </div>
           </div>
         `,
-      }),
     })
-    return res.status(200).json({ sent: true })
+    return res.status(200).json({ sent })
   } catch (err) {
     console.error('send-email/confirma error:', err)
     return res.status(200).json({ sent: false })

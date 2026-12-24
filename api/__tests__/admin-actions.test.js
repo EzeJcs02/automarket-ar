@@ -112,3 +112,29 @@ describe('admin-actions — aprobar y suspender no pisan las pausas de la conces
     expect(autos.url).toContain('activo=eq.true')
   })
 })
+
+describe('admin-actions — aviso de aprobación', () => {
+  const aprobar = async (resend) => {
+    process.env.RESEND_API_KEY = 're_test'
+    mockFetch.mockImplementation(async (url, opts) => {
+      const u = String(url)
+      if (u.includes('/auth/v1/user')) return new Response(JSON.stringify({ app_metadata: { role: 'admin' } }), { status: 200 })
+      if (u.includes('api.resend.com')) return new Response('{}', { status: resend })
+      if (u.includes('/rest/v1/concesionarias') && (opts?.method || 'GET') === 'GET') return new Response(JSON.stringify([{ nombre: 'Agencia', email: 'agencia@test.com' }]), { status: 200, headers: { 'Content-Type': 'application/json' } })
+      return new Response(null, { status: 204 })
+    })
+    const res = makeRes()
+    await handler(makeReq({ body: { action: 'aprobar', id: 'c1' } }), res)
+    return res
+  }
+
+  it('le manda el email a la concesionaria aprobada', async () => {
+    expect((await aprobar(200)).statusCode).toBe(200)
+    const mail = mockFetch.mock.calls.find(c => String(c[0]).includes('api.resend.com'))
+    expect(JSON.parse(mail[1].body).to).toBe('agencia@test.com')
+  })
+
+  it('la aprobación vale aunque el email falle', async () => {
+    expect((await aprobar(500)).statusCode).toBe(200)
+  })
+})

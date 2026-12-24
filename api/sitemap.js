@@ -43,6 +43,8 @@ export default async function handler(req, res) {
     concesionarias = await concRes.json()
   } catch {}
 
+  // Una renovación anticipada deja renovado_at en el futuro, y lastmod no puede ser futuro.
+  const hoy = new Date().toISOString()
   const urls = [
     ...STATIC_URLS.map(u => `
   <url>
@@ -53,7 +55,7 @@ export default async function handler(req, res) {
     ...(Array.isArray(autos) ? autos : []).map(a => `
   <url>
     <loc>${BASE_URL}/auto/${a.id}</loc>
-    <lastmod>${(a.renovado_at || a.created_at).slice(0, 10)}</lastmod>
+    <lastmod>${[a.renovado_at || a.created_at, hoy].sort()[0].slice(0, 10)}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>`),

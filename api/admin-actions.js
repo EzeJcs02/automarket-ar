@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { enviarEmail } from './_lib/email.js'
 
 const ALLOWED_ORIGIN = 'https://fioramarket.store'
 
@@ -6,6 +7,29 @@ const ALLOWED_ORIGIN = 'https://fioramarket.store'
 async function run(query) {
   const { error } = await query
   if (error) throw error
+}
+
+// El registro promete avisar por email. Si el envío falla no se deshace la aprobación.
+async function avisarAprobacion(supabase, tabla, id) {
+  const { data } = await supabase.from(tabla).select('nombre, email').eq('id', id).maybeSingle()
+  if (!data?.email) { console.error('[admin-actions] aprobado sin email al que avisar:', tabla, id); return }
+  const nombre = String(data.nombre || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  const esAgencia = tabla === 'concesionarias'
+  await enviarEmail({
+    to: data.email,
+    subject: esAgencia ? 'Tu concesionaria ya está aprobada – FIORA MARKET' : 'Tu perfil ya está aprobado – FIORA MARKET',
+    html: `
+      <div style="font-family:sans-serif;max-width:520px;margin:0 auto;background:#0a0a0a;color:#f5f3ee;border-radius:12px;overflow:hidden">
+        <div style="background:#e63329;padding:24px 32px;font-size:22px;font-weight:900;letter-spacing:.05em">FIORA MARKET</div>
+        <div style="padding:32px">
+          <div style="font-size:20px;font-weight:700;margin-bottom:8px">¡Listo, ${nombre}!</div>
+          <p style="color:#aaa;font-size:15px;line-height:1.6;margin:0 0 24px">${esAgencia
+            ? 'Tu concesionaria fue aprobada y ya se ve en FIORA MARKET. Entrá al panel para cargar tus vehículos y completar tu perfil.'
+            : 'Tu perfil fue aprobado y ya se ve en el directorio de profesionales.'}</p>
+          <a href="https://fioramarket.store/${esAgencia ? 'panel' : 'panel-profesional'}" style="display:inline-block;background:#e63329;color:#fff;padding:12px 28px;border-radius:6px;text-decoration:none;font-weight:bold">Ir a mi panel</a>
+        </div>
+      </div>`,
+  })
 }
 
 export default async function handler(req, res) {
@@ -52,6 +76,7 @@ export default async function handler(req, res) {
         await run(supabase.from('concesionarias').update({ aprobada: true }).eq('id', params.id))
         // Sólo vuelven los autos que apagó el sistema (suspensión o alta pendiente), no los que pausó la concesionaria.
         await run(supabase.from('autos').update({ activo: true, suspendido: false }).eq('concesionaria_id', params.id).eq('suspendido', true))
+        await avisarAprobacion(supabase, 'concesionarias', params.id)
         break
 
       case 'rechazar':
@@ -123,6 +148,7 @@ export default async function handler(req, res) {
       // Operaciones de profesionales
       case 'aprobarProfesional':
         await run(supabase.from('profesionales').update({ aprobado: true, activo: true }).eq('id', params.id))
+        await avisarAprobacion(supabase, 'profesionales', params.id)
         break
 
       case 'eliminarUsuario': {

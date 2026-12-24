@@ -10,6 +10,7 @@
 // CREATE INDEX IF NOT EXISTS idx_alertas_activo ON alertas_busqueda(activo) WHERE activo = true;
 
 import { buildUnsubscribeToken } from './_lib/unsubscribe-token.js'
+import { coincide } from './_lib/coincide.js'
 
 const BATCH_SIZE = 10   // alertas procesadas en paralelo por vez
 const BATCH_DELAY_MS = 200 // pausa entre batches (~5 req/s hacia Resend)
@@ -39,7 +40,7 @@ export default async function handler(req, res) {
   try {
     const autosRes = await fetch(
       `${supabaseUrl}/rest/v1/autos?activo=eq.true&created_at=gte.${since}` +
-      `&select=id,marca,modelo,anio,kilometraje,precio_ars,combustible,tipo,categoria,concesionaria_id,concesionarias(nombre,ciudad)`,
+      `&select=id,marca,modelo,anio,kilometraje,precio_ars,combustible,transmision,tipo,categoria,concesionaria_id,concesionarias(nombre,ciudad)`,
       { headers: sbHeaders, signal: AbortSignal.timeout(10_000) }
     )
     if (!autosRes.ok) throw new Error(`Supabase /autos error: ${autosRes.status}`)
@@ -98,22 +99,7 @@ export default async function handler(req, res) {
       }
 
       // ── 3b. Filtrar coincidentes excluyendo ya enviados ───────────────────
-      const coincidentes = nuevosAutos.filter(a => {
-        if (yaEnviadosIds.has(a.id)) return false
-        if (f.tipo && a.tipo !== f.tipo) return false
-        if (f.marca && a.marca?.toLowerCase() !== f.marca.toLowerCase()) return false
-        if (f.categoria && a.categoria !== f.categoria) return false
-        if (f.combustible && a.combustible !== f.combustible) return false
-        if (f.precioMax && Number(a.precio_ars) > Number(f.precioMax)) return false
-        if (f.precioMin && Number(a.precio_ars) < Number(f.precioMin)) return false
-        if (f.anioDesde && Number(a.anio) < Number(f.anioDesde)) return false
-        if (f.anioHasta && Number(a.anio) > Number(f.anioHasta)) return false
-        if (f.busqueda) {
-          const q = f.busqueda.toLowerCase()
-          if (!a.marca?.toLowerCase().includes(q) && !a.modelo?.toLowerCase().includes(q)) return false
-        }
-        return true
-      })
+      const coincidentes = nuevosAutos.filter(a => !yaEnviadosIds.has(a.id) && coincide(a, f))
 
       if (coincidentes.length === 0) return
 
@@ -127,7 +113,7 @@ export default async function handler(req, res) {
           <a href="https://fioramarket.store/auto/${encodeURIComponent(a.id)}" style="display:inline-block;margin-top:12px;background:#e63329;color:#fff;padding:8px 18px;border-radius:6px;text-decoration:none;font-size:13px;font-weight:bold">Ver vehículo →</a>
         </div>`).join('')
 
-      const labelMap = { tipo: 'Condición', marca: 'Marca', categoria: 'Categoría', combustible: 'Combustible', precioMin: 'Precio mín', precioMax: 'Precio máx', anioDesde: 'Año desde', anioHasta: 'Año hasta', busqueda: 'Búsqueda' }
+      const labelMap = { tipo: 'Condición', marca: 'Marca', categoria: 'Categoría', combustible: 'Combustible', precioMin: 'Precio mín', precioMax: 'Precio máx', anioDesde: 'Año desde', anioHasta: 'Año hasta', busqueda: 'Búsqueda', ciudad: 'Ciudad', transmision: 'Transmisión', kmMax: 'Km máx' }
       const resumen = Object.entries(f)
         .filter(([, v]) => v)
         .map(([k, v]) => labelMap[k] ? `${esc(labelMap[k])}: ${esc(v)}` : null)

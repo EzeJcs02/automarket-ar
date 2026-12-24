@@ -72,6 +72,18 @@ describe('mp-webhook — autenticación', () => {
     expect(res.statusCode).toBe(401)
   })
 
+  it('acepta el timestamp en segundos, como lo documenta MercadoPago', async () => {
+    const res = makeRes()
+    await handler(makeReq({ topic: 'merchant_order', ts: Math.floor(Date.now() / 1000) }), res)
+    expect(res.statusCode).toBe(200)
+  })
+
+  it('rechaza un timestamp viejo en segundos', async () => {
+    const res = makeRes()
+    await handler(makeReq({ ts: Math.floor(Date.now() / 1000) - 6 * 60 }), res)
+    expect(res.statusCode).toBe(401)
+  })
+
   it('rechaza si falta MP_WEBHOOK_SECRET', async () => {
     delete process.env.MP_WEBHOOK_SECRET
     const req = makeReq()
@@ -187,7 +199,7 @@ describe('mp-webhook — idempotencia', () => {
 const AUTO_ID = '00000000-0000-0000-0000-000000000001'
 const USER_ID = '33333333-3333-3333-3333-333333333333'
 
-function mockPagoAprobado({ tipo, precio, autoPatchStatus = 200 }) {
+function mockPagoAprobado({ tipo, precio, autoPatchStatus = 200, auto = {} }) {
   mockFetch.mockImplementation(async (url, opts = {}) => {
     if (url.includes('api.mercadopago.com')) {
       return new Response(JSON.stringify({
@@ -197,7 +209,7 @@ function mockPagoAprobado({ tipo, precio, autoPatchStatus = 200 }) {
     }
     if (url.includes('/rest/v1/pagos?mp_payment_id=') && !opts.method) return new Response('[]', { status: 200 })
     if (url.includes('/rest/v1/autos?id=') && !opts.method) {
-      return new Response(JSON.stringify([{ id: AUTO_ID, user_id: USER_ID, concesionaria_id: null }]), { status: 200 })
+      return new Response(JSON.stringify([{ id: AUTO_ID, user_id: USER_ID, concesionaria_id: null, ...auto }]), { status: 200 })
     }
     if (url.includes('/rest/v1/autos?id=') && opts.method === 'PATCH') return new Response('{}', { status: autoPatchStatus })
     return new Response('{}', { status: 201 })
@@ -272,5 +284,40 @@ describe('mp-webhook — ownership', () => {
     expect(res._json.error).toMatch(/Ownership mismatch/)
     const rechazadoCall = mockFetch.mock.calls.find(c => c[0].includes('pagos_rechazados'))
     expect(rechazadoCall).toBeDefined()
+  })
+})
+
+describe('mp-webhook — renovar antes de tiempo no pierde días pagos', () => {
+  const DIA = 864e5
+  const patchDe = () => JSON.parse(mockFetch.mock.calls.find(c => c[0].includes('/rest/v1/autos?id=') && c[1]?.method === 'PATCH')[1].body)
+  const dias = iso => Math.round((Date.parse(iso) - Date.now()) / DIA)
+
+  it('suma 30 días al vencimiento vigente', async () => {
+    mockPagoAprobado({ tipo: 'destacado_individual', precio: 15000, auto: { destacado: true, destacado_expira_at: new Date(Date.now() + 10 * DIA).toISOString() } })
+    await handler(makeReq(), makeRes())
+    expect(dias(patchDe().destacado_expira_at)).toBe(40)
+  })
+
+  it('cuenta desde hoy si ya venció', async () => {
+    mockPagoAprobado({ tipo: 'destacado_individual', precio: 15000, auto: { destacado_expira_at: new Date(Date.now() - 10 * DIA).toISOString() } })
+    await handler(makeReq(), makeRes())
+    expect(dias(patchDe().destacado_expira_at)).toBe(30)
+  })
+
+  it('renovar el aviso conserva los días que quedaban', async () => {
+    mockPagoAprobado({ tipo: 'renovar', precio: 10000, auto: { renovado_at: new Date(Date.now() - 20 * DIA).toISOString() } })
+    await handler(makeReq(), makeRes())
+    expect(dias(patchDe().renovado_at)).toBe(10) // el cron lo vence 30 días después: 40 en total
+  })
+})
+
+describe('mp-webhook — pago cobrado que no se pudo aplicar', () => {
+  it('le avisa por email al admin', async () => {
+    process.env.RESEND_API_KEY = 're_test'
+    process.env.ADMIN_EMAIL = 'admin@test.com'
+    mockPagoAprobado({ tipo: 'destacado', precio: 100 })
+    await handler(makeReq(), makeRes())
+    const mail = mockFetch.mock.calls.find(c => c[0].includes('api.resend.com'))
+    expect(JSON.parse(mail[1].body).to).toBe('admin@test.com')
   })
 })

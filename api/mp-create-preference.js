@@ -1,6 +1,9 @@
 import { PRECIOS } from './_lib/precios.js'
 import { rateLimit } from './_lib/ratelimit.js'
 
+// Extras que se aplican a una publicación.
+const TIPOS_DE_AUTO = ['destacado', 'urgente', 'fijado_home', 'subir_tope', 'destacado_individual', 'urgente_individual']
+
 const ALLOWED_ORIGIN = 'https://fioramarket.store'
 
 export default async function handler(req, res) {
@@ -45,24 +48,30 @@ export default async function handler(req, res) {
     // Validar ownership: si se provee concesionaria_id, debe pertenecer al usuario autenticado
     if (concesionaria_id) {
       const concRes = await fetch(
-        `${supabaseUrl}/rest/v1/concesionarias?id=eq.${encodeURIComponent(concesionaria_id)}&select=user_id`,
+        `${supabaseUrl}/rest/v1/concesionarias?id=eq.${encodeURIComponent(concesionaria_id)}&select=user_id,aprobada`,
         { headers: sbHeaders }
       )
       const [conc] = await concRes.json().catch(() => [])
       if (!conc || conc.user_id !== userId) {
         return res.status(403).json({ error: 'No tenés permiso para usar este recurso' })
       }
+      if (!conc.aprobada) {
+        return res.status(409).json({ error: 'Tu agencia todavía no está aprobada: nadie vería lo que pagás. Probá cuando te avisemos.' })
+      }
     }
 
     // Validar ownership: si se provee profesional_id, debe pertenecer al usuario autenticado
     if (profesional_id) {
       const profRes = await fetch(
-        `${supabaseUrl}/rest/v1/profesionales?id=eq.${encodeURIComponent(profesional_id)}&select=user_id`,
+        `${supabaseUrl}/rest/v1/profesionales?id=eq.${encodeURIComponent(profesional_id)}&select=user_id,plan,plan_vence_at`,
         { headers: sbHeaders }
       )
       const [prof] = await profRes.json().catch(() => [])
       if (!prof || prof.user_id !== userId) {
         return res.status(403).json({ error: 'No tenés permiso para usar este recurso' })
+      }
+      if (tipo === 'plan_profesional_base' && prof.plan === 'destacado') {
+        return res.status(409).json({ error: 'Ya tenés el plan Destacado, que incluye todo lo del Base.' })
       }
     }
 
@@ -81,6 +90,26 @@ export default async function handler(req, res) {
       const [auto] = await autoRes.json().catch(() => [])
       if (!auto || auto.user_id !== userId) return res.status(403).json({ error: 'No tenés permiso para usar este recurso' })
       if (auto.concesionaria_id) return res.status(400).json({ error: 'Las publicaciones de concesionaria no vencen, no hace falta renovarlas' })
+    }
+
+    if (TIPOS_DE_AUTO.includes(tipo)) {
+      if (!auto_id) return res.status(400).json({ error: 'Falta la publicación' })
+      const autoRes = await fetch(
+        `${supabaseUrl}/rest/v1/autos?id=eq.${encodeURIComponent(auto_id)}&select=concesionaria_id,user_id,activo,destacado,urgente,destacado_expira_at,urgente_expira_at`,
+        { headers: sbHeaders }
+      )
+      const [auto] = await autoRes.json().catch(() => [])
+      // Si es de una agencia, tiene que ser la que ya se validó arriba.
+      const propio = auto && (auto.concesionaria_id ? auto.concesionaria_id === concesionaria_id : auto.user_id === userId)
+      if (!propio) return res.status(403).json({ error: 'No tenés permiso para usar este recurso' })
+      if (!auto.activo) return res.status(409).json({ error: 'Esta publicación no se ve en el catálogo. Reactivala antes de promocionarla.' })
+      // Destacado y Urgente no conviven: comprar uno apagaría el otro, que ya está pago.
+      const otro = tipo.startsWith('destacado') ? 'urgente' : tipo.startsWith('urgente') ? 'destacado' : null
+      if (otro && auto[otro] && Date.parse(auto[`${otro}_expira_at`]) > Date.now()) {
+        return res.status(409).json({
+          error: `Esta publicación tiene un ${otro} pago vigente hasta el ${new Date(auto[`${otro}_expira_at`]).toLocaleDateString('es-AR')}. Podés cambiarlo cuando venza.`,
+        })
+      }
     }
 
     const APP_URL = process.env.APP_URL || 'https://fioramarket.store'

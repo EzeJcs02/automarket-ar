@@ -19,11 +19,13 @@ export function setCanonical(path) {
   el.setAttribute('href', `${BASE_URL}${path}`)
 }
 
-export function setPageMeta({ title, description, image, path }) {
+export function setPageMeta({ title, description, image, path, noindex }) {
   const t = title ? `${title} — FIORA MARKET` : 'FIORA MARKET — Vehículos nuevos y usados en Argentina'
   const d = description || 'La plataforma de vehículos del NOA. Autos y motos de concesionarias verificadas de Salta.'
   const img = image || DEFAULT_IMG
   document.title = t
+  setMeta('description', d)
+  setMeta('robots', noindex ? 'noindex' : 'index, follow')
   setMeta('og:title', t)
   setMeta('og:description', d)
   setMeta('og:image', img)

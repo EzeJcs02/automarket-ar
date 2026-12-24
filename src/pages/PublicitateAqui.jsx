@@ -53,7 +53,7 @@ export default function PublicitateAqui() {
       <PageHeader etiqueta="Publicidad para comercios" titulo={<>Tu negocio frente a los que <span>buscan auto en Salta</span></>} aside={
         <div className="pub-datos">
           {stock && <>
-            <div className="pub-dato"><strong>{stock.autos}</strong><span>vehículos publicados hoy</span></div>
+            <div className="pub-dato"><strong>{stock.autos}</strong><span>vehículos publicados</span></div>
             <div className="pub-dato"><strong>{stock.agencias}</strong><span>agencia{stock.agencias !== 1 ? 's' : ''} verificada{stock.agencias !== 1 ? 's' : ''}</span></div>
           </>}
           <div className="pub-dato pub-dato--ancho"><strong>Salta y el NOA</strong><span>Público local que está por comprar, vender o mantener un vehículo.</span></div>

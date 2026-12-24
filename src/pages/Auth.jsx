@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
+import { useModalA11y } from '../lib/useModalA11y'
 
 function Marca() {
   return (
@@ -60,6 +61,8 @@ export function Login() {
   const [resetSent, setResetSent] = useState(false)
   const [resetLoading, setResetLoading] = useState(false)
   const [resetError, setResetError] = useState('')
+  const resetRef = useRef(null)
+  useModalA11y(resetRef, () => setResetMode(false), resetMode)
 
   async function handleReset(e) {
     e.preventDefault()
@@ -132,7 +135,7 @@ export function Login() {
 
       {resetMode && (
         <div className="auth-modal" onClick={e => e.target === e.currentTarget && setResetMode(false)}>
-          <div className="auth-modal__caja" role="dialog" aria-modal="true" aria-labelledby="reset-titulo">
+          <div ref={resetRef} className="auth-modal__caja" role="dialog" aria-modal="true" aria-labelledby="reset-titulo">
             {resetSent ? (
               <>
                 <h2 id="reset-titulo" className="auth-modal__titulo">Revisá tu email</h2>

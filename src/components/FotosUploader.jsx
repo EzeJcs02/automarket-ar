@@ -129,7 +129,7 @@ export default function FotosUploader({ fotos, setFotos, minimo = 0 }) {
           Podés seleccionar varias a la vez{' '}<span className="solo-desktop">o arrastrarlas acá</span>
         </div>
         {faltan > 0 && fotos.length > 0 && (
-          <div style={{ fontSize: '12px', color: 'var(--gold)', marginTop: '6px' }}>{faltan === 1 ? 'Falta 1' : `Faltan ${faltan}`} para el mínimo</div>
+          <div style={{ fontSize: '12px', color: '#7a5a10', marginTop: '6px' }}>{faltan === 1 ? 'Falta 1' : `Faltan ${faltan}`} para el mínimo</div>
         )}
       </label>
 

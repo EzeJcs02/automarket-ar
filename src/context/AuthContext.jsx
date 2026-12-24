@@ -33,12 +33,17 @@ export function AuthProvider({ children }) {
 
     let subscription = null
     try {
-      const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      const { data } = supabase.auth.onAuthStateChange((event, session) => {
         const newUserId = session?.user?.id ?? null
-        setUser(session?.user ?? null)
+        // Al volver a la pestaña Supabase repite SIGNED_IN con otro objeto: si es la misma
+        // persona se conserva el anterior, para no recargar los paneles y pisar lo que se está escribiendo.
+        const mismaSesion = event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED'
+        setUser(prev => (mismaSesion && prev && prev.id === newUserId ? prev : session?.user ?? null))
         if (session?.user) {
           if (lastFetchedUserId === newUserId) return // evita double-fetch en boot
           lastFetchedUserId = newUserId
+          setConcesionaria(null)
+          setProfesional(null)
           setLoading(true)
           fetchConcesionaria(session.user.id, session.user)
         } else {
@@ -62,15 +67,21 @@ export function AuthProvider({ children }) {
     try {
       // Registro diferido: si venía pendiente (confirmación de email), crear el perfil primero.
       if (authUser) await completarRegistro(authUser)
-      const [{ data: concData }, { data: profData }] = await Promise.all([
+      const leer = () => Promise.all([
         supabase.from('concesionarias').select('*').eq('user_id', userId).maybeSingle(),
         supabase.from('profesionales').select('*').eq('user_id', userId).maybeSingle(),
       ])
-      setConcesionaria(concData ?? null)
-      setProfesional(profData ?? null)
-    } catch {
-      setConcesionaria(null)
-      setProfesional(null)
+      let [conc, prof] = await leer()
+      if (conc.error || prof.error) {
+        await new Promise(r => setTimeout(r, 1500))
+        ;[conc, prof] = await leer()
+      }
+      // Con un error de red no se sabe el rol: se deja el que había en vez de tratarlo como particular.
+      if (conc.error || prof.error) throw conc.error || prof.error
+      setConcesionaria(conc.data ?? null)
+      setProfesional(prof.data ?? null)
+    } catch (err) {
+      console.error('No se pudo leer el perfil:', err)
     } finally {
       setLoading(false)
     }
@@ -92,6 +103,8 @@ export function AuthProvider({ children }) {
       options: { data: { ...extraMeta, registro_pendiente: pendiente } },
     })
     if (error) return { error }
+    // Con el email ya registrado Supabase no avisa: devuelve un usuario sin identidades y no manda nada.
+    if (data.user?.identities?.length === 0) return { error: { message: 'User already registered' } }
     if (data.session && data.user) await completarRegistro(data.user)
     return { error: null, needsConfirmation: !data.session }
   }
@@ -134,6 +147,8 @@ export function AuthProvider({ children }) {
     if (error) {
       console.error('signOut failed:', error)
       // Fallback: limpiar estado local aunque el server falle
+      // (scope local: borra la sesión guardada en este equipo, si no volvía al recargar)
+      await supabase.auth.signOut({ scope: 'local' })
       setUser(null)
       setConcesionaria(null)
       setProfesional(null)

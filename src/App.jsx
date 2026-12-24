@@ -1,7 +1,7 @@
 import Footer from './components/Footer'
 import CookieBanner from './components/CookieBanner'
 import { Analytics } from '@vercel/analytics/react'
-import { BrowserRouter, Routes, Route, useNavigate, useLocation } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useNavigate, useNavigationType, useLocation } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import { ComparadorProvider, useComparador } from './context/ComparadorContext'
 import { ToastProvider } from './context/ToastContext'
@@ -55,7 +55,13 @@ const TITULOS = {
 }
 
 function TituloDePagina() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
+  const tipo = useNavigationType()
+  // Cada página nueva arranca arriba; al volver atrás (POP) el navegador recupera la posición.
+  useEffect(() => {
+    if (tipo !== 'POP' && !hash) window.scrollTo(0, 0)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname])
   useEffect(() => {
     if (TITULOS[pathname]) setPageMeta({ title: TITULOS[pathname], path: pathname })
   }, [pathname])
@@ -87,7 +93,7 @@ function ComparadorBar() {
   const location = useLocation()
   if (lista.length === 0 || location.pathname === '/comparador') return null
   return (
-    <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, background: 'var(--black)', borderTop: '1px solid var(--accent)', boxShadow: '0 -8px 24px rgba(0,0,0,.08)', zIndex: 500, padding: '12px 2rem', display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+    <div className="comparador-barra" style={{ position: 'fixed', bottom: 0, left: 0, right: 0, background: 'var(--black)', borderTop: '1px solid var(--accent)', boxShadow: '0 -8px 24px rgba(0,0,0,.08)', zIndex: 500, padding: '12px 2rem', display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
       <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent)', flexShrink: 0 }}>
         Comparador · {lista.length}/3
       </div>
@@ -136,7 +142,7 @@ export default function App() {
             <>
               <Navbar />
               <div style={{ minHeight: 'calc(100vh - 58px)', display: 'flex', flexDirection: 'column' }}>
-              <div style={{ flex: 1 }}>
+              <main style={{ flex: 1 }}>
               <Suspense fallback={<PageLoader />}>
               <Routes>
                 <Route path="/" element={<Home />} />
@@ -158,7 +164,7 @@ export default function App() {
                 <Route path="*" element={<NotFound />} />
               </Routes>
               </Suspense>
-              </div>
+              </main>
               <Footer />
               </div>
               <ComparadorBar />

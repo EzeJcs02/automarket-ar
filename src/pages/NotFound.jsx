@@ -4,13 +4,13 @@ import PageHeader from '../components/PageHeader'
 import { setPageMeta } from '../lib/seo'
 
 const DESTINOS = [
-  ['/catalogo', 'Catálogo', 'Autos y motos publicados hoy, con filtros por precio, marca y año.'],
+  ['/catalogo', 'Catálogo', 'Autos y motos publicados, con filtros por precio, marca y año.'],
   ['/concesionarias', 'Concesionarias', 'Las agencias verificadas de Salta y todo su stock.'],
   ['/planes', 'Planes', 'Publicá gratis y mirá los extras para que se vea más.'],
 ]
 
 export default function NotFound() {
-  useEffect(() => { setPageMeta({ title: 'Página no encontrada' }) }, [])
+  useEffect(() => { setPageMeta({ title: 'Página no encontrada', noindex: true }) }, [])
 
   return (
     <div className="page-wrapper">

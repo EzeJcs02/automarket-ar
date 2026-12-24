@@ -94,7 +94,7 @@ export default function Footer() {
               style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', letterSpacing: '.05em' }}>
               Defensa del Consumidor
             </a>
-            <a href="https://www.instagram.com/fiora.market/" target="_blank" rel="noopener noreferrer"
+            <a href="https://www.instagram.com/fiora.market/" aria-label="Instagram de FIORA MARKET" target="_blank" rel="noopener noreferrer"
               style={{ color: 'var(--gray4)', transition: 'color .2s', display: 'flex', alignItems: 'center' }}
               onMouseEnter={e => e.currentTarget.style.color = 'var(--white)'}
               onMouseLeave={e => e.currentTarget.style.color = 'var(--gray4)'}>

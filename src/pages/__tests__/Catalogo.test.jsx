@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, waitFor, cleanup } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { Link, MemoryRouter, useLocation } from 'react-router-dom'
 
 // Registro de cada query final contra la tabla `autos` (se llena cuando el
 // código bajo test llama a .range(), que es como Catalogo.jsx cierra la query).
@@ -94,5 +94,48 @@ describe('Catalogo — ciudad desde la URL', () => {
 
     expect(autosCalls[0].filtros).toContainEqual(['ilike', 'concesionarias.ciudad', '%Salta%'])
     expect(screen.getByLabelText('Ciudad o localidad')).toHaveValue('Salta')
+  })
+})
+
+describe('Catalogo — la búsqueda vive en la URL', () => {
+  beforeEach(() => {
+    autosCalls.length = 0
+  })
+
+  const Url = () => <output data-testid="url">{useLocation().search}</output>
+  function renderConMenu(url) {
+    return render(
+      <MemoryRouter initialEntries={[url]}>
+        <Link to="/catalogo?q=Toyota">buscar Toyota en el menú</Link>
+        <Url />
+        <Catalogo />
+      </MemoryRouter>
+    )
+  }
+  const ultima = () => autosCalls[autosCalls.length - 1]
+
+  it('escribe los filtros en la URL y los recuerda para "Volver al catálogo"', async () => {
+    const user = userEvent.setup()
+    renderConMenu('/catalogo')
+    await user.click(screen.getByRole('button', { name: 'Nuevo' }))
+    await waitFor(() => expect(screen.getByTestId('url')).toHaveTextContent('?tipo=nuevo'))
+    expect(sessionStorage.getItem('catalogo')).toBe('?tipo=nuevo')
+  })
+
+  it('al volver recupera filtros, orden y página', async () => {
+    renderConMenu('/catalogo?tipo=usado&orden=precio_asc&pagina=2')
+    await waitFor(() => expect(autosCalls.length).toBeGreaterThan(0))
+    expect(autosCalls[0].filtros).toContainEqual(['eq', 'tipo', 'usado'])
+    expect(autosCalls[0].from).toBe(24)
+    expect(screen.getByLabelText('Ordenar resultados')).toHaveValue('precio_asc')
+  })
+
+  it('buscar desde el menú estando en el catálogo cambia los resultados', async () => {
+    const user = userEvent.setup()
+    renderConMenu('/catalogo?tipo=nuevo')
+    await user.click(screen.getByText('buscar Toyota en el menú'))
+    await waitFor(() => expect(ultima().filtros).toContainEqual(['or', 'marca.ilike.%Toyota%,modelo.ilike.%Toyota%']))
+    expect(ultima().filtros).not.toContainEqual(['eq', 'tipo', 'nuevo'])
+    expect(screen.getByTestId('url')).toHaveTextContent('?q=Toyota')
   })
 })

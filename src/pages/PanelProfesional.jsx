@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { PanelSkeleton } from '../components/Estados'
+import { ErrorState, PanelSkeleton } from '../components/Estados'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import PageHeader from '../components/PageHeader'
@@ -27,7 +27,7 @@ async function pagarConMP(tipo, { profesional_id, user_id, user_email } = {}, on
     })
     const data = await res.json()
     if (data.init_point) window.location.href = data.init_point
-    else onError('Error al iniciar el pago. Intentá nuevamente.')
+    else onError((res.status < 500 && data.error) || 'Error al iniciar el pago. Intentá nuevamente.')
   } catch {
     onError('Error de conexión. Intentá nuevamente.')
   }
@@ -40,6 +40,7 @@ export default function PanelProfesional() {
   const { toast } = useToast()
   const [perfil, setPerfil] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [cargaError, setCargaError] = useState(false)
   const [guardando, setGuardando] = useState(false)
   const [editando, setEditando] = useState(false)
   const [form, setForm] = useState({})
@@ -47,7 +48,9 @@ export default function PanelProfesional() {
   const mpStatus = searchParams.get('mp')
 
   async function cargarPerfil() {
-    const { data } = await supabase.from('profesionales').select('*').eq('user_id', user.id).maybeSingle()
+    const { data, error } = await supabase.from('profesionales').select('*').eq('user_id', user.id).maybeSingle()
+    if (error) { setCargaError(true); setLoading(false); return }
+    setCargaError(false)
     if (!data) { navigate('/registro'); return }
     setPerfil(data)
     setForm({
@@ -102,6 +105,12 @@ export default function PanelProfesional() {
   if (authLoading || loading) return (
     <div className="page-wrapper cat-contenedor pagina-cuerpo" style={{ paddingTop: 'calc(58px + 2.5rem)' }}>
       <PanelSkeleton stats={2} filas={4} />
+    </div>
+  )
+
+  if (cargaError) return (
+    <div className="page-wrapper cat-contenedor pagina-cuerpo" style={{ paddingTop: 'calc(58px + 2.5rem)' }}>
+      <ErrorState texto="No pudimos cargar tu perfil. Revisá tu conexión." onRetry={() => { setLoading(true); cargarPerfil() }} />
     </div>
   )
 

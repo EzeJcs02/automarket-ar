@@ -6,6 +6,7 @@ import PageHeader from '../components/PageHeader'
 export default function Arrepentimiento() {
   const [form, setForm] = useState({ nombre: '', email: '', telefono: '', nro_operacion: '', motivo: '', fecha_operacion: '', monto_pagado: '' })
   const [enviado, setEnviado] = useState(false)
+  const [sinComprobante, setSinComprobante] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState('')
 
@@ -28,6 +29,8 @@ export default function Arrepentimiento() {
         body: JSON.stringify(form),
       })
       if (!res.ok) throw new Error('Error al procesar la solicitud')
+      const data = await res.json().catch(() => ({}))
+      setSinComprobante(!!data.warning)
       setEnviado(true)
     } catch {
       setError('No se pudo enviar la solicitud. Intentá nuevamente o escribinos a contacto@fioramarket.store')
@@ -46,8 +49,10 @@ export default function Arrepentimiento() {
             <div className="auth-ok"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#15803d" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg></div>
             <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '22px', marginBottom: '.75rem' }}>Solicitud registrada</h2>
             <p style={{ color: 'var(--gray4)', lineHeight: 1.7 }}>
-              Hemos registrado tu solicitud y te enviamos un comprobante a{' '}
-              <strong style={{ color: 'var(--white)' }}>{form.email}</strong>.{' '}
+              {sinComprobante
+                ? <>Hemos registrado tu solicitud, pero no pudimos enviarte el comprobante por email. Guardá una captura de esta pantalla.{' '}</>
+                : <>Hemos registrado tu solicitud y te enviamos un comprobante a{' '}
+                  <strong style={{ color: 'var(--white)' }}>{form.email}</strong>.{' '}</>}
               Procesaremos tu pedido en un plazo máximo de{' '}
               <strong style={{ color: 'var(--white)' }}>10 días hábiles</strong>{' '}
               conforme a la{' '}

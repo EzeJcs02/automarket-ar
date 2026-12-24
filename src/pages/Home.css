@@ -7,7 +7,9 @@
 .portada h1 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(36px, 4.6vw, 62px); line-height: 1; letter-spacing: -.035em; text-wrap: balance; }
 .portada__texto p { margin: 20px 0 0; font-size: 18px; line-height: 1.5; color: var(--cab-suave); max-width: 460px; }
 .portada__auto { display: block; border-radius: 16px; overflow: hidden; background: #fff; color: #141414; }
-.portada__auto--cargando { aspect-ratio: 16 / 11; background: rgba(0, 0, 0, .18); }
+/* Mismo alto que la tarjeta real (foto 16:9 + ficha de 72px), para que nada salte al cargar. */
+.portada__auto--cargando { padding-bottom: 72px; background: rgba(255, 255, 255, .08); }
+.portada__auto--cargando::before { content: ''; display: block; aspect-ratio: 16 / 9; }
 .portada__auto img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
 .portada__ficha { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 20px 16px; }
 .portada__ficha > span { min-width: 0; }

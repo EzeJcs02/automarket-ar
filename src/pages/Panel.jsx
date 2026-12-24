@@ -22,7 +22,7 @@ async function pagarConMP(tipo, { auto_id = null, concesionaria_id = null, user_
     })
     const data = await res.json()
     if (data.init_point) window.location.href = data.init_point
-    else onError('Error al iniciar el pago. Intentá nuevamente.')
+    else onError((res.status < 500 && data.error) || 'Error al iniciar el pago. Intentá nuevamente.')
   } catch {
     onError('Error de conexión. Intentá nuevamente.')
   }
@@ -53,6 +53,7 @@ export default function Panel() {
   const [pagos, setPagos] = useState([])
   const [loading, setLoading] = useState(true)
   const [cargaError, setCargaError] = useState(false)
+  const [altas, setAltas] = useState(0) // cambia la key del formulario para vaciarlo después de publicar
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
@@ -199,7 +200,7 @@ export default function Panel() {
             {tab === 'dashboard' && <Dashboard autos={autos} consultas={consultas} pagos={pagos} concesionaria={concesionaria} setTab={setTab} />}
             {tab === 'mis-autos' && <MisAutos autos={autos} reload={loadData} setTab={setTab} concesionaria={concesionaria} />}
             <div style={{ display: tab === 'nuevo-auto' ? 'block' : 'none' }}>
-              <NuevoAuto concesionaria={concesionaria} autos={autos} onSuccess={() => { loadData(); setTab('mis-autos') }} />
+              <NuevoAuto key={altas} concesionaria={concesionaria} autos={autos} onSuccess={() => { loadData(); setTab('mis-autos'); setAltas(n => n + 1) }} />
             </div>
             {tab === 'consultas' && <Consultas consultas={consultas} reload={loadData} />}
             {tab === 'pagos' && <MisPagos pagos={pagos} />}
@@ -241,6 +242,12 @@ function Dashboard({ autos, consultas, concesionaria }) {
                 <div style={{ fontSize: '12px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>Email</div>
                 <div style={{ fontSize: '14px', color: 'var(--accent)' }}>{consultaDetalle.email_comprador}</div>
               </div>
+              {consultaDetalle.telefono_comprador && (
+                <div style={{ background: 'var(--fondo)', borderRadius: 'var(--radius)', padding: '1rem' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>Teléfono</div>
+                  <a href={`tel:${consultaDetalle.telefono_comprador.replace(/[^\d+]/g, '')}`} style={{ fontSize: '14px', color: 'var(--accent)' }}>{consultaDetalle.telefono_comprador}</a>
+                </div>
+              )}
             </div>
             <div style={{ background: 'var(--fondo)', borderRadius: 'var(--radius)', padding: '1.25rem', marginBottom: '2rem' }}>
               <div style={{ fontSize: '12px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '8px' }}>Mensaje</div>
@@ -388,6 +395,7 @@ function MisAutos({ autos, reload, setTab, concesionaria }) {
   const confirmar = useConfirm()
   const pay = (tipo, opts) => pagarConMP(tipo, opts, msg => toast(msg, 'error'))
   async function comprar(tipo, auto, titulo, texto) {
+    if (!auto.activo) { toast('Esta publicación no se ve en el catálogo. Reactivala antes de promocionarla.', 'warning'); return }
     if (await confirmar({ titulo, texto, confirmar: 'Ir a pagar' })) {
       pay(tipo, { auto_id: auto.id, concesionaria_id: concesionaria?.id, user_id: user?.id, user_email: user?.email })
     }
@@ -475,6 +483,8 @@ function MisAutos({ autos, reload, setTab, concesionaria }) {
     setEditFotos(fotosDesdeUrls(auto.fotos))
   }
   async function guardarEdicion() {
+    if (!editForm.marca?.trim() || !editForm.modelo?.trim() || !parseInt(editForm.anio)) { toast('Completá marca, modelo y año.', 'warning'); return }
+    if (editFotos.length === 0) { toast('Dejá al menos una foto.', 'warning'); return }
     setSaving(true)
     try {
       let fotoUrls
@@ -484,7 +494,12 @@ function MisAutos({ autos, reload, setTab, concesionaria }) {
         toast(err.message, 'error')
         return
       }
-      const { error } = await supabase.from('autos').update({ ...editForm, anio: parseInt(editForm.anio), kilometraje: parseInt(editForm.kilometraje) || 0, fotos: fotoUrls }).eq('id', editando)
+      const { error } = await supabase.from('autos').update({
+        ...editForm, anio: parseInt(editForm.anio), kilometraje: parseInt(editForm.kilometraje) || 0,
+        // La base rechaza '' en columnas numéricas.
+        precio_ars: editForm.precio_ars || null, precio_usd: editForm.precio_usd || null, categoria: editForm.categoria || null,
+        fotos: fotoUrls,
+      }).eq('id', editando)
       if (error) { toast('No se pudieron guardar los cambios. Probá de nuevo.', 'error'); return }
       setEditando(null)
       reload()
@@ -584,7 +599,7 @@ function MisAutos({ autos, reload, setTab, concesionaria }) {
                         <svg width="11" height="11" viewBox="0 0 24 24" fill={a.urgente ? 'var(--accent)' : 'none'} stroke="currentColor" strokeWidth="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
                         Urgente
                       </button>
-                      <button onClick={() => comprar('subir_tope', a, 'Subir al tope · $10.000', `${a.marca} ${a.modelo} vuelve al primer lugar del catálogo.`)}
+                      <button onClick={() => comprar('subir_tope', a, 'Subir al tope · $10.000', `${a.marca} ${a.modelo} vuelve a aparecer como recién publicado, después de los urgentes y destacados.`)}
                         title="Subir al tope del catálogo — $10.000"
                         style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '5px 11px', borderRadius: '6px', fontSize: '12px', fontWeight: 700, border: '1px solid rgba(255,255,255,0.1)', cursor: 'pointer', transition: 'all .15s', background: 'rgba(0,0,0,0.02)', color: 'var(--gray4)', letterSpacing: '.03em' }}>
                         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
@@ -763,6 +778,12 @@ function Consultas({ consultas, reload }) {
                 <div style={{ fontSize: '12px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>Email</div>
                 <div style={{ fontSize: '14px', color: 'var(--accent)' }}>{detalle.email_comprador}</div>
               </div>
+              {detalle.telefono_comprador && (
+                <div style={{ background: 'var(--fondo)', borderRadius: 'var(--radius)', padding: '1rem' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>Teléfono</div>
+                  <a href={`tel:${detalle.telefono_comprador.replace(/[^\d+]/g, '')}`} style={{ fontSize: '14px', color: 'var(--accent)' }}>{detalle.telefono_comprador}</a>
+                </div>
+              )}
             </div>
             <div style={{ background: 'var(--fondo)', borderRadius: 'var(--radius)', padding: '1.25rem', marginBottom: '2rem' }}>
               <div style={{ fontSize: '12px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '8px' }}>Mensaje</div>
@@ -792,12 +813,13 @@ function Consultas({ consultas, reload }) {
         {consultas.length > 0 && (
           <button className="btn-secondary" style={{ padding: '8px 18px', fontSize: '12px' }}
             onClick={() => {
-              const header = 'Fecha,Vehículo,Nombre,Email,Mensaje,Leída'
+              const header = 'Fecha,Vehículo,Nombre,Email,Teléfono,Mensaje,Leída'
               const rows = consultas.map(c => [
                 new Date(c.created_at).toLocaleDateString('es-AR'),
                 `"${c.autos?.marca || ''} ${c.autos?.modelo || ''}"`,
                 `"${c.nombre_comprador || ''}"`,
                 c.email_comprador || '',
+                `"${c.telefono_comprador || ''}"`,
                 `"${(c.mensaje || '').replace(/"/g, '""')}"`,
                 c.leido ? 'Sí' : 'No'
               ].join(','))
@@ -834,7 +856,7 @@ function Consultas({ consultas, reload }) {
                   <td style={{ padding: '16px 20px', color: 'var(--gray4)', fontSize: '13px' }}>{c.nombre_comprador}</td>
                   <td style={{ padding: '16px 20px', color: 'var(--gray5)', fontSize: '13px', maxWidth: '220px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.mensaje}</td>
                   <td style={{ padding: '16px 20px', color: 'var(--gray5)', fontSize: '12px', fontFamily: 'var(--font-mono)', whiteSpace: 'nowrap' }}>{new Date(c.created_at).toLocaleDateString('es-AR')}</td>
-                  <td style={{ padding: '16px 20px' }}><span style={{ fontSize: '12px', color: 'var(--accent)', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>Ver →</span></td>
+                  <td style={{ padding: '16px 20px' }}><button type="button" style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer', fontSize: '12px', color: 'var(--accent)', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>Ver →</button></td>
                 </tr>
               ))}
             </tbody>
@@ -859,14 +881,24 @@ function Perfil({ concesionaria, onSave }) {
   })
   const [loading, setLoading] = useState(false)
   const [ok, setOk] = useState(false)
+  const [cambios, setCambios] = useState({})
+  const { toast } = useToast()
 
-  function setF(k, v) { setForm(p => ({ ...p, [k]: v })) }
+  function setF(k, v) {
+    setForm(p => ({ ...p, [k]: v }))
+    setCambios(p => ({ ...p, [k]: v }))
+  }
 
   async function handleSave(e) {
     e.preventDefault()
     setLoading(true)
-    await supabase.from('concesionarias').update(form).eq('id', concesionaria.id)
+    // Solo lo que se tocó: el logo y la portada también se editan desde el perfil público.
+    const { error } = Object.keys(cambios).length
+      ? await supabase.from('concesionarias').update(cambios).eq('id', concesionaria.id)
+      : { error: null }
     setLoading(false)
+    if (error) { toast('No se pudo guardar el perfil. Probá de nuevo.', 'error'); return }
+    setCambios({})
     setOk(true)
     setTimeout(() => setOk(false), 3000)
     onSave()

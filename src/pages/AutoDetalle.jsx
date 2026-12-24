@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { linkWhatsapp } from '../lib/whatsapp'
@@ -6,17 +6,26 @@ import { DetalleSkeleton, EmptyState } from '../components/Estados'
 import { useAuth } from '../context/AuthContext'
 import { useComparador } from '../context/ComparadorContext'
 import CarCard from '../components/CarCard'
-import { setMeta, setCanonical, resetMeta } from '../lib/seo'
+import { setMeta, setCanonical, setPageMeta, resetMeta } from '../lib/seo'
+import { fotoProps } from '../lib/imagen'
+import { useModalA11y } from '../lib/useModalA11y'
 import { getDolarBlue } from '../lib/dolarBlue'
 
+// La key reinicia todo (foto elegida, consulta enviada) al pasar de un auto a otro similar.
 export default function AutoDetalle() {
   const { id } = useParams()
+  return <Detalle key={id} id={id} />
+}
+
+function Detalle({ id }) {
   const navigate = useNavigate()
   const { user, concesionaria, isAdmin } = useAuth()
   const [auto, setAuto] = useState(null)
   const [loading, setLoading] = useState(true)
   const [fotoIdx, setFotoIdx] = useState(0)
   const [zoom, setZoom] = useState(false)
+  const zoomRef = useRef(null)
+  useModalA11y(zoomRef, () => setZoom(false), zoom)
   const [consulta, setConsulta] = useState({ nombre: '', email: '', telefono: '', mensaje: '' })
   const [enviando, setEnviando] = useState(false)
   const [enviado, setEnviado] = useState(false)
@@ -48,6 +57,7 @@ export default function AutoDetalle() {
       if (error) {
         if (error.code === 'PGRST116') {
           setAuto(null)
+          setPageMeta({ title: 'Vehículo no encontrado', path: `/auto/${id}`, noindex: true })
         } else {
           setFetchError('No pudimos cargar este vehículo. Revisá tu conexión e intentá de nuevo.')
         }
@@ -62,6 +72,8 @@ export default function AutoDetalle() {
         const img = data.fotos?.[0] || 'https://fioramarket.store/og-image.jpg'
         const url = `https://fioramarket.store/auto/${data.id}`
         document.title = title
+        setMeta('description', desc)
+        setMeta('robots', 'index, follow')
         setMeta('og:type', 'product')
         setMeta('og:title', title)
         setMeta('og:description', desc)
@@ -87,10 +99,10 @@ export default function AutoDetalle() {
           description: data.descripcion || '',
           image: data.fotos?.[0] || '',
           url,
-          offers: Number(data.precio_ars) > 0 ? {
+          offers: Number(data.precio_ars || data.precio_usd) > 0 ? {
             '@type': 'Offer',
-            price: data.precio_ars,
-            priceCurrency: 'ARS',
+            price: data.precio_ars || data.precio_usd,
+            priceCurrency: data.precio_ars ? 'ARS' : 'USD',
             availability: 'https://schema.org/InStock',
             seller: data.concesionarias ? { '@type': 'AutoDealer', name: data.concesionarias.nombre, address: data.concesionarias.ciudad } : undefined,
           } : undefined,
@@ -110,14 +122,16 @@ export default function AutoDetalle() {
 
     loadAuto()
     // Dedupe: 1 vista por auto por sesión del navegador
+    // (sin .then() supabase-js arma el pedido pero nunca lo manda)
+    const sumarVista = () => supabase.rpc('incrementar_vistas', { auto_id: id }).then(({ error }) => { if (error) console.error('No se pudo contar la vista:', error.message) })
     try {
       const key = `viewed:${id}`
       if (!sessionStorage.getItem(key)) {
         sessionStorage.setItem(key, '1')
-        supabase.rpc('incrementar_vistas', { auto_id: id })
+        sumarVista()
       }
     } catch {
-      supabase.rpc('incrementar_vistas', { auto_id: id })
+      sumarVista()
     }
     return () => {
       mounted = false
@@ -214,13 +228,15 @@ export default function AutoDetalle() {
     <div className="page-wrapper">
       {/* ZOOM MODAL */}
       {zoom && (
-        <div className="zona-oscura" onClick={() => setZoom(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.92)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'zoom-out' }}>
+        <div ref={zoomRef} role="dialog" aria-modal="true" aria-label="Foto ampliada" className="zona-oscura" onClick={() => setZoom(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.92)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'zoom-out' }}>
           <img src={fotos[fotoIdx]} alt={auto.modelo} style={{ maxWidth: '90vw', maxHeight: '90vh', objectFit: 'contain', borderRadius: 'var(--radius-lg)' }} />
-          <div style={{ position: 'absolute', top: '2rem', right: '2rem', color: 'var(--white)', fontSize: '28px', cursor: 'pointer', background: 'rgba(255,255,255,.1)', width: '44px', height: '44px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>✕</div>
+          <button type="button" aria-label="Cerrar" style={{ position: 'absolute', top: '2rem', right: '2rem', color: 'var(--white)', fontSize: '24px', cursor: 'pointer', background: 'rgba(255,255,255,.1)', border: 0, padding: 0, width: '44px', height: '44px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>✕</button>
           {fotos.length > 1 && (
-            <div style={{ position: 'absolute', bottom: '2rem', display: 'flex', gap: '8px' }}>
+            <div style={{ position: 'absolute', bottom: '1.5rem', display: 'flex' }}>
               {fotos.map((_, i) => (
-                <div key={i} onClick={e => { e.stopPropagation(); setFotoIdx(i) }} style={{ width: '8px', height: '8px', borderRadius: '50%', background: i === fotoIdx ? 'var(--white)' : 'rgba(255,255,255,.3)', cursor: 'pointer', transition: 'background .2s' }} />
+                <button type="button" key={i} aria-label={`Ver foto ${i + 1}`} aria-pressed={i === fotoIdx} onClick={e => { e.stopPropagation(); setFotoIdx(i) }} style={{ width: '26px', height: '32px', padding: 0, border: 0, background: 'none', cursor: 'pointer', display: 'grid', placeItems: 'center' }}>
+                  <span style={{ width: '9px', height: '9px', borderRadius: '50%', background: i === fotoIdx ? 'var(--white)' : 'rgba(255,255,255,.35)', transition: 'background .2s' }} />
+                </button>
               ))}
             </div>
           )}
@@ -228,7 +244,7 @@ export default function AutoDetalle() {
       )}
 
       <div className="cat-contenedor ad-volver">
-        <button onClick={() => navigate('/catalogo')} className="ad-volver__btn">← Volver al catálogo</button>
+        <button onClick={() => navigate(`/catalogo${sessionStorage.getItem('catalogo') || ''}`)} className="ad-volver__btn">← Volver al catálogo</button>
       </div>
 
       <div className="autodetalle-layout">
@@ -243,7 +259,7 @@ export default function AutoDetalle() {
             aria-label={fotos.length > 0 ? 'Ampliar foto' : undefined}
             style={{ width: '100%', height: 'clamp(200px, 45vw, 450px)', background: 'linear-gradient(135deg, var(--gray2), var(--gray1))', borderRadius: 'var(--radius-lg)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem', overflow: 'hidden', cursor: fotos.length > 0 ? 'zoom-in' : 'default', position: 'relative' }}>
             {fotos.length > 0
-              ? <img src={fotos[fotoIdx]} alt={auto.modelo} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              ? <img {...fotoProps(fotos[fotoIdx], 1280)} fetchPriority="high" alt={auto.modelo} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
               : <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="var(--gray3)" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" opacity=".2"><path d="M5 17H3a2 2 0 01-2-2v-4l2.5-6h13L19 11v4a2 2 0 01-2 2h-2"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="17.5" r="2.5"/></svg></div>
             }
             {fotos.length > 0 && (
@@ -266,7 +282,7 @@ export default function AutoDetalle() {
                   style={{ width: '90px', height: '65px', flexShrink: 0, borderRadius: 'var(--radius)', overflow: 'hidden', border: `2px solid ${i === fotoIdx ? 'var(--accent)' : 'transparent'}`, cursor: 'pointer', opacity: i === fotoIdx ? 1 : 0.6, transition: 'all .2s' }}
                   onMouseEnter={e => e.currentTarget.style.opacity = 1}
                   onMouseLeave={e => e.currentTarget.style.opacity = i === fotoIdx ? 1 : 0.6}>
-                  <img src={f} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  <img {...fotoProps(f, 160)} loading="lazy" fetchPriority="low" alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 </div>
               ))}
             </div>
@@ -426,7 +442,7 @@ export default function AutoDetalle() {
                   <div style={{ fontSize: '13px', color: 'var(--gray4)' }}>{cuotasMeses} cuotas de</div>
                   <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '20px', color: 'var(--white)' }}>{cuotaDisplay}</div>
                 </div>
-                <div style={{ fontSize: '12px', color: '#8a8782', marginTop: '6px' }}>Estimación orientativa. Consultá con tu banco o financiera.</div>
+                <div style={{ fontSize: '12px', color: 'var(--gray4)', marginTop: '6px' }}>Estimación orientativa. Consultá con tu banco o financiera.</div>
               </div>
             )
           })()}
@@ -466,12 +482,12 @@ export default function AutoDetalle() {
                     <div className="form-field">
                       <label>Nombre *</label>
                       <input aria-label="Nombre" type="text" placeholder="Ej: Juan Pérez" value={consulta.nombre} onChange={e => { setConsulta(p => ({ ...p, nombre: e.target.value })); setErroresConsulta(p => ({ ...p, nombre: '' })) }} style={erroresConsulta.nombre ? { borderColor: '#dc2626' } : {}} />
-                      {erroresConsulta.nombre && <div style={{ color: '#dc2626', fontSize: '12px', marginTop: '4px' }}>⚠ {erroresConsulta.nombre}</div>}
+                      {erroresConsulta.nombre && <div role="alert" style={{ color: '#dc2626', fontSize: '12px', marginTop: '4px' }}>⚠ {erroresConsulta.nombre}</div>}
                     </div>
                     <div className="form-field">
                       <label>Email *</label>
                       <input aria-label="Email" type="email" placeholder="tu@email.com" value={consulta.email} onChange={e => { setConsulta(p => ({ ...p, email: e.target.value })); setErroresConsulta(p => ({ ...p, email: '' })) }} style={erroresConsulta.email ? { borderColor: '#dc2626' } : {}} />
-                      {erroresConsulta.email && <div style={{ color: '#dc2626', fontSize: '12px', marginTop: '4px' }}>⚠ {erroresConsulta.email}</div>}
+                      {erroresConsulta.email && <div role="alert" style={{ color: '#dc2626', fontSize: '12px', marginTop: '4px' }}>⚠ {erroresConsulta.email}</div>}
                     </div>
                   </div>
                   <div className="form-field">
@@ -481,13 +497,13 @@ export default function AutoDetalle() {
                   <div className="form-field">
                     <label>Mensaje *</label>
                     <textarea aria-label="Mensaje" placeholder="Hola, me interesa este vehículo..." value={consulta.mensaje} onChange={e => { setConsulta(p => ({ ...p, mensaje: e.target.value })); setErroresConsulta(p => ({ ...p, mensaje: '' })) }} style={{ minHeight: '100px', ...(erroresConsulta.mensaje ? { borderColor: '#dc2626' } : {}) }} />
-                    {erroresConsulta.mensaje && <div style={{ color: '#dc2626', fontSize: '12px', marginTop: '4px' }}>⚠ {erroresConsulta.mensaje}</div>}
+                    {erroresConsulta.mensaje && <div role="alert" style={{ color: '#dc2626', fontSize: '12px', marginTop: '4px' }}>⚠ {erroresConsulta.mensaje}</div>}
                   </div>
                   <button className="pill-btn pill-btn--negro" onClick={enviarConsulta} disabled={enviando} style={{ marginTop: '0.5rem' }}>
                     {enviando ? 'Enviando...' : 'Enviar consulta'}
                   </button>
                   {errorConsulta && (
-                    <div style={{ color: '#dc2626', fontSize: '13px', marginTop: '8px' }}>⚠ {errorConsulta}</div>
+                    <div role="alert" style={{ color: '#dc2626', fontSize: '13px', marginTop: '8px' }}>⚠ {errorConsulta}</div>
                   )}
                 </>
             }

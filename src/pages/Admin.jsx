@@ -586,6 +586,12 @@ export default function Admin() {
                           <div style={{ fontSize: '12px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>Email</div>
                           <div style={{ fontSize: '13px', color: 'var(--accent)' }}>{consultaDetalle.email_comprador}</div>
                         </div>
+                        {consultaDetalle.telefono_comprador && (
+                          <div style={{ background: 'var(--fondo)', borderRadius: 'var(--radius)', padding: '1rem' }}>
+                            <div style={{ fontSize: '12px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>Teléfono</div>
+                            <a href={`tel:${consultaDetalle.telefono_comprador.replace(/[^\d+]/g, '')}`} style={{ fontSize: '13px', color: 'var(--accent)' }}>{consultaDetalle.telefono_comprador}</a>
+                          </div>
+                        )}
                       </div>
                       <div style={{ background: 'var(--fondo)', borderRadius: 'var(--radius)', padding: '1rem', marginBottom: '1.5rem' }}>
                         <div style={{ fontSize: '12px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '8px' }}>Mensaje</div>
@@ -643,11 +649,11 @@ export default function Admin() {
                 const c = concByUser[u.id]
                 if (c) return c.aprobada
                   ? <span style={{ color: '#15803d', fontWeight: 600 }}>Agencia</span>
-                  : <span style={{ color: 'var(--gold)', fontWeight: 600 }}>Agencia <span style={{ fontWeight: 400, fontSize: '12px' }}>(pendiente)</span></span>
+                  : <span style={{ color: '#7a5a10', fontWeight: 600 }}>Agencia <span style={{ fontWeight: 400, fontSize: '12px' }}>(pendiente)</span></span>
                 const p = profByUser[u.id]
                 if (p) return p.aprobado
                   ? <span style={{ color: '#2563eb', fontWeight: 600 }}>Profesional</span>
-                  : <span style={{ color: 'var(--gold)', fontWeight: 600 }}>Profesional <span style={{ fontWeight: 400, fontSize: '12px' }}>(pendiente)</span></span>
+                  : <span style={{ color: '#7a5a10', fontWeight: 600 }}>Profesional <span style={{ fontWeight: 400, fontSize: '12px' }}>(pendiente)</span></span>
                 return <span style={{ color: 'var(--gray4)' }}>Particular</span>
               }
               return (

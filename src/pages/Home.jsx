@@ -8,6 +8,7 @@ import './Home.css'
 import CarCardSkeleton from '../components/CarCardSkeleton'
 import { ErrorState, Skeleton } from '../components/Estados'
 import { setPageMeta } from '../lib/seo'
+import { fotoProps } from '../lib/imagen'
 import { GuiaBoton } from '../components/GuiaModal'
 import SiluetaTipo from '../components/SiluetaTipo'
 import { GRUPOS, NOMBRE_GRUPO } from '../lib/tipos'
@@ -137,10 +138,10 @@ export default function Home() {
         </section>
       )}
 
-      {/* RECIÉN PUBLICADOS */}
+      {/* ÚLTIMOS PUBLICADOS */}
       <section className="home-section" aria-labelledby="home-recientes">
         <div className="home-section__cabecera">
-          <h2 id="home-recientes" className="home-titulo">Recién publicados</h2>
+          <h2 id="home-recientes" className="home-titulo">Últimos publicados</h2>
           <Link to="/catalogo" className="home-link">{total ? `Ver los ${total} vehículos →` : 'Ver todos →'}</Link>
         </div>
         {loading ? (
@@ -210,7 +211,7 @@ export default function Home() {
                   const foto = c.portada_url || autos.find(a => a.concesionaria_id === c.id && a.fotos?.[0])?.fotos[0]
                   return (
                     <Link key={c.id} to={`/concesionaria/${c.id}`} className="home-dealer">
-                      {foto ? <img className="home-dealer__portada" src={foto} alt="" loading="lazy" /> : <div className="home-dealer__portada" />}
+                      {foto ? <img className="home-dealer__portada" {...fotoProps(foto, 640)} alt="" loading="lazy" /> : <div className="home-dealer__portada" />}
                       <LogoConcesionaria c={c} i={i} />
                       <div className="home-dealer__datos">
                         <strong>{c.nombre}</strong>
@@ -219,7 +220,7 @@ export default function Home() {
                     </Link>
                   )
                 })}
-                <div className="home-sumate">
+                <div className="home-sumate zona-oscura">
                   <strong>¿Tenés una agencia?</strong>
                   <span>Publicá tu stock gratis y recibí consultas de compradores de Salta y el NOA.</span>
                   <div>

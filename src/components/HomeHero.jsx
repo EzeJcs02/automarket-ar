@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import HomeSearch from './HomeSearch'
+import { fotoProps } from '../lib/imagen'
 import { kmDe, precioDe } from '../lib/vehiculo'
 
 // principal: el auto fijado (pago) o el primero de la lista.
@@ -15,7 +16,7 @@ export default function HomeHero({ principal, esFijado = false, stock, loading }
           {loading && <div className="portada__auto portada__auto--cargando" aria-hidden="true" />}
           {!loading && principal && (
             <Link to={`/auto/${principal.id}`} className="portada__auto">
-              {principal.fotos?.[0] && <img src={principal.fotos[0]} alt={`${principal.marca} ${principal.modelo} ${principal.anio}`} fetchPriority="high" />}
+              {principal.fotos?.[0] && <img {...fotoProps(principal.fotos[0], 1280)} alt={`${principal.marca} ${principal.modelo} ${principal.anio}`} fetchPriority="high" />}
               <span className="portada__ficha">
                 <span>
                   <strong>{principal.marca} {principal.modelo}</strong>

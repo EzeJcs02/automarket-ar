@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useNavigationType, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import CarCard from '../components/CarCard'
@@ -12,6 +12,21 @@ import { GRUPOS, NOMBRE_GRUPO } from '../lib/tipos'
 
 const PAGE_SIZE = 24
 const VACIO = { busqueda: '', tipo: '', grupo: '', categoria: '', marca: '', precioMin: '', precioMax: '', anioDesde: '', anioHasta: '', concesionaria: '', combustible: '', ciudad: '', kmMax: '', transmision: '' }
+
+// La búsqueda vive también en la URL, para no perderla al entrar a un auto y volver.
+function leerUrl(sp) {
+  const filtros = Object.fromEntries(Object.keys(VACIO).map(k => [k, sp.get(k === 'busqueda' ? 'q' : k) || '']))
+  if (!GRUPOS[filtros.grupo]) filtros.grupo = ''
+  const orden = ORDENES.some(([v]) => v === sp.get('orden')) ? sp.get('orden') : 'relevancia'
+  return { filtros, orden, pagina: Math.max(1, parseInt(sp.get('pagina')) || 1) }
+}
+function armarUrl({ filtros, orden, pagina }) {
+  const sp = new URLSearchParams()
+  for (const [k, v] of Object.entries(filtros)) if (v) sp.set(k === 'busqueda' ? 'q' : k, v)
+  if (orden !== 'relevancia') sp.set('orden', orden)
+  if (pagina > 1) sp.set('pagina', pagina)
+  return sp.toString()
+}
 
 const pesos = n => '$' + Number(n).toLocaleString('es-AR')
 const kms = n => Number(n).toLocaleString('es-AR') + ' km'
@@ -50,21 +65,19 @@ function IconoPin() {
 export default function Catalogo() {
   const { user, concesionaria, isAdmin } = useAuth()
   const navigate = useNavigate()
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const tipoNavegacion = useNavigationType()
   const [concesionarias, setConcesionarias] = useState([])
   const [loading, setLoading] = useState(true)
   const [favoritoIds, setFavoritoIds] = useState(new Set())
-  const [page, setPage] = useState(1)
-  const [filtros, setFiltros] = useState(() => {
-    const url = k => searchParams.get(k) || ''
-    return { ...VACIO, busqueda: url('q'), categoria: url('categoria'), ciudad: url('ciudad'), grupo: GRUPOS[url('grupo')] ? url('grupo') : '', precioMin: url('precioMin'), precioMax: url('precioMax') }
-  })
+  const [page, setPage] = useState(() => leerUrl(searchParams).pagina)
+  const [filtros, setFiltros] = useState(() => leerUrl(searchParams).filtros)
   const [texto, setTexto] = useState(searchParams.get('q') || '')
   const [ciudadTexto, setCiudadTexto] = useState(searchParams.get('ciudad') || '')
   const [alertaError, setAlertaError] = useState('')
   const [alertaOk, setAlertaOk] = useState(false)
   const [alertaGuardando, setAlertaGuardando] = useState(false)
-  const [ordenar, setOrdenar] = useState('relevancia')
+  const [ordenar, setOrdenar] = useState(() => leerUrl(searchParams).orden)
   const [cargaError, setCargaError] = useState(false)
   const [autosRaw, setAutosRaw] = useState([])
   const [totalCount, setTotalCount] = useState(0)
@@ -83,6 +96,29 @@ export default function Catalogo() {
     supabase.from('concesionarias').select('id, nombre').eq('aprobada', true).order('nombre').then(({ data }) => setConcesionarias(data || []))
     supabase.from('autos').select('categoria, marca').eq('activo', true).then(({ data }) => setStock(data || []))
   }, [])
+
+  const enUrl = armarUrl({ filtros, orden: ordenar, pagina: page })
+
+  useEffect(() => {
+    try { sessionStorage.setItem('catalogo', enUrl && `?${enUrl}`) } catch { /* modo privado */ }
+    if (enUrl !== armarUrl(leerUrl(searchParams))) setSearchParams(enUrl, { replace: true })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enUrl])
+
+  // El buscador del menú o el botón Atrás cambian la URL sin desmontar la página.
+  // Los cambios propios son siempre REPLACE.
+  useEffect(() => {
+    const url = leerUrl(searchParams)
+    if (tipoNavegacion === 'REPLACE' || armarUrl(url) === enUrl) return
+    /* eslint-disable react-hooks/set-state-in-effect -- sincroniza con la URL */
+    setFiltros(url.filtros)
+    setTexto(url.filtros.busqueda)
+    setCiudadTexto(url.filtros.ciudad)
+    setOrdenar(url.orden)
+    setPage(url.pagina)
+    /* eslint-enable react-hooks/set-state-in-effect */
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams])
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { fetchAutos(page) }, [page, ordenar])
@@ -160,6 +196,7 @@ export default function Catalogo() {
     q = q.order('created_at', { ascending: false }).order('id')
     const { data, count, error } = await q.range(from, to)
     if (id !== pedido.current) return // llegó tarde: ya hay un pedido más nuevo
+    if (error && targetPage > 1) { setPage(1); return } // una página guardada en la URL que ya no existe
     setCargaError(!!error)
     setAutosRaw(data || [])
     setTotalCount(count || 0)
@@ -231,7 +268,7 @@ export default function Catalogo() {
   }
 
   const sinGrupo = !filtros.grupo && !filtros.categoria
-  const tarjetas = autos.map(a => <CarCard key={a.id} auto={a} isFavorito={favoritoIds.has(a.id)} onToggleFavorito={esParticular ? toggleFavorito : undefined} />)
+  const tarjetas = autos.map((a, i) => <CarCard key={a.id} prioridad={i === 0} auto={a} isFavorito={favoritoIds.has(a.id)} onToggleFavorito={esParticular ? toggleFavorito : undefined} />)
   const aviso = (
     <div className="cat-aviso">
       <div><strong>¿No encontrás lo que buscás?</strong><span>Escribile a una agencia: muchas tienen más unidades que las publicadas.</span></div>
@@ -365,6 +402,7 @@ export default function Catalogo() {
 
           {/* RESULTADOS */}
           <div>
+            <h2 className="solo-lector">Resultados</h2>
             <div className="cat-barra">
               <div className="cat-activos">
                 {!loading && <span className="cat-total">{totalCount} resultado{totalCount !== 1 ? 's' : ''}{totalPages > 1 ? ` · página ${page} de ${totalPages}` : ''}</span>}

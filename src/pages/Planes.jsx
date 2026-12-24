@@ -11,11 +11,11 @@ const EXTRAS_AGENCIA = [
   { tipo: 'fijado_home', nombre: 'Vehículo fijado en la home', precio: '25.000', dur: '/ 30 días', desc: 'Uno de tus vehículos fijo en la sección destacada del inicio.', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg> },
   { tipo: 'destacado', nombre: 'Destacado', precio: '15.000', dur: '/ 30 días', desc: 'Fondo diferenciado y sello en el catálogo.', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> },
   { tipo: 'urgente', nombre: 'Urgente', precio: '20.000', dur: '/ 30 días', desc: 'Sello rojo “Urgente” en tu publicación.', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> },
-  { tipo: 'subir_tope', nombre: 'Subir al tope', precio: '10.000', dur: '/ cada vez', desc: 'Tu vehículo vuelve al primer lugar del catálogo.', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg> },
+  { tipo: 'subir_tope', nombre: 'Subir al tope', precio: '10.000', dur: '/ cada vez', desc: 'Tu vehículo vuelve a aparecer como recién publicado, después de los urgentes y destacados.', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg> },
 ]
 
 const EXTRAS_PARTICULAR = [
-  { nombre: 'Subir al tope', precio: '10.000', desc: 'Tu publicación vuelve al primer lugar.' },
+  { nombre: 'Subir al tope', precio: '10.000', desc: 'Aparece como recién publicada, después de los urgentes y destacados.' },
   { nombre: 'Destacado', precio: '15.000', desc: 'Fondo diferenciado y sello en el catálogo.' },
   { nombre: 'Urgente', precio: '20.000', desc: 'Sello rojo “Urgente”, máxima visibilidad.' },
   { nombre: 'Renovar 30 días', precio: '10.000', desc: 'Extendé tu publicación y volvé arriba.' },
@@ -31,7 +31,7 @@ async function pagarConMP(tipo, { profesional_id = null, concesionaria_id = null
     })
     const data = await res.json()
     if (data.init_point) window.location.href = data.init_point
-    else onError('Error al iniciar el pago. Intentá nuevamente.')
+    else onError((res.status < 500 && data.error) || 'Error al iniciar el pago. Intentá nuevamente.')
   } catch {
     onError('Error de conexión. Intentá nuevamente.')
   }
@@ -72,7 +72,7 @@ export default function Planes() {
 
   function handlePlanProfesional(tipo) {
     if (profesional) {
-      pay(tipo, { profesional_id: profesional.id, user_id: user?.id, user_email: user?.email, origen: 'planes' })
+      pay(tipo, { profesional_id: profesional.id, user_id: user?.id, user_email: user?.email, origen: 'panel-profesional' })
     } else {
       navigate('/registro')
     }

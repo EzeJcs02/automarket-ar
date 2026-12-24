@@ -42,7 +42,7 @@ export async function subirFotos(items, carpeta, onProgreso) {
       const item = cola.shift()
       const ext = EXTENSIONES[item.file.type] || 'jpg'
       const path = `${carpeta}/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`
-      const { error } = await supabase.storage.from('fotos-autos').upload(path, item.file, { contentType: item.file.type })
+      const { error } = await supabase.storage.from('fotos-autos').upload(path, item.file, { contentType: item.file.type, cacheControl: '31536000' })
       if (error) throw new Error(`No se pudo subir "${item.nombre || item.file.name}". Probá de nuevo.`)
       urls.set(item.id, supabase.storage.from('fotos-autos').getPublicUrl(path).data.publicUrl)
       onProgreso?.(++hechas, pendientes.length)

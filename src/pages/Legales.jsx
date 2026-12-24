@@ -1,5 +1,5 @@
 ﻿import { useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import PageHeader from '../components/PageHeader'
 
 const Section = ({ num, title, children }) => (
@@ -10,7 +10,8 @@ const Section = ({ num, title, children }) => (
 )
 
 export default function Legales() {
-  useEffect(() => { window.scrollTo(0, 0) }, [])
+  const { hash } = useLocation()
+  useEffect(() => { if (hash) document.getElementById(hash.slice(1))?.scrollIntoView() }, [hash])
 
   return (
     <div className="page-wrapper">
@@ -33,7 +34,7 @@ export default function Legales() {
         </Section>
 
         <Section num="03" title="Registro y cuenta de usuario">
-          <p style={{ marginBottom: '12px' }}>Para acceder a ciertas funcionalidades (publicar vehículos, guardar favoritos, enviar consultas), el usuario debe registrarse proporcionando información veraz y actualizada.</p>
+          <p style={{ marginBottom: '12px' }}>Para acceder a ciertas funcionalidades (publicar vehículos, guardar favoritos, crear alertas de búsqueda), el usuario debe registrarse proporcionando información veraz y actualizada.</p>
           <p style={{ marginBottom: '12px' }}>El usuario es responsable de mantener la confidencialidad de sus credenciales de acceso. FIORA MARKET no será responsable por el uso no autorizado de su cuenta.</p>
           <p>Las concesionarias deben ser aprobadas por el equipo de FIORA MARKET antes de publicar vehículos. FIORA MARKET se reserva el derecho de rechazar o suspender cuentas que incumplan estas condiciones.</p>
         </Section>
@@ -83,7 +84,7 @@ export default function Legales() {
         </Section>
 
         <Section num="04" title="Cookies y tecnologías de seguimiento">
-          FIORA MARKET utiliza cookies técnicas necesarias para el funcionamiento del sitio (sesión de usuario, preferencias). No utilizamos cookies de seguimiento publicitario de terceros.
+          FIORA MARKET utiliza cookies técnicas necesarias para el funcionamiento del sitio (sesión de usuario, preferencias). Si aceptás el aviso de cookies, también medimos las visitas de forma anónima con Vercel Analytics; si lo rechazás, no se carga. No utilizamos cookies de seguimiento publicitario de terceros.
         </Section>
 
         <Section num="05" title="Derechos del usuario">

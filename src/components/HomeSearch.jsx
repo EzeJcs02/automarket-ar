@@ -21,7 +21,8 @@ export default function HomeSearch({ stock }) {
   const [ciudad, setCiudad] = useState(() => ciudadCorta(ciudadGuardada()))
 
   const autos = stock || []
-  const grupos = Object.keys(GRUPOS).filter(g => autos.some(a => GRUPOS[g].includes(a.categoria)))
+  // Mientras carga se muestran los habituales, para que la caja no salte al llegar el stock.
+  const grupos = !stock ? ['autos', 'motos'] : Object.keys(GRUPOS).filter(g => autos.some(a => GRUPOS[g].includes(a.categoria)))
   const marcas = [...new Set(autos.map(a => a.marca?.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'))
   const ciudades = [...new Set(autos.map(a => ciudadCorta(a.concesionarias?.ciudad)).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'))
   // Una ciudad guardada que ya no tiene stock no debe filtrar a escondidas.

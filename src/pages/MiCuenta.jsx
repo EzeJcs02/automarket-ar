@@ -498,6 +498,7 @@ function EditarAutoModal({ auto, onClose, onSave }) {
 
   async function handleSave(e) {
     e.preventDefault()
+    if (fotos.length === 0) { setError('Dejá al menos una foto.'); return }
     setSaving(true)
     setError('')
     try {
@@ -597,6 +598,12 @@ function ConsultasRecibidasList({ consultas, onRead }) {
                 <div style={{ fontSize: '12px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>Email</div>
                 <div style={{ fontSize: '14px', color: 'var(--accent)', wordBreak: 'break-all' }}>{detalle.email_comprador}</div>
               </div>
+              {detalle.telefono_comprador && (
+                <div style={{ background: 'var(--fondo)', borderRadius: 'var(--radius)', padding: '1rem' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>Teléfono</div>
+                  <a href={`tel:${detalle.telefono_comprador.replace(/[^\d+]/g, '')}`} style={{ fontSize: '14px', color: 'var(--accent)' }}>{detalle.telefono_comprador}</a>
+                </div>
+              )}
             </div>
             <div style={{ background: 'var(--fondo)', borderRadius: 'var(--radius)', padding: '1.25rem', marginBottom: '2rem' }}>
               <div style={{ fontSize: '12px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '8px' }}>Mensaje</div>
@@ -666,13 +673,13 @@ function ExtrasConMP({ user, autos }) {
       })
       const data = await res.json()
       if (data.init_point) window.location.assign(data.init_point)
-      else toast('Error al iniciar el pago. Intentá nuevamente.', 'error')
+      else toast((res.status < 500 && data.error) || 'Error al iniciar el pago. Intentá nuevamente.', 'error')
     } catch { toast('Error de conexión.', 'error') }
     setPaying(null)
   }
 
   const extras = [
-    { id: 'subir_tope', nombre: 'Subir al tope', precio: '$10.000', desc: 'Tu publicación vuelve al primer lugar.' },
+    { id: 'subir_tope', nombre: 'Subir al tope', precio: '$10.000', desc: 'Aparece como recién publicada, después de los urgentes y destacados.' },
     { id: 'destacado_individual', nombre: 'Destacado', precio: '$15.000', desc: 'Fondo diferenciado y badge en el catálogo.' },
     { id: 'urgente_individual', nombre: 'Urgente', precio: '$20.000', desc: 'Badge rojo "URGENTE", máxima visibilidad.' },
     { id: 'renovar', nombre: 'Renovar 30 días', precio: '$10.000', desc: 'Extendé tu publicación y volvé arriba.' },

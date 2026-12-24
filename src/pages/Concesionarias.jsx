@@ -6,6 +6,7 @@ import CarCard from '../components/CarCard'
 import { Skeleton, PanelSkeleton, EmptyState } from '../components/Estados'
 import { useAuth } from '../context/AuthContext'
 import { setPageMeta, resetMeta } from '../lib/seo'
+import { fotoProps } from '../lib/imagen'
 import { GuiaBoton } from '../components/GuiaModal'
 import { ConcesionariaPortada } from '../components/ConcesionariaPortada'
 import { colorDe } from '../lib/marca'
@@ -171,7 +172,7 @@ function Fotos({ stock }) {
   const resto = stock.n - stock.fotos.length
   return (
     <div className="ag-fotos">
-      {stock.fotos.map(f => <img key={f} src={f} alt="" loading="lazy" />)}
+      {stock.fotos.map(f => <img key={f} {...fotoProps(f, 640)} alt="" loading="lazy" />)}
       {resto > 0 && <span>+{resto}</span>}
     </div>
   )

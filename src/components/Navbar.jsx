@@ -121,7 +121,7 @@ export default function Navbar() {
               {!concesionaria && !isAdmin && (
                 <>
                   <NavLink to="/favoritos" className="cabecera__link" style={{ marginRight: '1.5rem' }}>Favoritos</NavLink>
-                  <Link to="/mi-cuenta"><button className="cabecera__boton" >Mi cuenta</button></Link>
+                  <Link to="/mi-cuenta" className="cabecera__boton">Mi cuenta</Link>
                 </>
               )}
               {(isAdmin || concesionaria || profesional) && (
@@ -142,8 +142,8 @@ export default function Navbar() {
             </div>
           ) : (
             <div style={{ display: 'flex', gap: '8px' }}>
-              <Link to="/login"><button className="cabecera__boton" >Ingresar</button></Link>
-              <Link to="/registro"><button className="cabecera__boton cabecera__boton--lleno">Publicar vehículo</button></Link>
+              <Link to="/login" className="cabecera__boton">Ingresar</Link>
+              <Link to="/registro" className="cabecera__boton cabecera__boton--lleno">Publicar vehículo</Link>
             </div>
           )}
         </div>

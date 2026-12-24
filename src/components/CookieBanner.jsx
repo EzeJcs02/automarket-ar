@@ -26,7 +26,7 @@ export default function CookieBanner({ onConsent }) {
     }}>
       <p style={{ fontSize: '13px', color: 'var(--gray4)', margin: 0, flex: 1, minWidth: '220px' }}>
         Usamos cookies para mejorar tu experiencia de navegación y analizar el tráfico.{' '}
-        <a href="/legales" style={{ color: 'var(--accent)', textDecoration: 'none' }}>Más información</a>
+        <a href="/legales#privacidad" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>Política de privacidad</a>
       </p>
       <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>
         <button onClick={reject} style={{ background: 'transparent', border: '1px solid var(--gray3)', color: 'var(--gray4)', padding: '8px 18px', borderRadius: '100px', fontWeight: 700, fontSize: '13px', cursor: 'pointer' }}>

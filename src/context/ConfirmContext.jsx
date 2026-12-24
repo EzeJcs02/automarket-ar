@@ -27,10 +27,10 @@ export function ConfirmProvider({ children }) {
       {children}
       {opciones && (
         <div onClick={e => e.target === e.currentTarget && cerrar(false)}
-          style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.75)', zIndex: 10000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
+          style={{ position: 'fixed', inset: 0, background: 'rgba(20,20,20,.6)', zIndex: 10000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
           <div ref={dialogRef} role="alertdialog" aria-modal="true" aria-labelledby="confirm-titulo" aria-describedby="confirm-texto"
-            style={{ background: 'var(--gray1)', border: '1px solid var(--gray2)', borderRadius: 'var(--radius-lg)', padding: '1.75rem', width: '100%', maxWidth: '420px', boxShadow: '0 20px 60px rgba(0,0,0,.6)' }}>
-            <div id="confirm-titulo" style={{ fontSize: '18px', fontWeight: 700, color: 'var(--white)', marginBottom: '.75rem' }}>
+            style={{ background: '#fff', borderRadius: '14px', padding: '1.75rem', width: '100%', maxWidth: '420px', boxShadow: '0 20px 60px rgba(0,0,0,.18)' }}>
+            <div id="confirm-titulo" style={{ fontFamily: 'var(--font-display)', fontSize: '20px', color: 'var(--white)', marginBottom: '.75rem' }}>
               {opciones.titulo || '¿Confirmás?'}
             </div>
             {opciones.texto && (

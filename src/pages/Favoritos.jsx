@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { ErrorState } from '../components/Estados'
+import { EmptyState, ErrorState } from '../components/Estados'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import CarCard from '../components/CarCard'
@@ -55,7 +55,7 @@ export default function Favoritos() {
   if (loading) return (
     <div className="page-wrapper">
       <div className="responsive-section" style={{ padding: '2rem 4rem' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(340px,100%), 1fr))', gap: '1.5px', background: 'var(--gray2)' }}>
+        <div className="cat-grilla">
           {[1, 2, 3].map(i => <CarCardSkeleton key={i} />)}
         </div>
       </div>
@@ -64,7 +64,7 @@ export default function Favoritos() {
 
   return (
     <div className="page-wrapper">
-      <PageHeader etiqueta="Mi colección" titulo="Mis favoritos">
+      <PageHeader compacto titulo="Mis favoritos">
         <div className="page-head__dato">
           {autos.length === 0 ? 'No guardaste ningún vehículo todavía.' : `${autos.length} vehículo${autos.length !== 1 ? 's' : ''} guardado${autos.length !== 1 ? 's' : ''}`}
         </div>
@@ -74,16 +74,9 @@ export default function Favoritos() {
         {cargaError ? (
           <ErrorState texto="No pudimos cargar tus favoritos. Revisá tu conexión." onRetry={() => { setLoading(true); fetchFavoritos() }} />
         ) : autos.length === 0 ? (
-          <div style={{ padding: '5rem', textAlign: 'center' }}>
-            <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: 'var(--gray1)', border: '1px solid var(--gray2)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem' }}>
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--gray4)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
-            </div>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: '21px', marginBottom: '1rem' }}>Ningún favorito aún</div>
-            <p style={{ color: 'var(--gray4)', fontSize: '15px', marginBottom: '2rem' }}>Explorá el catálogo y guardá los vehículos que te interesen.</p>
-            <button className="btn-primary" onClick={() => navigate('/catalogo')}>Ver catálogo →</button>
-          </div>
+          <EmptyState titulo="Ningún favorito aún" texto="Explorá el catálogo y guardá los vehículos que te interesen." accion="Ver catálogo" to="/catalogo" />
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(340px,100%), 1fr))', gap: '1.5px', background: 'var(--gray2)' }}>
+          <div className="cat-grilla">
             {autos.map(a => (
               <CarCard key={a.id} auto={a} isFavorito={favoritoIds.has(a.id)} onToggleFavorito={toggleFavorito} />
             ))}

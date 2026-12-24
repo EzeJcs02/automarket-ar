@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '../lib/supabase'
@@ -6,6 +6,8 @@ import { supabase } from '../lib/supabase'
 export default function Navbar() {
   const { user, concesionaria, profesional, signOut, isAdmin } = useAuth()
   const navigate = useNavigate()
+  // La home y el catálogo ya tienen su propio buscador, más completo.
+  const conBuscador = !['/', '/catalogo'].includes(useLocation().pathname)
   const [busqueda, setBusqueda] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
   const [noLeidas, setNoLeidas] = useState(0)
@@ -70,23 +72,19 @@ export default function Navbar() {
 
   return (
     <>
-      <nav style={{
-        position: 'fixed', top: 0, left: 0, right: 0, zIndex: 1000,
-        background: 'var(--black)', borderBottom: '1px solid var(--gray2)',
-        padding: '0 1.5rem', height: '58px', display: 'flex',
-        alignItems: 'center', justifyContent: 'space-between'
-      }}>
+      <nav className="cabecera">
+        <div className="cabecera__fila">
         <Link to="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '10px', whiteSpace: 'nowrap' }}>
           <img className="marca-logo" src="/fiora_logo.png" alt="Fiora Market Logo" style={{ height: '36px', mixBlendMode: 'lighten', borderRadius: '2px' }} />
-          <span style={{ fontFamily: 'var(--font-logo)', fontSize: '22px', letterSpacing: '2px', color: 'var(--white)' }}>
-            FIORA<span style={{ color: 'var(--accent)' }}> MARKET</span>
+          <span style={{ fontFamily: 'var(--font-logo)', fontSize: '22px', letterSpacing: '2px', color: 'inherit' }}>
+            FIORA<span className="cabecera__market"> MARKET</span>
           </span>
         </Link>
 
         {/* DESKTOP: buscador + links */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '2rem', flex: 1, justifyContent: 'flex-end' }} className="nav-desktop">
-          <div ref={searchRef} style={{ position: 'relative', maxWidth: '360px', width: '100%' }}>
-            <form onSubmit={handleSearch} style={{ display: 'flex', alignItems: 'center', background: 'var(--gray1)', border: '1px solid var(--gray2)', borderRadius: '100px', padding: '6px 16px' }}>
+          {conBuscador && <div ref={searchRef} style={{ position: 'relative', maxWidth: '360px', width: '100%' }}>
+            <form onSubmit={handleSearch} style={{ display: 'flex', alignItems: 'center', background: '#fff', borderRadius: '100px', padding: '7px 16px' }}>
               <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--gray4)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
               <input type="text" aria-label="Buscar vehículos" placeholder="Buscar vehículo, marca, modelo..." value={busqueda}
                 onChange={e => handleBusquedaChange(e.target.value)}
@@ -95,11 +93,11 @@ export default function Navbar() {
                 style={{ background: 'transparent', border: 'none', color: 'var(--white)', fontSize: '13px', outline: 'none', width: '100%', marginLeft: '10px', fontFamily: 'var(--font-body)' }} />
             </form>
             {showSug && sugerencias.length > 0 && (
-              <div style={{ position: 'absolute', top: 'calc(100% + 6px)', left: 0, right: 0, background: 'var(--gray1)', border: '1px solid var(--gray2)', borderRadius: 'var(--radius-lg)', overflow: 'hidden', zIndex: 2000, boxShadow: '0 8px 24px rgba(0,0,0,0.5)' }}>
+              <div style={{ position: 'absolute', top: 'calc(100% + 6px)', left: 0, right: 0, background: '#fff', border: '1px solid var(--gray2)', borderRadius: '14px', overflow: 'hidden', zIndex: 2000, boxShadow: '0 12px 32px rgba(0,0,0,0.16)' }}>
                 {sugerencias.map(a => (
                   <div key={a.id} onMouseDown={() => elegirSugerencia(a)}
                     style={{ padding: '10px 16px', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--gray2)', transition: 'background .15s' }}
-                    onMouseEnter={e => e.currentTarget.style.background = 'var(--gray2)'}
+                    onMouseEnter={e => e.currentTarget.style.background = 'var(--fondo)'}
                     onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
                     <span style={{ fontSize: '13px', color: 'var(--white)', fontWeight: 500 }}>{a.marca} {a.modelo}</span>
                     <span style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)' }}>{a.anio} · {a.tipo}</span>
@@ -107,29 +105,29 @@ export default function Navbar() {
                 ))}
                 <div onMouseDown={handleSearch}
                   style={{ padding: '9px 16px', cursor: 'pointer', fontSize: '12px', color: 'var(--accent)', textAlign: 'center', fontWeight: 600 }}
-                  onMouseEnter={e => e.currentTarget.style.background = 'var(--gray2)'}
+                  onMouseEnter={e => e.currentTarget.style.background = 'var(--fondo)'}
                   onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
                   Ver todos los resultados →
                 </div>
               </div>
             )}
-          </div>
-          <Link to="/catalogo" style={{ fontSize: '13px', color: 'var(--gray4)', fontWeight: 500, textDecoration: 'none', whiteSpace: 'nowrap' }}>Catálogo</Link>
-          <Link to="/concesionarias" style={{ fontSize: '13px', color: 'var(--gray4)', fontWeight: 500, textDecoration: 'none', whiteSpace: 'nowrap' }}>Concesionarias</Link>
-          {hayProfesionales && <Link to="/profesionales" style={{ fontSize: '13px', color: 'var(--gray4)', fontWeight: 500, textDecoration: 'none', whiteSpace: 'nowrap' }}>Profesionales</Link>}
-          <Link to="/planes" style={{ fontSize: '13px', color: 'var(--accent)', fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap' }}>Planes</Link>
+          </div>}
+          <NavLink to="/catalogo" className="cabecera__link">Catálogo</NavLink>
+          <NavLink to="/concesionarias" className="cabecera__link">Concesionarias</NavLink>
+          {hayProfesionales && <NavLink to="/profesionales" className="cabecera__link">Profesionales</NavLink>}
+          <NavLink to="/planes" className="cabecera__link">Planes</NavLink>
           {user ? (
             <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
               {!concesionaria && !isAdmin && (
                 <>
-                  <Link to="/favoritos" style={{ fontSize: '13px', color: 'var(--gray4)', fontWeight: 500, textDecoration: 'none', whiteSpace: 'nowrap' }}>♡ Favoritos</Link>
-                  <Link to="/mi-cuenta"><button className="btn-secondary" style={{ padding: '7px 16px', fontSize: '13px' }}>Mi cuenta</button></Link>
+                  <NavLink to="/favoritos" className="cabecera__link" style={{ marginRight: '1.5rem' }}>Favoritos</NavLink>
+                  <Link to="/mi-cuenta"><button className="cabecera__boton" >Mi cuenta</button></Link>
                 </>
               )}
               {(isAdmin || concesionaria || profesional) && (
                 <>
                   <Link to={isAdmin ? '/admin' : concesionaria ? '/panel' : '/panel-profesional'}>
-                    <button className="btn-secondary" style={{ padding: '7px 16px', fontSize: '13px', position: 'relative' }}>
+                    <button className="cabecera__boton" style={{ position: 'relative' }}>
                       {isAdmin ? 'Admin' : concesionaria ? (concesionaria?.nombre || 'Mi panel') : (profesional?.nombre || 'Mi panel')}
                       {noLeidas > 0 && (
                         <span style={{ position: 'absolute', top: '-6px', right: '-6px', background: 'var(--accent)', color: '#fff', borderRadius: '100px', fontSize: '10px', fontWeight: 700, padding: '2px 6px', minWidth: '18px', textAlign: 'center', lineHeight: 1.4 }}>
@@ -140,22 +138,23 @@ export default function Navbar() {
                   </Link>
                 </>
               )}
-              <button className="btn-secondary" style={{ padding: '7px 16px', fontSize: '13px' }} onClick={handleSignOut}>Salir</button>
+              <button className="cabecera__boton"  onClick={handleSignOut}>Salir</button>
             </div>
           ) : (
             <div style={{ display: 'flex', gap: '8px' }}>
-              <Link to="/login"><button className="btn-secondary" style={{ padding: '7px 16px', fontSize: '13px' }}>Ingresar</button></Link>
-              <Link to="/registro"><button className="btn-primary" style={{ padding: '7px 16px', fontSize: '13px' }}>Publicar vehículo</button></Link>
+              <Link to="/login"><button className="cabecera__boton" >Ingresar</button></Link>
+              <Link to="/registro"><button className="cabecera__boton cabecera__boton--lleno">Publicar vehículo</button></Link>
             </div>
           )}
         </div>
 
         {/* MOBILE: botón hamburguesa */}
-        <button onClick={() => setMenuOpen(!menuOpen)} className="nav-hamburger" aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={menuOpen} style={{ background: 'transparent', border: 'none', color: 'var(--white)', cursor: 'pointer', padding: '8px', display: 'none', flexDirection: 'column', gap: '5px' }}>
-          <span style={{ display: 'block', width: '22px', height: '2px', background: 'var(--white)', transition: 'all .2s', transform: menuOpen ? 'rotate(45deg) translate(5px, 5px)' : 'none' }} />
-          <span style={{ display: 'block', width: '22px', height: '2px', background: 'var(--white)', transition: 'all .2s', opacity: menuOpen ? 0 : 1 }} />
-          <span style={{ display: 'block', width: '22px', height: '2px', background: 'var(--white)', transition: 'all .2s', transform: menuOpen ? 'rotate(-45deg) translate(5px, -5px)' : 'none' }} />
+        <button onClick={() => setMenuOpen(!menuOpen)} className="nav-hamburger" aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={menuOpen} style={{ background: 'transparent', border: 'none', color: '#fff', cursor: 'pointer', padding: '8px', display: 'none', flexDirection: 'column', gap: '5px' }}>
+          <span style={{ display: 'block', width: '22px', height: '2px', background: 'currentColor', transition: 'all .2s', transform: menuOpen ? 'rotate(45deg) translate(5px, 5px)' : 'none' }} />
+          <span style={{ display: 'block', width: '22px', height: '2px', background: 'currentColor', transition: 'all .2s', opacity: menuOpen ? 0 : 1 }} />
+          <span style={{ display: 'block', width: '22px', height: '2px', background: 'currentColor', transition: 'all .2s', transform: menuOpen ? 'rotate(-45deg) translate(5px, -5px)' : 'none' }} />
         </button>
+        </div>
       </nav>
 
       {/* MOBILE MENU */}
@@ -168,7 +167,7 @@ export default function Navbar() {
           <Link to="/catalogo" onClick={() => setMenuOpen(false)} style={{ fontSize: '18px', color: 'var(--white)', fontWeight: 500, textDecoration: 'none', padding: '12px 0', borderBottom: '1px solid var(--gray2)' }}>Catálogo</Link>
           <Link to="/concesionarias" onClick={() => setMenuOpen(false)} style={{ fontSize: '18px', color: 'var(--white)', fontWeight: 500, textDecoration: 'none', padding: '12px 0', borderBottom: '1px solid var(--gray2)' }}>Concesionarias</Link>
           {hayProfesionales && <Link to="/profesionales" onClick={() => setMenuOpen(false)} style={{ fontSize: '18px', color: 'var(--white)', fontWeight: 500, textDecoration: 'none', padding: '12px 0', borderBottom: '1px solid var(--gray2)' }}>Profesionales</Link>}
-          <Link to="/planes" onClick={() => setMenuOpen(false)} style={{ fontSize: '18px', color: 'var(--accent)', fontWeight: 700, textDecoration: 'none', padding: '12px 0', borderBottom: '1px solid var(--gray2)' }}>Planes</Link>
+          <Link to="/planes" onClick={() => setMenuOpen(false)} style={{ fontSize: '18px', color: 'var(--white)', fontWeight: 500, textDecoration: 'none', padding: '12px 0', borderBottom: '1px solid var(--gray2)' }}>Planes</Link>
           {user ? (
             <>
               {!concesionaria && !isAdmin && (
@@ -187,7 +186,7 @@ export default function Navbar() {
                   )}
                 </Link>
               )}
-              <button onClick={handleSignOut} style={{ background: 'transparent', border: '1px solid var(--gray3)', color: 'var(--white)', padding: '14px', borderRadius: 'var(--radius)', fontSize: '15px', cursor: 'pointer', marginTop: 'auto' }}>Cerrar sesión</button>
+              <button onClick={handleSignOut} style={{ background: 'transparent', border: '1px solid var(--gray3)', color: 'var(--white)', padding: '14px', borderRadius: '100px', fontWeight: 700, fontSize: '15px', cursor: 'pointer', marginTop: 'auto' }}>Cerrar sesión</button>
             </>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginTop: 'auto' }}>

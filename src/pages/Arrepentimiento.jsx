@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { setPageMeta } from '../lib/seo'
 import { supabase } from '../lib/supabase'
+import PageHeader from '../components/PageHeader'
 
 export default function Arrepentimiento() {
   const [form, setForm] = useState({ nombre: '', email: '', telefono: '', nro_operacion: '', motivo: '', fecha_operacion: '', monto_pagado: '' })
@@ -34,22 +35,16 @@ export default function Arrepentimiento() {
     setEnviando(false)
   }
 
-  const inputStyle = { width: '100%', background: 'var(--black)', border: '1px solid var(--gray2)', padding: '12px 16px', borderRadius: 'var(--radius)', color: 'var(--white)', outline: 'none', fontSize: '14px', boxSizing: 'border-box' }
-  const labelStyle = { fontSize: '13px', color: 'var(--gray4)', textTransform: 'uppercase', letterSpacing: '.05em', display: 'block', marginBottom: '8px' }
-
   return (
-    <div className="responsive-section" style={{ background: 'var(--black)', minHeight: '100vh', padding: '8rem 4rem 4rem', color: 'var(--white)' }}>
-      <div style={{ maxWidth: '600px', margin: '0 auto' }}>
-        <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent)', marginBottom: '1rem' }}>Legal</div>
-        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '32px', marginBottom: '1rem' }}>Botón de arrepentimiento</h1>
-        <p style={{ color: 'var(--gray4)', lineHeight: '1.7', marginBottom: '3rem' }}>
-          De acuerdo a la Resolución 424/2020, tenés derecho a revocar la aceptación de tu compra o reserva dentro de los 10 días computados a partir de la celebración del contrato. Completá el formulario y nos contactaremos a la brevedad.
-        </p>
-
+    <div className="page-wrapper">
+      <PageHeader titulo="Botón de arrepentimiento">
+        <p>Según la Resolución 424/2020, tenés derecho a revocar la aceptación de tu compra o reserva dentro de los 10 días computados a partir de la celebración del contrato. Completá el formulario y nos contactaremos a la brevedad.</p>
+      </PageHeader>
+      <div className="cat-contenedor pagina-cuerpo arrepentimiento">
         {enviado ? (
-          <div style={{ background: 'rgba(26,122,74,0.1)', border: '1px solid #1a7a4a', padding: '2.5rem', borderRadius: 'var(--radius-lg)', textAlign: 'center' }}>
-            <div style={{ fontSize: '40px', marginBottom: '1rem' }}>✅</div>
-            <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '18px', marginBottom: '.75rem' }}>Solicitud registrada</h3>
+          <div className="ad-bloque">
+            <div className="auth-ok"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#15803d" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg></div>
+            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '22px', marginBottom: '.75rem' }}>Solicitud registrada</h2>
             <p style={{ color: 'var(--gray4)', lineHeight: 1.7 }}>
               Hemos registrado tu solicitud y te enviamos un comprobante a{' '}
               <strong style={{ color: 'var(--white)' }}>{form.email}</strong>.{' '}
@@ -62,38 +57,37 @@ export default function Arrepentimiento() {
             </p>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', background: 'var(--gray1)', padding: 'clamp(1.25rem, 5vw, 3rem)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--gray2)' }}>
+          <form onSubmit={handleSubmit} className="ad-bloque">
 
-            <div>
-              <label style={labelStyle}>Nombre completo *</label>
-              <input aria-label="Nombre completo" type="text" required style={inputStyle} placeholder="Ej: Juan Pérez"
+            <div className="form-field">
+              <label>Nombre completo *</label>
+              <input aria-label="Nombre completo" type="text" required placeholder="Ej: Juan Pérez"
                 value={form.nombre} onChange={e => setF('nombre', e.target.value)} />
             </div>
 
-            <div>
-              <label style={labelStyle}>Email de contacto *</label>
-              <input aria-label="Email de contacto" type="email" required style={inputStyle} placeholder="tu@email.com"
+            <div className="form-field">
+              <label>Email de contacto *</label>
+              <input aria-label="Email de contacto" type="email" required placeholder="tu@email.com"
                 value={form.email} onChange={e => setF('email', e.target.value)} />
             </div>
 
-            <div>
-              <label style={labelStyle}>Teléfono (opcional)</label>
-              <input aria-label="Teléfono (opcional)" type="tel" style={inputStyle} placeholder="Ej: +54 387 000-0000"
+            <div className="form-field">
+              <label>Teléfono (opcional)</label>
+              <input aria-label="Teléfono (opcional)" type="tel" placeholder="Ej: +54 387 000-0000"
                 value={form.telefono} onChange={e => setF('telefono', e.target.value)} />
             </div>
 
-            <div>
-              <label style={labelStyle}>Número de Reserva / Operación *</label>
-              <input aria-label="Número de Reserva / Operación" type="text" required style={inputStyle} placeholder="Ej: RES-987654"
+            <div className="form-field">
+              <label>Número de Reserva / Operación *</label>
+              <input aria-label="Número de Reserva / Operación" type="text" required placeholder="Ej: RES-987654"
                 value={form.nro_operacion} onChange={e => setF('nro_operacion', e.target.value)} />
             </div>
 
-            <div>
-              <label style={labelStyle}>Fecha de la compra / reserva *</label>
+            <div className="form-field">
+              <label>Fecha de la compra / reserva *</label>
               <input aria-label="Fecha de la compra / reserva"
                 type="date"
                 required
-                style={inputStyle}
                 max={new Date().toISOString().split('T')[0]}
                 value={form.fecha_operacion}
                 onChange={e => setF('fecha_operacion', e.target.value)}
@@ -110,8 +104,8 @@ export default function Arrepentimiento() {
                   if (dow !== 0 && dow !== 6) diasHabiles++
                 }
                 if (diasHabiles > 10) return (
-                  <p style={{ fontSize: '12px', color: '#ff8a80', marginTop: '6px', lineHeight: 1.5 }}>
-                    ⚠️ Han transcurrido más de <strong>10 días hábiles</strong> desde esa fecha.
+                  <p style={{ fontSize: '12px', color: '#b91c1c', marginTop: '6px', lineHeight: 1.5 }}>
+                    Han transcurrido más de <strong>10 días hábiles</strong> desde esa fecha.
                     El plazo de arrepentimiento (Res. 424/2020) podría haber vencido.
                     Igualmente podés enviar la solicitud y nos comunicaremos para informarte.
                   </p>
@@ -120,39 +114,37 @@ export default function Arrepentimiento() {
               })()}
             </div>
 
-            <div>
-              <label style={labelStyle}>Monto de la operación en ARS (opcional)</label>
+            <div className="form-field">
+              <label>Monto de la operación en ARS (opcional)</label>
               <input aria-label="Monto de la operación en ARS (opcional)"
                 type="number"
                 min="0"
-                style={inputStyle}
                 placeholder="Ej: 70000"
                 value={form.monto_pagado}
                 onChange={e => setF('monto_pagado', e.target.value)}
               />
-              <p style={{ fontSize: '11px', color: '#8a8782', marginTop: '6px' }}>
+              <p style={{ fontSize: '13px', color: 'var(--gray4)' }}>
                 Si lo recordás, indicá el importe pagado para agilizar el reembolso.
               </p>
             </div>
 
-            <div>
-              <label style={labelStyle}>Motivo (opcional)</label>
-              <textarea aria-label="Motivo (opcional)" rows="3" style={{ ...inputStyle, resize: 'vertical' }} placeholder="Contanos brevemente por qué deseás cancelar..."
+            <div className="form-field">
+              <label>Motivo (opcional)</label>
+              <textarea aria-label="Motivo (opcional)" rows="3" style={{ resize: 'vertical' }} placeholder="Contanos brevemente por qué deseás cancelar..."
                 value={form.motivo} onChange={e => setF('motivo', e.target.value)} />
             </div>
 
             {error && (
-              <div style={{ padding: '12px 16px', background: 'rgba(230,51,41,.1)', border: '1px solid rgba(230,51,41,.3)', borderRadius: 'var(--radius)', fontSize: '13px', color: '#ff8a80' }}>
+              <div style={{ padding: '12px 16px', background: 'rgba(230,51,41,.1)', border: '1px solid rgba(230,51,41,.3)', borderRadius: 'var(--radius)', fontSize: '14px', color: '#b91c1c', marginBottom: '14px' }}>
                 {error}
               </div>
             )}
 
-            <button type="submit" className="btn-primary" disabled={enviando}
-              style={{ marginTop: '0.5rem', padding: '16px', fontSize: '16px', width: '100%' }}>
+            <button type="submit" className="pill-btn pill-btn--negro" disabled={enviando} style={{ width: '100%', padding: '14px 20px' }}>
               {enviando ? 'Enviando...' : 'Solicitar cancelación'}
             </button>
 
-            <p style={{ fontSize: '11px', color: '#8a8782', textAlign: 'center', margin: 0, lineHeight: 1.6 }}>
+            <p style={{ fontSize: '13px', color: 'var(--gray4)', textAlign: 'center', margin: '14px 0 0', lineHeight: 1.6 }}>
               Al enviar este formulario, tu solicitud queda registrada con fecha y hora conforme a la Res. 424/2020 de la Secretaría de Comercio Interior.
             </p>
           </form>

@@ -29,10 +29,10 @@ export default function CookieBanner({ onConsent }) {
         <a href="/legales" style={{ color: 'var(--accent)', textDecoration: 'none' }}>Más información</a>
       </p>
       <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>
-        <button onClick={reject} style={{ background: 'transparent', border: '1px solid var(--gray3)', color: 'var(--gray4)', padding: '8px 18px', borderRadius: 'var(--radius)', fontSize: '12px', cursor: 'pointer' }}>
+        <button onClick={reject} style={{ background: 'transparent', border: '1px solid var(--gray3)', color: 'var(--gray4)', padding: '8px 18px', borderRadius: '100px', fontWeight: 700, fontSize: '13px', cursor: 'pointer' }}>
           Rechazar
         </button>
-        <button onClick={accept} className="btn-primary" style={{ padding: '8px 20px', fontSize: '12px' }}>
+        <button onClick={accept} className="btn-primary" style={{ padding: '8px 20px', fontSize: '13px' }}>
           Aceptar
         </button>
       </div>

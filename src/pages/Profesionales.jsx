@@ -66,15 +66,15 @@ function ProfesionalCard({ p, i }) {
 
   return (
     <div style={{
-      background: 'var(--gray1)',
-      border: `1px solid ${p.destacado ? 'rgba(201,168,76,.5)' : 'var(--gray2)'}`,
-      borderRadius: 'var(--radius-lg)',
+      background: '#fff',
+      border: `1px solid ${p.destacado ? 'rgba(201,168,76,.5)' : 'transparent'}`,
+      borderRadius: '14px',
       display: 'flex', flexDirection: 'column',
       position: 'relative', overflow: 'hidden',
       transition: 'border-color .2s, transform .2s',
     }}
       onMouseEnter={e => { e.currentTarget.style.borderColor = p.destacado ? 'rgba(201,168,76,.7)' : 'var(--gray3)'; e.currentTarget.style.transform = 'translateY(-1px)' }}
-      onMouseLeave={e => { e.currentTarget.style.borderColor = p.destacado ? 'rgba(201,168,76,.5)' : 'var(--gray2)'; e.currentTarget.style.transform = 'none' }}>
+      onMouseLeave={e => { e.currentTarget.style.borderColor = p.destacado ? 'rgba(201,168,76,.5)' : 'transparent'; e.currentTarget.style.transform = 'none' }}>
 
       {/* Barra de color superior por categoría */}
       <div style={{ height: '3px', background: catColor, flexShrink: 0 }} />

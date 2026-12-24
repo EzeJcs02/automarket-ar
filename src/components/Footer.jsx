@@ -11,8 +11,8 @@ export default function Footer() {
   }, [])
 
   return (
-    <footer style={{ borderTop: '1px solid var(--gray2)', background: 'var(--black)', padding: '3rem 4rem 2rem' }}>
-      <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+    <footer className="pie zona-oscura">
+      <div style={{ maxWidth: '1216px', margin: '0 auto' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '2.5rem', marginBottom: '3rem' }}>
 
           {/* Marca */}

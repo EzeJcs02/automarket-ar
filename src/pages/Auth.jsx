@@ -12,23 +12,21 @@ function Marca() {
   )
 }
 
-// Pantalla partida: panel oscuro con foto a la izquierda (sólo escritorio) y el formulario a la derecha.
+// Banda negra con la marca; el mensaje a la izquierda (sólo escritorio) y el formulario en una tarjeta blanca.
 export function AuthLayout({ titulo, texto, puntos, children }) {
   return (
     <div className="auth">
-      <aside className="auth-lado zona-oscura" aria-hidden="true">
-        <div className="auth-lado__titulo">{titulo}</div>
-        <p>{texto}</p>
-        {puntos && <ul className="auth-lado__puntos">{puntos.map(p => <li key={p}>{p}</li>)}</ul>}
-      </aside>
-      <div className="auth-form">
-        <div className="auth-form__caja">
-          <div className="auth-form__top">
-            <Marca />
-            <Link to="/" className="auth-volver">← Volver al inicio</Link>
-          </div>
-          {children}
-        </div>
+      <header className="auth-cabecera">
+        <Marca />
+        <Link to="/" className="auth-volver">← Volver al inicio</Link>
+      </header>
+      <div className="auth-cuerpo">
+        <aside className="auth-lado" aria-hidden="true">
+          <div className="auth-lado__titulo">{titulo}</div>
+          <p>{texto}</p>
+          {puntos && <ul className="auth-lado__puntos">{puntos.map(p => <li key={p}>{p}</li>)}</ul>}
+        </aside>
+        <main className="auth-form__caja">{children}</main>
       </div>
     </div>
   )

@@ -5,6 +5,7 @@ import { PanelSkeleton } from '../components/Estados'
 import { estadoPago } from '../lib/estadoPago'
 import { useAuth } from '../context/AuthContext'
 import CarCard from '../components/CarCard'
+import PageHeader from '../components/PageHeader'
 import { useToast } from '../context/ToastContext'
 import { useConfirm } from '../context/ConfirmContext'
 import FotosUploader from '../components/FotosUploader'
@@ -126,30 +127,27 @@ export default function MiCuenta() {
 
   const tabStyle = active => ({
     padding: '10px 20px', borderRadius: '999px', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: 600, transition: 'all .2s',
-    background: active ? 'var(--white)' : 'transparent',
-    color: active ? 'var(--black)' : 'var(--gray4)',
+    background: active ? '#141414' : '#fff',
+    color: active ? '#fff' : 'var(--white)',
   })
 
   if (loading) return <div className="page-wrapper"><div className="responsive-section" style={{ padding: '3rem 4rem' }}><PanelSkeleton stats={0} filas={5} /></div></div>
 
   return (
     <div className="page-wrapper panel-claro">
-      <div className="responsive-section" style={{ padding: '3rem 4rem', borderBottom: '1px solid var(--gray2)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
-        <div>
-          <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent)', marginBottom: '.5rem' }}>Mi cuenta</div>
-          <div style={{ fontFamily: 'var(--font-display)', fontSize: '36px', lineHeight: 1 }}>{nombre}</div>
-          <div style={{ fontSize: '13px', color: 'var(--gray4)', marginTop: '6px' }}>{user?.email}</div>
+      <PageHeader compacto titulo={nombre} aside={
+        <div className="comp-acciones">
+          <button className="pill-btn pill-btn--blanco" onClick={abrirEditarPerfil}>Editar perfil</button>
+          <button className="cabecera__boton" onClick={handleSignOut}>Cerrar sesión</button>
         </div>
-        <div style={{ display: 'flex', gap: '8px' }}>
-          <button className="btn-secondary" onClick={abrirEditarPerfil}>Editar perfil</button>
-          <button className="btn-secondary" onClick={handleSignOut}>Cerrar sesión</button>
-        </div>
-      </div>
+      }>
+        <p>{user?.email}</p>
+      </PageHeader>
 
       {editandoPerfil && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.7)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(20,20,20,.6)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}
           onClick={e => e.target === e.currentTarget && setEditandoPerfil(false)}>
-          <div ref={perfilModalRef} role="dialog" aria-modal="true" aria-label="Editar perfil" style={{ background: 'var(--gray1)', border: '1px solid var(--gray2)', borderRadius: 'var(--radius-lg)', padding: '2.5rem', width: '100%', maxWidth: '460px' }}>
+          <div ref={perfilModalRef} role="dialog" aria-modal="true" aria-label="Editar perfil" style={{ background: '#fff', borderRadius: '14px', padding: '2.5rem', width: '100%', maxWidth: '460px' }}>
             <div style={{ fontFamily: 'var(--font-display)', fontSize: '18px', marginBottom: '2rem' }}>Editar perfil</div>
             <form onSubmit={guardarPerfil} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               <div className="form-field">
@@ -172,7 +170,7 @@ export default function MiCuenta() {
       )}
 
       {/* HALLAZGO 4 FIX: Acceso directo al Botón de Arrepentimiento — Res. 424/2020 */}
-      <div className="responsive-section" style={{ padding: '10px 4rem', background: 'rgba(230,51,41,.05)', borderBottom: '1px solid rgba(230,51,41,.12)', display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+      <div className="responsive-section" style={{ padding: '18px 4rem 0', display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
         <span style={{ fontSize: '13px', color: 'var(--gray4)' }}>¿Querés cancelar una compra o reserva?</span>
         <Link
           to="/arrepentimiento"
@@ -182,15 +180,15 @@ export default function MiCuenta() {
         </Link>
       </div>
 
-      <div className="responsive-section" style={{ padding: '1.5rem 4rem', borderBottom: '1px solid var(--gray2)', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+      <div className="responsive-section" style={{ padding: '1rem 4rem 0', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
         <button style={tabStyle(tab === 'publicaciones')} onClick={() => { setTab('publicaciones'); setShowForm(false) }}>Mis publicaciones ({misAutos.length})</button>
         <button style={tabStyle(tab === 'consultas-recibidas')} onClick={() => setTab('consultas-recibidas')}>
-          Consultas recibidas {consultasRecibidas.filter(c => !c.leido).length > 0 && <span style={{ marginLeft: '6px', background: tab === 'consultas-recibidas' ? 'rgba(255,255,255,.3)' : 'var(--accent)', color: '#fff', padding: '1px 7px', borderRadius: '100px', fontSize: '10px' }}>{consultasRecibidas.filter(c => !c.leido).length}</span>}
+          Consultas recibidas {consultasRecibidas.filter(c => !c.leido).length > 0 && <span style={{ marginLeft: '6px', background: tab === 'consultas-recibidas' ? 'rgba(255,255,255,.3)' : 'var(--accent)', color: '#fff', padding: '1px 7px', borderRadius: '100px', fontSize: '12px' }}>{consultasRecibidas.filter(c => !c.leido).length}</span>}
         </button>
         <button style={tabStyle(tab === 'consultas')} onClick={() => setTab('consultas')}>Consultas enviadas ({consultas.length})</button>
         <button style={tabStyle(tab === 'favoritos')} onClick={() => setTab('favoritos')}>Favoritos ({favoritos.length})</button>
         <button
-          style={{ ...tabStyle(tab === 'planes'), ...(tab !== 'planes' ? { color: 'var(--accent)', textDecoration: 'underline', textUnderlineOffset: '3px' } : {}) }}
+          style={tabStyle(tab === 'planes')}
           onClick={() => setTab('planes')}>
           Mi Plan
         </button>
@@ -205,7 +203,7 @@ export default function MiCuenta() {
               <button className="btn-primary" onClick={() => navigate('/catalogo')}>Ver catálogo →</button>
             </div>
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(340px,100%), 1fr))', gap: '1.5px', background: 'var(--gray2)' }}>
+            <div className="cat-grilla">
               {favoritos.map(a => (
                 <CarCard key={a.id} auto={a} isFavorito={favoritoIds.has(a.id)} onToggleFavorito={toggleFavorito} />
               ))}
@@ -223,7 +221,7 @@ export default function MiCuenta() {
           <div style={{ fontFamily: 'var(--font-display)', fontSize: '24px', marginBottom: '4px' }}>Consultas recibidas</div>
           <div style={{ fontSize: '13px', color: 'var(--gray4)', marginBottom: '2rem' }}>Mensajes de interesados en tus publicaciones.</div>
           {consultasRecibidas.length === 0 ? (
-            <div style={{ padding: '5rem', textAlign: 'center', background: 'var(--gray1)', borderRadius: 'var(--radius-lg)' }}>
+            <div style={{ padding: '5rem', textAlign: 'center', background: '#fff', borderRadius: '14px' }}>
               <div style={{ fontFamily: 'var(--font-display)', fontSize: '21px', marginBottom: '1rem' }}>Sin consultas aún</div>
               <p style={{ color: 'var(--gray4)', fontSize: '15px' }}>Cuando alguien contacte tus publicaciones, aparecerá aquí.</p>
             </div>
@@ -242,10 +240,10 @@ export default function MiCuenta() {
               <button className="btn-primary" onClick={() => navigate('/catalogo')}>Ver catálogo →</button>
             </div>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', maxWidth: '700px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', maxWidth: '900px' }}>
               {consultas.map(c => (
                 <Link to={`/auto/${c.auto_id}`} key={c.id} style={{ textDecoration: 'none' }}>
-                  <div style={{ background: 'var(--gray1)', border: '1px solid var(--gray2)', borderRadius: 'var(--radius-lg)', padding: '1.5rem', transition: 'border-color .2s' }}
+                  <div style={{ background: '#fff', borderRadius: '14px', padding: '1.5rem', transition: 'border-color .2s' }}
                     onMouseEnter={e => e.currentTarget.style.borderColor = 'var(--accent)'}
                     onMouseLeave={e => e.currentTarget.style.borderColor = 'var(--gray2)'}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px' }}>
@@ -294,38 +292,38 @@ export default function MiCuenta() {
                 )
               })()}
               {misAutos.length === 0 ? (
-                <div style={{ padding: '5rem', textAlign: 'center', background: 'var(--gray1)', borderRadius: 'var(--radius-lg)' }}>
+                <div style={{ padding: '5rem', textAlign: 'center', background: '#fff', borderRadius: '14px' }}>
                   <div style={{ fontFamily: 'var(--font-display)', fontSize: '21px', marginBottom: '1rem' }}>Sin publicaciones aún</div>
                   <p style={{ color: 'var(--gray4)', fontSize: '15px', marginBottom: '2rem' }}>Publicá tu vehículo gratis por 30 días.</p>
                   <button className="btn-primary" onClick={() => setShowForm(true)}>+ Publicar ahora</button>
                 </div>
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', maxWidth: '700px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', maxWidth: '900px' }}>
                   {misAutos.map(a => (
-                    <div key={a.id} style={{ background: 'var(--gray1)', border: `1px solid ${a.destacado ? 'rgba(201,168,76,.4)' : a.urgente ? 'rgba(230,51,41,.4)' : 'var(--gray2)'}`, borderRadius: 'var(--radius-lg)', padding: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+                    <div key={a.id} style={{ background: '#fff', borderRadius: '14px', padding: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
                       <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
                         {a.fotos?.[0] && <img src={a.fotos[0]} alt="" style={{ width: '80px', height: '60px', objectFit: 'cover', borderRadius: 'var(--radius)', flexShrink: 0 }} />}
                         <div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                             <div style={{ fontWeight: 700, color: 'var(--white)', fontSize: '15px' }}>{a.marca} {a.modelo}</div>
-                            {a.destacado && <span style={{ fontSize: '10px', fontWeight: 800, background: 'rgba(201,168,76,.2)', color: '#a07a1c', padding: '2px 8px', borderRadius: '100px' }}>★ Destacado</span>}
-                            {a.urgente && <span style={{ fontSize: '10px', fontWeight: 800, background: 'rgba(230,51,41,.2)', color: 'var(--accent)', padding: '2px 8px', borderRadius: '100px' }}>⚡ Urgente</span>}
-                            {!a.activo && <span style={{ fontSize: '10px', fontWeight: 800, background: 'rgba(0,0,0,.08)', color: 'var(--gray4)', padding: '2px 8px', borderRadius: '100px' }}>Vencida o desactivada</span>}
-                            {a.fijado_home && <span style={{ fontSize: '10px', fontWeight: 800, background: 'rgba(74,222,128,.15)', color: '#15803d', padding: '2px 8px', borderRadius: '100px' }}>📌 Fijada en el inicio</span>}
+                            {a.destacado && <span style={{ fontSize: '12px', fontWeight: 800, background: 'rgba(201,168,76,.2)', color: '#a07a1c', padding: '2px 8px', borderRadius: '100px' }}>★ Destacado</span>}
+                            {a.urgente && <span style={{ fontSize: '12px', fontWeight: 800, background: 'rgba(230,51,41,.2)', color: 'var(--accent)', padding: '2px 8px', borderRadius: '100px' }}>⚡ Urgente</span>}
+                            {!a.activo && <span style={{ fontSize: '12px', fontWeight: 800, background: 'rgba(0,0,0,.08)', color: 'var(--gray4)', padding: '2px 8px', borderRadius: '100px' }}>Vencida o desactivada</span>}
+                            {a.fijado_home && <span style={{ fontSize: '12px', fontWeight: 800, background: 'rgba(74,222,128,.15)', color: '#15803d', padding: '2px 8px', borderRadius: '100px' }}>📌 Fijada en el inicio</span>}
                           </div>
                           <div style={{ fontSize: '12px', color: 'var(--gray4)', marginTop: '4px' }}>{a.anio} · {Number(a.kilometraje || 0).toLocaleString('es-AR')} km</div>
                           <div style={{ fontSize: '13px', color: 'var(--accent)', fontWeight: 700, marginTop: '4px' }}>${Number(a.precio_ars).toLocaleString('es-AR')}</div>
                           {a.activo && (a.renovado_at || a.created_at) && (
-                            <div style={{ fontSize: '11px', color: 'var(--gray4)', marginTop: '4px' }}>Activa hasta el {new Date(new Date(a.renovado_at || a.created_at).getTime() + 30 * 864e5).toLocaleDateString('es-AR')}</div>
+                            <div style={{ fontSize: '12px', color: 'var(--gray4)', marginTop: '4px' }}>Activa hasta el {new Date(new Date(a.renovado_at || a.created_at).getTime() + 30 * 864e5).toLocaleDateString('es-AR')}</div>
                           )}
                           {!a.activo && (
-                            <div style={{ fontSize: '11px', color: 'var(--gray4)', marginTop: '4px' }}>No se muestra en el catálogo. Podés renovarla desde la pestaña Planes.</div>
+                            <div style={{ fontSize: '12px', color: 'var(--gray4)', marginTop: '4px' }}>No se muestra en el catálogo. Podés renovarla desde la pestaña Planes.</div>
                           )}
                           {a.destacado && a.destacado_expira_at && (
-                            <div style={{ fontSize: '11px', color: '#a07a1c', marginTop: '4px' }}>Destacado hasta {new Date(a.destacado_expira_at).toLocaleDateString('es-AR')}</div>
+                            <div style={{ fontSize: '12px', color: '#a07a1c', marginTop: '4px' }}>Destacado hasta {new Date(a.destacado_expira_at).toLocaleDateString('es-AR')}</div>
                           )}
                           {a.urgente && a.urgente_expira_at && (
-                            <div style={{ fontSize: '11px', color: 'var(--accent)', marginTop: '4px' }}>Urgente hasta {new Date(a.urgente_expira_at).toLocaleDateString('es-AR')}</div>
+                            <div style={{ fontSize: '12px', color: 'var(--accent)', marginTop: '4px' }}>Urgente hasta {new Date(a.urgente_expira_at).toLocaleDateString('es-AR')}</div>
                           )}
                         </div>
                       </div>
@@ -334,7 +332,7 @@ export default function MiCuenta() {
                           <button className="btn-secondary" style={{ fontSize: '12px', padding: '6px 14px' }}>Ver →</button>
                         </Link>
                         <button className="btn-secondary" style={{ fontSize: '12px', padding: '6px 14px' }} onClick={() => setEditandoAuto(a)}>Editar</button>
-                        {a.activo && <button onClick={() => despublicar(a.id)} style={{ fontSize: '12px', padding: '6px 14px', borderRadius: 'var(--radius)', border: '1px solid rgba(230,51,41,.4)', background: 'transparent', color: 'var(--accent)', cursor: 'pointer' }}>Desactivar</button>}
+                        {a.activo && <button onClick={() => despublicar(a.id)} style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '100px', fontWeight: 700, border: '1px solid rgba(230,51,41,.4)', background: 'transparent', color: 'var(--accent)', cursor: 'pointer' }}>Desactivar</button>}
                       </div>
                     </div>
                   ))}
@@ -348,8 +346,8 @@ export default function MiCuenta() {
       {tab === 'planes' && (
         <div className="responsive-section" style={{ padding: '2rem 4rem' }}>
           <div className="mi-cuenta-planes-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem', maxWidth: '900px', marginBottom: '3rem' }}>
-            <div style={{ background: 'var(--gray1)', border: '1px solid var(--gray2)', borderRadius: 'var(--radius-lg)', padding: '2.5rem' }}>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--gray4)', marginBottom: '1rem' }}>Base</div>
+            <div style={{ background: '#fff', borderRadius: '14px', padding: '2.5rem' }}>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--gray4)', marginBottom: '1rem' }}>Base</div>
               <div style={{ fontFamily: 'var(--font-display)', fontSize: '43px', color: '#15803d', lineHeight: 1, marginBottom: '2rem' }}>Gratis</div>
               {['Hasta 4 publicaciones activas por 30 días', 'Sin prioridad en resultados', 'Acceso al catálogo completo', 'Consultas directas a agencias', 'Guardado de favoritos'].map(b => (
                 <div key={b} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', marginBottom: '12px' }}>
@@ -363,7 +361,7 @@ export default function MiCuenta() {
           {pagos.length > 0 && (
             <div style={{ maxWidth: '900px' }}>
               <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent)', marginBottom: '1rem' }}>Historial de pagos</div>
-              <div style={{ background: 'var(--gray1)', border: '1px solid var(--gray2)', borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}>
+              <div style={{ background: '#fff', borderRadius: '14px', overflow: 'hidden' }}>
                 {pagos.map((p, i) => {
                   const LABELS = { subir_tope: 'Subir al tope', destacado_individual: 'Destacado individual', urgente_individual: 'Urgente individual', renovar: 'Renovar 30 días', destacado: 'Destacado', urgente: 'Urgente', fijado_home: 'Fijado en Home', banner_home: 'Banner en Home', pack_destacados_10: 'Pack 10 destacados', publicidad_lateral: 'Publicidad lateral', plan_profesional_base: 'Plan Profesional Base', plan_profesional_destacado: 'Plan Profesional Destacado' }
                   return (
@@ -372,12 +370,12 @@ export default function MiCuenta() {
                         <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: p.estado === 'approved' ? '#15803d' : 'var(--gray3)', flexShrink: 0, display: 'inline-block' }} />
                         <div>
                           <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--white)' }}>{LABELS[p.tipo] || p.tipo}</div>
-                          <div style={{ fontSize: '11px', color: 'var(--gray4)', marginTop: '2px' }}>{new Date(p.created_at).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</div>
+                          <div style={{ fontSize: '12px', color: 'var(--gray4)', marginTop: '2px' }}>{new Date(p.created_at).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</div>
                         </div>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
                         <div style={{ fontFamily: 'var(--font-display)', fontSize: '15px', color: 'var(--accent)' }}>${Number(p.monto).toLocaleString('es-AR')}</div>
-                        <span style={{ fontSize: '10px', fontWeight: 700, padding: '3px 8px', borderRadius: '100px', background: p.estado === 'approved' ? 'rgba(74,222,128,.15)' : 'rgba(0,0,0,.08)', color: p.estado === 'approved' ? '#15803d' : 'var(--gray4)' }}>
+                        <span style={{ fontSize: '12px', fontWeight: 700, padding: '3px 8px', borderRadius: '100px', background: p.estado === 'approved' ? 'rgba(74,222,128,.15)' : 'rgba(0,0,0,.08)', color: p.estado === 'approved' ? '#15803d' : 'var(--gray4)' }}>
                           {estadoPago(p.estado).toUpperCase()}
                         </span>
                       </div>
@@ -439,18 +437,18 @@ function PublicarForm({ user, onSuccess, onCancel }) {
   }
 
   return (
-    <div style={{ maxWidth: '700px' }}>
+    <div style={{ maxWidth: '900px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
         <div style={{ fontFamily: 'var(--font-display)', fontSize: '24px' }}>Publicar vehículo</div>
         <button className="btn-secondary" onClick={onCancel}>Cancelar</button>
       </div>
       {error && <div style={{ background: 'rgba(230,51,41,.1)', border: '1px solid rgba(230,51,41,.3)', borderRadius: 'var(--radius)', padding: '12px 16px', color: 'var(--accent)', fontSize: '13px', marginBottom: '1.5rem' }}>{error}</div>}
       <form onSubmit={handleSubmit}>
-        <div style={{ background: 'var(--gray1)', padding: '2rem', borderRadius: 'var(--radius-lg)', border: '1px solid var(--gray2)', marginBottom: '1.5rem' }}>
+        <div style={{ background: '#fff', padding: '2rem', borderRadius: '14px', marginBottom: '1.5rem' }}>
           <FotosUploader fotos={fotos} setFotos={setFotos} minimo={5} />
         </div>
 
-        <div style={{ background: 'var(--gray1)', padding: '2rem', borderRadius: 'var(--radius-lg)', border: '1px solid var(--gray2)', marginBottom: '1.5rem' }}>
+        <div style={{ background: '#fff', padding: '2rem', borderRadius: '14px', marginBottom: '1.5rem' }}>
           <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--white)', marginBottom: '1.5rem', borderBottom: '1px solid var(--gray2)', paddingBottom: '8px' }}>Datos del vehículo</div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(200px,100%), 1fr))', gap: '1rem' }}>
             <div className="form-field"><label>Marca *</label><MarcaInput aria-label="Marca" placeholder="Ej: Honda" value={form.marca} onChange={e => setF('marca', e.target.value)} required /></div>
@@ -524,8 +522,8 @@ function EditarAutoModal({ auto, onClose, onSave }) {
   }
 
   return (
-    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.85)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem', overflowY: 'auto' }}>
-      <div ref={modalRef} role="dialog" aria-modal="true" aria-label="Editar publicación" style={{ background: 'var(--gray1)', borderRadius: 'var(--radius-lg)', padding: '2.5rem', width: '100%', maxWidth: '620px', maxHeight: '90vh', overflowY: 'auto', border: '1px solid var(--gray2)' }}>
+    <div style={{ position: 'fixed', inset: 0, background: 'rgba(20,20,20,.6)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem', overflowY: 'auto' }}>
+      <div ref={modalRef} role="dialog" aria-modal="true" aria-label="Editar publicación" style={{ background: '#fff', borderRadius: '14px', padding: '2.5rem', width: '100%', maxWidth: '620px', maxHeight: '90vh', overflowY: 'auto', border: '1px solid var(--gray2)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
           <div style={{ fontFamily: 'var(--font-display)', fontSize: '21px' }}>Editar publicación</div>
           <button aria-label="Cerrar" onClick={onClose} style={{ background: 'transparent', border: 'none', color: 'var(--gray4)', fontSize: '24px', cursor: 'pointer' }}>✕</button>
@@ -575,28 +573,28 @@ function ConsultasRecibidasList({ consultas, onRead }) {
   return (
     <>
       {detalle && (
-        <div onClick={() => setDetalle(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.85)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem' }}>
-          <div ref={detalleModalRef} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Detalle de consulta" style={{ background: 'var(--gray1)', borderRadius: 'var(--radius-lg)', padding: '2.5rem', width: '100%', maxWidth: '500px', border: '1px solid var(--gray2)' }}>
+        <div onClick={() => setDetalle(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(20,20,20,.6)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem' }}>
+          <div ref={detalleModalRef} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Detalle de consulta" style={{ background: '#fff', borderRadius: '14px', padding: '2.5rem', width: '100%', maxWidth: '500px', border: '1px solid var(--gray2)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
               <div style={{ fontFamily: 'var(--font-display)', fontSize: '21px' }}>Consulta</div>
               <button aria-label="Cerrar" onClick={() => setDetalle(null)} style={{ background: 'transparent', border: 'none', color: 'var(--gray4)', fontSize: '24px', cursor: 'pointer' }}>✕</button>
             </div>
-            <div style={{ background: 'var(--gray2)', borderRadius: 'var(--radius)', padding: '1.25rem', marginBottom: '1.5rem' }}>
-              <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>Vehículo</div>
+            <div style={{ background: 'var(--fondo)', borderRadius: 'var(--radius)', padding: '1.25rem', marginBottom: '1.5rem' }}>
+              <div style={{ fontSize: '12px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>Vehículo</div>
               <div style={{ fontSize: '16px', fontWeight: 600, color: 'var(--white)' }}>{detalle.autos?.marca} {detalle.autos?.modelo}</div>
             </div>
             <div className="form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1.5rem' }}>
-              <div style={{ background: 'var(--gray2)', borderRadius: 'var(--radius)', padding: '1rem' }}>
-                <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>Nombre</div>
+              <div style={{ background: 'var(--fondo)', borderRadius: 'var(--radius)', padding: '1rem' }}>
+                <div style={{ fontSize: '12px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>Nombre</div>
                 <div style={{ fontSize: '14px', color: 'var(--white)' }}>{detalle.nombre_comprador}</div>
               </div>
-              <div style={{ background: 'var(--gray2)', borderRadius: 'var(--radius)', padding: '1rem' }}>
-                <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>Email</div>
+              <div style={{ background: 'var(--fondo)', borderRadius: 'var(--radius)', padding: '1rem' }}>
+                <div style={{ fontSize: '12px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>Email</div>
                 <div style={{ fontSize: '14px', color: 'var(--accent)', wordBreak: 'break-all' }}>{detalle.email_comprador}</div>
               </div>
             </div>
-            <div style={{ background: 'var(--gray2)', borderRadius: 'var(--radius)', padding: '1.25rem', marginBottom: '2rem' }}>
-              <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '8px' }}>Mensaje</div>
+            <div style={{ background: 'var(--fondo)', borderRadius: 'var(--radius)', padding: '1.25rem', marginBottom: '2rem' }}>
+              <div style={{ fontSize: '12px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '8px' }}>Mensaje</div>
               <p style={{ fontSize: '14px', color: 'var(--white)', lineHeight: 1.7 }}>{detalle.mensaje}</p>
             </div>
             <div style={{ fontSize: '12px', color: 'var(--gray4)', marginBottom: '1.5rem', fontFamily: 'var(--font-mono)' }}>
@@ -611,7 +609,7 @@ function ConsultasRecibidasList({ consultas, onRead }) {
           </div>
         </div>
       )}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '1px', background: 'var(--gray2)', borderRadius: 'var(--radius-lg)', overflow: 'hidden', maxWidth: '800px' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1px', background: 'var(--gray2)', borderRadius: '14px', overflow: 'hidden', maxWidth: '900px' }}>
         {consultas.map(c => (
           <div key={c.id} onClick={() => verDetalle(c)}
             onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); verDetalle(c) } }}
@@ -632,7 +630,7 @@ function ConsultasRecibidasList({ consultas, onRead }) {
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexShrink: 0 }}>
               <span style={{ fontSize: '12px', color: 'var(--gray5)', fontFamily: 'var(--font-mono)' }}>{new Date(c.created_at).toLocaleDateString('es-AR')}</span>
-              <span style={{ fontSize: '11px', color: 'var(--accent)', fontFamily: 'var(--font-mono)' }}>Ver →</span>
+              <span style={{ fontSize: '12px', color: 'var(--accent)', fontFamily: 'var(--font-mono)' }}>Ver →</span>
             </div>
           </div>
         ))}
@@ -676,8 +674,8 @@ function ExtrasConMP({ user, autos }) {
   ]
 
   return (
-    <div style={{ background: 'var(--gray1)', border: '1px solid var(--gray2)', borderRadius: 'var(--radius-lg)', padding: '2.5rem' }}>
-      <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--gray4)', marginBottom: '1rem' }}>Extras pagos</div>
+    <div style={{ background: '#fff', borderRadius: '14px', padding: '2.5rem' }}>
+      <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--gray4)', marginBottom: '1rem' }}>Extras pagos</div>
       {autos.length > 0 && (
         <label style={{ display: 'block', marginBottom: '1rem' }}>
           <span style={{ display: 'block', fontSize: '12px', color: 'var(--gray4)', marginBottom: '6px' }}>Publicación</span>
@@ -696,7 +694,7 @@ function ExtrasConMP({ user, autos }) {
             <div style={{ fontSize: '12px', color: 'var(--gray4)' }}>{e.desc}</div>
           </div>
           <button onClick={() => pagar(e.id)} disabled={!!paying}
-            style={{ fontSize: '12px', padding: '6px 14px', marginLeft: '1rem', flexShrink: 0, borderRadius: 'var(--radius)', border: '1px solid var(--accent)', background: 'transparent', color: 'var(--accent)', fontWeight: 700, cursor: paying ? 'wait' : 'pointer', opacity: paying ? .7 : 1 }}>
+            style={{ fontSize: '12px', padding: '6px 14px', marginLeft: '1rem', flexShrink: 0, borderRadius: '100px', border: '1px solid var(--accent)', background: 'transparent', color: 'var(--accent)', fontWeight: 700, cursor: paying ? 'wait' : 'pointer', opacity: paying ? .7 : 1 }}>
             {paying === e.id ? '...' : e.precio}
           </button>
         </div>

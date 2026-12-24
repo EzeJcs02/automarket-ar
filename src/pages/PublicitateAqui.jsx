@@ -56,7 +56,7 @@ export default function PublicitateAqui() {
             <div className="pub-dato"><strong>{stock.autos}</strong><span>vehículos publicados hoy</span></div>
             <div className="pub-dato"><strong>{stock.agencias}</strong><span>agencia{stock.agencias !== 1 ? 's' : ''} verificada{stock.agencias !== 1 ? 's' : ''}</span></div>
           </>}
-          <div className="pub-dato pub-dato--ancho"><strong>📍 Salta y el NOA</strong><span>Público local que está por comprar, vender o mantener un vehículo.</span></div>
+          <div className="pub-dato pub-dato--ancho"><strong>Salta y el NOA</strong><span>Público local que está por comprar, vender o mantener un vehículo.</span></div>
         </div>
       }>
         <p>Talleres, lubricentros, seguros, gestores y repuesteras: aparecé en la home de FIORA MARKET, donde la gente entra a mirar autos y motos de agencias de Salta y el NOA.</p>

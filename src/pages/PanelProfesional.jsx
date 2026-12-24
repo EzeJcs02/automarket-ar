@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { PanelSkeleton } from '../components/Estados'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
+import PageHeader from '../components/PageHeader'
 
 const CATEGORIAS = [
   { id: 'gestores',     label: 'Gestores automotores' },
@@ -99,7 +100,7 @@ export default function PanelProfesional() {
   }, msg => toast(msg, 'error'))
 
   if (authLoading || loading) return (
-    <div style={{ maxWidth: '900px', margin: '0 auto', padding: 'calc(58px + 2.5rem) 1.25rem 5rem' }}>
+    <div className="page-wrapper cat-contenedor pagina-cuerpo" style={{ paddingTop: 'calc(58px + 2.5rem)' }}>
       <PanelSkeleton stats={2} filas={4} />
     </div>
   )
@@ -110,38 +111,32 @@ export default function PanelProfesional() {
   const planVence = perfil?.plan_vence_at ? new Date(perfil.plan_vence_at) : null
 
   return (
-    <div className="panel-claro" style={{ maxWidth: '900px', margin: '0 auto', padding: 'calc(58px + 2.5rem) 1.25rem 5rem' }}>
-      {/* Header */}
-      <div style={{ marginBottom: '2.5rem', paddingBottom: '2.5rem', borderBottom: '1px solid var(--gray2)' }}>
-        <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent)', marginBottom: '.75rem' }}>
-          {new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-        </div>
-        <div style={{ fontFamily: 'var(--font-display)', fontSize: '41px', lineHeight: 1, marginBottom: '1rem' }}>
-          {perfil?.nombre}
-        </div>
+    <div className="page-wrapper panel-claro">
+      <PageHeader compacto titulo={perfil?.nombre}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           {categoria && (
             <span style={{ fontSize: '13px', color: 'var(--gray4)' }}>{categoria.label}</span>
           )}
-          {categoria && <span style={{ color: 'var(--gray2)' }}>·</span>}
+          {categoria && <span style={{ color: 'var(--gray4)' }}>·</span>}
           <span style={{
-            fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 700, padding: '3px 10px', borderRadius: '100px',
-            background: planActivo === 'destacado' ? 'rgba(201,168,76,.15)' : 'rgba(0,0,0,.05)',
-            color: planActivo === 'destacado' ? '#a07a1c' : 'var(--gray4)',
+            fontFamily: 'var(--font-mono)', fontSize: '12px', fontWeight: 700, padding: '3px 10px', borderRadius: '100px',
+            background: planActivo === 'destacado' ? 'rgba(201,168,76,.15)' : '#2a2a2a',
+            color: planActivo === 'destacado' ? '#e0b84f' : '#cfcfcf',
             border: `1px solid ${planActivo === 'destacado' ? 'rgba(201,168,76,.35)' : 'var(--gray2)'}`,
           }}>
             {planActivo === 'destacado' ? '★ Destacado' : 'Plan base'}
           </span>
           <span style={{
-            fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 700, padding: '3px 10px', borderRadius: '100px',
+            fontFamily: 'var(--font-mono)', fontSize: '12px', fontWeight: 700, padding: '3px 10px', borderRadius: '100px',
             background: perfil?.aprobado ? 'rgba(74,222,128,.1)' : 'rgba(201,168,76,.1)',
-            color: perfil?.aprobado ? '#15803d' : '#a07a1c',
+            color: perfil?.aprobado ? '#4ade80' : '#e0b84f',
             border: `1px solid ${perfil?.aprobado ? 'rgba(74,222,128,.25)' : 'rgba(201,168,76,.25)'}`,
           }}>
             {perfil?.aprobado ? '✓ Aprobado' : 'En revisión'}
           </span>
         </div>
-      </div>
+      </PageHeader>
+      <div className="cat-contenedor pagina-cuerpo">
 
       {/* Estado pendiente */}
       {pendiente && (
@@ -163,17 +158,17 @@ export default function PanelProfesional() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
 
           {/* Datos de contacto (solo lectura) */}
-          <div style={{ background: 'var(--gray1)', border: '1px solid var(--gray2)', borderRadius: 'var(--radius-lg)', padding: '1.75rem' }}>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--gray4)', marginBottom: '1.25rem' }}>
+          <div style={{ background: '#fff', borderRadius: '14px', padding: '1.75rem' }}>
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--gray4)', marginBottom: '1.25rem' }}>
               Datos de contacto
             </div>
             <div className="form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
-                <div style={{ fontSize: '11px', color: 'var(--gray4)', marginBottom: '4px' }}>Email</div>
+                <div style={{ fontSize: '12px', color: 'var(--gray4)', marginBottom: '4px' }}>Email</div>
                 <div style={{ fontSize: '14px' }}>{perfil?.email}</div>
               </div>
               <div>
-                <div style={{ fontSize: '11px', color: 'var(--gray4)', marginBottom: '4px' }}>Ciudad</div>
+                <div style={{ fontSize: '12px', color: 'var(--gray4)', marginBottom: '4px' }}>Ciudad</div>
                 <div style={{ fontSize: '14px' }}>{perfil?.ciudad || '—'}</div>
               </div>
             </div>
@@ -183,14 +178,14 @@ export default function PanelProfesional() {
           </div>
 
           {/* Perfil editable */}
-          <div style={{ background: 'var(--gray1)', border: '1px solid var(--gray2)', borderRadius: 'var(--radius-lg)', padding: '1.75rem' }}>
+          <div style={{ background: '#fff', borderRadius: '14px', padding: '1.75rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--gray4)' }}>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--gray4)' }}>
                 Información del perfil
               </div>
               {!editando && (
                 <button onClick={() => setEditando(true)}
-                  style={{ background: 'none', border: '1px solid var(--gray3)', color: 'var(--gray4)', padding: '5px 14px', borderRadius: 'var(--radius)', fontSize: '12px', cursor: 'pointer' }}>
+                  style={{ background: 'none', border: '1px solid var(--gray3)', color: 'var(--gray4)', padding: '5px 14px', borderRadius: '100px', fontWeight: 700, fontSize: '12px', cursor: 'pointer' }}>
                   Editar
                 </button>
               )}
@@ -228,7 +223,7 @@ export default function PanelProfesional() {
                   <button className="btn-primary" onClick={guardar} disabled={guardando} style={{ padding: '9px 20px', fontSize: '13px' }}>
                     {guardando ? 'Guardando...' : 'Guardar cambios'}
                   </button>
-                  <button onClick={() => setEditando(false)} style={{ background: 'none', border: '1px solid var(--gray3)', color: 'var(--gray4)', padding: '9px 16px', borderRadius: 'var(--radius)', fontSize: '13px', cursor: 'pointer' }}>
+                  <button onClick={() => setEditando(false)} style={{ background: 'none', border: '1px solid var(--gray3)', color: 'var(--gray4)', padding: '9px 16px', borderRadius: '100px', fontWeight: 700, fontSize: '13px', cursor: 'pointer' }}>
                     Cancelar
                   </button>
                 </div>
@@ -236,26 +231,26 @@ export default function PanelProfesional() {
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 <div>
-                  <div style={{ fontSize: '11px', color: 'var(--gray4)', marginBottom: '4px' }}>Descripción</div>
+                  <div style={{ fontSize: '12px', color: 'var(--gray4)', marginBottom: '4px' }}>Descripción</div>
                   <p style={{ fontSize: '14px', lineHeight: 1.6, margin: 0, color: perfil?.descripcion ? 'var(--white)' : 'var(--gray4)' }}>
                     {perfil?.descripcion || 'Sin descripción. Tocá Editar para completarla.'}
                   </p>
                 </div>
                 <div className="form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                   <div>
-                    <div style={{ fontSize: '11px', color: 'var(--gray4)', marginBottom: '4px' }}>WhatsApp</div>
+                    <div style={{ fontSize: '12px', color: 'var(--gray4)', marginBottom: '4px' }}>WhatsApp</div>
                     <div style={{ fontSize: '14px' }}>{perfil?.whatsapp || '—'}</div>
                   </div>
                   <div>
-                    <div style={{ fontSize: '11px', color: 'var(--gray4)', marginBottom: '4px' }}>Teléfono</div>
+                    <div style={{ fontSize: '12px', color: 'var(--gray4)', marginBottom: '4px' }}>Teléfono</div>
                     <div style={{ fontSize: '14px' }}>{perfil?.telefono || '—'}</div>
                   </div>
                   <div>
-                    <div style={{ fontSize: '11px', color: 'var(--gray4)', marginBottom: '4px' }}>Precio aproximado</div>
+                    <div style={{ fontSize: '12px', color: 'var(--gray4)', marginBottom: '4px' }}>Precio aproximado</div>
                     <div style={{ fontSize: '14px' }}>{perfil?.precio_aproximado || '—'}</div>
                   </div>
                   <div>
-                    <div style={{ fontSize: '11px', color: 'var(--gray4)', marginBottom: '4px' }}>Horarios</div>
+                    <div style={{ fontSize: '12px', color: 'var(--gray4)', marginBottom: '4px' }}>Horarios</div>
                     <div style={{ fontSize: '14px' }}>{perfil?.horarios || '—'}</div>
                   </div>
                 </div>
@@ -268,13 +263,13 @@ export default function PanelProfesional() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
 
           {/* Estado */}
-          <div style={{ background: 'var(--gray1)', border: '1px solid var(--gray2)', borderRadius: 'var(--radius-lg)', padding: '1.25rem' }}>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--gray4)', marginBottom: '1rem' }}>Estado</div>
+          <div style={{ background: '#fff', borderRadius: '14px', padding: '1.25rem' }}>
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--gray4)', marginBottom: '1rem' }}>Estado</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ fontSize: '13px', color: 'var(--gray4)' }}>Perfil</span>
                 <span style={{
-                  padding: '3px 10px', borderRadius: '100px', fontSize: '11px', fontWeight: 700,
+                  padding: '3px 10px', borderRadius: '100px', fontSize: '12px', fontWeight: 700,
                   background: perfil?.aprobado ? 'rgba(74,222,128,.15)' : 'rgba(201,168,76,.15)',
                   color: perfil?.aprobado ? '#15803d' : '#a07a1c'
                 }}>
@@ -284,7 +279,7 @@ export default function PanelProfesional() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ fontSize: '13px', color: 'var(--gray4)' }}>Verificado</span>
                 <span style={{
-                  padding: '3px 10px', borderRadius: '100px', fontSize: '11px', fontWeight: 700,
+                  padding: '3px 10px', borderRadius: '100px', fontSize: '12px', fontWeight: 700,
                   background: perfil?.verificado ? 'rgba(74,222,128,.15)' : 'rgba(0,0,0,.08)',
                   color: perfil?.verificado ? '#15803d' : 'var(--gray4)'
                 }}>
@@ -296,17 +291,17 @@ export default function PanelProfesional() {
 
           {/* Plan actual */}
           <div style={{
-            background: 'var(--gray1)',
+            background: '#fff',
             border: `1px solid ${planActivo === 'destacado' ? 'rgba(201,168,76,.4)' : 'var(--gray2)'}`,
             borderRadius: 'var(--radius-lg)', padding: '1.25rem'
           }}>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--gray4)', marginBottom: '1rem' }}>Plan actual</div>
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--gray4)', marginBottom: '1rem' }}>Plan actual</div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '.75rem' }}>
               <div style={{ fontFamily: 'var(--font-display)', fontSize: '20px', color: planActivo === 'destacado' ? '#a07a1c' : 'var(--white)' }}>
                 {planActivo === 'destacado' ? 'Destacado' : 'Base'}
               </div>
               {planActivo === 'destacado' && (
-                <span style={{ background: 'rgba(201,168,76,.2)', color: '#a07a1c', fontSize: '10px', fontWeight: 700, padding: '3px 8px', borderRadius: '100px' }}>
+                <span style={{ background: 'rgba(201,168,76,.2)', color: '#a07a1c', fontSize: '12px', fontWeight: 700, padding: '3px 8px', borderRadius: '100px' }}>
                   RECOMENDADO
                 </span>
               )}
@@ -325,8 +320,8 @@ export default function PanelProfesional() {
 
           {/* Upgrade */}
           {planActivo === 'base' && (
-            <div style={{ background: 'rgba(201,168,76,.08)', border: '1px solid rgba(201,168,76,.25)', borderRadius: 'var(--radius-lg)', padding: '1.25rem' }}>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: '14px', color: '#a07a1c', marginBottom: '.5rem' }}>
+            <div style={{ background: '#fff', borderRadius: '14px', padding: '1.25rem' }}>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: '18px', marginBottom: '.5rem' }}>
                 Destacate
               </div>
               <ul style={{ fontSize: '12px', color: 'var(--gray4)', lineHeight: 1.8, margin: '0 0 1rem', paddingLeft: '1.25rem' }}>
@@ -339,7 +334,7 @@ export default function PanelProfesional() {
                 $20.000<span style={{ fontSize: '14px', color: 'var(--gray4)', fontFamily: 'var(--font-body)', fontWeight: 400 }}>/mes</span>
               </div>
               <button className="btn-primary" onClick={() => pay('plan_profesional_destacado')}
-                style={{ width: '100%', padding: '10px', fontSize: '13px', background: 'linear-gradient(135deg, #b8860b, #a07a1c)' }}>
+                style={{ width: '100%', padding: '10px', fontSize: '13px' }}>
                 Pagar con MercadoPago →
               </button>
             </div>
@@ -354,13 +349,13 @@ export default function PanelProfesional() {
 
           {planActivo === 'base' && (
             <button onClick={() => pay('plan_profesional_base')}
-              style={{ width: '100%', padding: '10px', fontSize: '12px', background: 'none', border: '1px solid var(--gray3)', color: 'var(--gray4)', borderRadius: 'var(--radius)', cursor: 'pointer' }}>
+              style={{ width: '100%', padding: '10px', fontSize: '12px', background: 'none', border: '1px solid var(--gray3)', color: 'var(--gray4)', borderRadius: '100px', fontWeight: 700, cursor: 'pointer' }}>
               Activar Plan Base · $10.000/mes
             </button>
           )}
         </div>
       </div>
-
+      </div>
     </div>
   )
 }

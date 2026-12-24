@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
-import { colorDe, rgbaMarca, COLOR_MARCA_DEFAULT, FONDO_SHOWROOM_DEFAULT as FONDO_DEFAULT } from '../lib/marca'
+import { colorDe, rgbaMarca, COLOR_MARCA_DEFAULT } from '../lib/marca'
 
 const MAX_MB = 6
 
@@ -52,7 +52,6 @@ export function ConcesionariaPortada({ c, onUpdate }) {
 
   const vista = esDueno ? { ...c, ...draft } : c
   const color = colorDe(vista)
-  const fondo = vista.portada_url || FONDO_DEFAULT
   const setD = (parcial) => setDraft(p => ({ ...p, ...parcial }))
 
   function arrastrar(e) {
@@ -67,18 +66,10 @@ export function ConcesionariaPortada({ c, onUpdate }) {
   return (
     <section
       ref={heroRef}
-      className={`conc-hero${esDueno && moviendo ? ' is-moviendo' : ''}`}
+      className={`conc-hero${vista.portada_url || vista.portada_vehiculo_url ? ' conc-hero--foto' : ''}${esDueno && abierto ? ' is-editando' : ''}${esDueno && moviendo ? ' is-moviendo' : ''}`}
       style={{ '--marca': color, '--marca-30': rgbaMarca(color, .3), '--marca-15': rgbaMarca(color, .15) }}
     >
-      <div className="conc-hero__escena" />
-      <div className="conc-hero__bg" style={{ backgroundImage: `url("${fondo}")` }} />
-
-      <div className="conc-hero__pared">
-        <LogoMarca c={vista} size={92} className="conc-logo" />
-        <div className="conc-hero__pared-nombre">{vista.nombre}</div>
-      </div>
-
-      <div className="conc-hero__scrim" />
+      {vista.portada_url && <div className="conc-hero__bg" style={{ backgroundImage: `url("${vista.portada_url}")` }} />}
 
       {vista.portada_vehiculo_url && (
         <img
@@ -97,8 +88,8 @@ export function ConcesionariaPortada({ c, onUpdate }) {
       )}
 
       <div className="conc-hero__top">
-        <LogoMarca c={vista} size={56} className="conc-logo" />
-        <span className="conc-hero__top-nombre">{vista.nombre}</span>
+        <LogoMarca c={vista} size={80} className="conc-logo" />
+        <h1>{vista.nombre}</h1>
       </div>
 
       {esDueno && !abierto && (
@@ -203,13 +194,14 @@ function PortadaEditor({ c, draft, setD, color, moviendo, setMoviendo, onCerrar,
 
         <div className="portada-editor__grupo">
           <div className="portada-editor__label">Fondo de portada</div>
-          <div className="portada-editor__fondo" style={{ backgroundImage: `url("${draft.portada_url || FONDO_DEFAULT}")` }} />
+          <div className="portada-editor__fondo" style={draft.portada_url ? { backgroundImage: `url("${draft.portada_url}")` } : { background: '#141414' }} />
           <label className="portada-editor__btn">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="M21 15l-5-5L5 21" /></svg>
             {subiendo === 'fondo' ? 'Subiendo…' : 'Cambiar fondo'}
             <input type="file" accept="image/*" onChange={e => elegirImagen(e, 'fondo', 'portada_url')} />
           </label>
-          <p className="portada-editor__hint">Tu logo y nombre van sobre la pared.</p>
+          {draft.portada_url && <button type="button" className="portada-editor__btn" onClick={() => setD({ portada_url: '' })}>Quitar fondo</button>}
+          <p className="portada-editor__hint">Sin fondo, tu logo y tu nombre van sobre negro liso.</p>
         </div>
 
         <div className="portada-editor__grupo">

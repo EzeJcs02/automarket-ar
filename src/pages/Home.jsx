@@ -9,27 +9,16 @@ import CarCardSkeleton from '../components/CarCardSkeleton'
 import { ErrorState, Skeleton } from '../components/Estados'
 import { setPageMeta } from '../lib/seo'
 import { GuiaBoton } from '../components/GuiaModal'
-import { FONDO_SHOWROOM_DEFAULT } from '../lib/marca'
+import SiluetaTipo from '../components/SiluetaTipo'
+import { GRUPOS, NOMBRE_GRUPO } from '../lib/tipos'
 
-// Íconos de línea para los tipos: se leen bien sobre fondo claro.
-const RUEDAS = <><circle cx="10" cy="21" r="3.5" /><circle cx="33" cy="21" r="3.5" /></>
-const ICONOS = {
-  SUV: <><path d="M3 20v-7l4-2 5-7h18l6 7 5 1v8h-4M14 20h15M14 4v7" />{RUEDAS}</>,
-  Hatchback: <><path d="M3 20v-5l5-2 6-7h14l7 7 6 1v6h-4M14 20h15" />{RUEDAS}</>,
-  Sedán: <><path d="M2 20v-5l7-2 6-6h12l7 6 8 2v5h-4M14 20h15" />{RUEDAS}</>,
-  Pickup: <><path d="M3 20v-7h4l4-7h10v7h20v7h-4M21 13H7M14 20h15" />{RUEDAS}</>,
-  Minivan: <><path d="M3 20V9l5-5h24l9 9v7h-4M14 20h15M3 11h38" />{RUEDAS}</>,
-  Coupé: <><path d="M2 20v-4l9-3 7-6h9l9 6 6 2v5h-4M14 20h15" />{RUEDAS}</>,
-  moto: <><circle cx="9" cy="20" r="6" /><circle cx="35" cy="20" r="6" /><path d="M9 20l8-10h8l4 4h-9M25 10l10 10M14 10h6" /></>,
-  nautica: <><path d="M3 18h38l-5 6H8zM22 18V3l12 13H22M22 6L12 16h10" /></>,
-}
-
-const TIPOS = [
-  ...['SUV', 'Hatchback', 'Sedán', 'Pickup', 'Minivan', 'Coupé'].map(tipo => ({ tipo, icono: tipo, grupo: 'autos' })),
-  ...['Naked', 'Deportiva', 'Touring', 'Scooter', 'Enduro', 'Custom'].map(tipo => ({ tipo, icono: 'moto', grupo: 'motos' })),
-  ...['Lancha', 'Velero', 'Yate', 'Moto de Agua', 'Semi-rígido'].map(tipo => ({ tipo, icono: 'nautica', grupo: 'nautica' })),
+// Rangos para entrar directo por presupuesto: [texto, desde, hasta]
+const PRESUPUESTOS = [
+  ['Hasta $15 millones', 0, 15000000],
+  ['$15 a $20 millones', 15000000, 20000000],
+  ['$20 a $30 millones', 20000000, 30000000],
+  ['Más de $30 millones', 30000000, Infinity],
 ]
-const NOMBRES = { autos: ['auto', 'autos'], motos: ['moto', 'motos'], nautica: ['embarcación', 'embarcaciones'] }
 
 const colors = ['var(--accent)', '#1a7a4a', '#185FA5', '#a07a1c', '#5b52c4', '#c2471c']
 
@@ -43,7 +32,7 @@ export default function Home() {
   const [autos, setAutos] = useState([])
   const [concesionarias, setConcesionarias] = useState([])
   // null = todavía no sabemos qué hay en stock
-  const [stockPorTipo, setStockPorTipo] = useState(null)
+  const [stock, setStock] = useState(null)
   const [banners, setBanners] = useState([])
   const [rightAds, setRightAds] = useState([])
   const [autoFijado, setAutoFijado] = useState(null)
@@ -63,23 +52,19 @@ export default function Home() {
       setLoading(true)
       setCargaError(false)
       try {
-        const [rAutos, rConc, rBanners, rAds, rFijado, rCategorias] = await Promise.all([
+        const [rAutos, rConc, rBanners, rAds, rFijado, rStock] = await Promise.all([
           // Los pagos (urgente/destacado) van primero; después lo más nuevo, para que la sección nunca quede casi vacía.
-          supabase.from('autos').select('*, concesionarias(nombre, ciudad)').eq('activo', true).order('urgente', { ascending: false, nullsFirst: false }).order('destacado', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false }).limit(6),
+          supabase.from('autos').select('*, concesionarias(nombre, ciudad)').eq('activo', true).order('urgente', { ascending: false, nullsFirst: false }).order('destacado', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false }).limit(8),
           supabase.from('concesionarias').select('*').eq('aprobada', true).limit(6),
           supabase.from('concesionarias').select('id, nombre, portada_url, logo_url').eq('banner_activo', true).limit(10),
           supabase.from('publicidades').select('id, nombre, imagen_url, link_url, fondo').eq('activo', true).order('created_at', { ascending: false }),
           supabase.from('autos').select('*, concesionarias(nombre, ciudad)').eq('fijado_home', true).eq('activo', true).limit(20),
-          supabase.from('autos').select('categoria').eq('activo', true)
+          supabase.from('autos').select('categoria, marca, modelo, precio_ars, concesionaria_id, concesionarias(ciudad)').eq('activo', true)
         ])
         if (rAutos.error || rConc.error) throw rAutos.error || rConc.error
 
         setAutos(rAutos.data || [])
-        if (!rCategorias.error) {
-          const conteo = new Map()
-          for (const { categoria } of rCategorias.data || []) conteo.set(categoria, (conteo.get(categoria) || 0) + 1)
-          setStockPorTipo(conteo)
-        }
+        if (!rStock.error) setStock(rStock.data || [])
         setConcesionarias(rConc.data || [])
         setBanners(rBanners.data || [])
         setRightAds(rAds.data || [])
@@ -106,11 +91,19 @@ export default function Home() {
     return () => clearInterval(t)
   }, [banners.length, adsPaused])
 
-  const total = stockPorTipo ? [...stockPorTipo.values()].reduce((s, n) => s + n, 0) : null
+  const total = stock ? stock.length : null
+  const cuantos = filtro => (stock || []).filter(filtro).length
   // Solo tipos con vehículos publicados, para no mandar a nadie a un catálogo vacío.
-  const tiposConStock = stockPorTipo ? TIPOS.filter(t => stockPorTipo.get(t.tipo) > 0) : []
+  const tipos = [
+    ...GRUPOS.autos.map(t => ({ clave: t, nombre: t, href: `/catalogo?categoria=${encodeURIComponent(t)}`, n: cuantos(a => a.categoria === t) })),
+    ...['motos', 'nautica'].map(g => ({ clave: g, nombre: NOMBRE_GRUPO[g], href: `/catalogo?grupo=${g}`, n: cuantos(a => GRUPOS[g].includes(a.categoria)) })),
+  ].filter(t => t.n > 0)
+  const presupuestos = PRESUPUESTOS.map(([texto, min, max]) => ({
+    texto,
+    href: `/catalogo?${new URLSearchParams({ ...(min && { precioMin: min }), ...(max !== Infinity && { precioMax: max }) })}`,
+    n: cuantos(a => a.precio_ars && Number(a.precio_ars) >= min && Number(a.precio_ars) <= max),
+  })).filter(p => p.n > 0)
   const principal = autoFijado || autos[0] || null
-  const secundarios = autos.filter(a => a.id !== principal?.id).slice(0, 2)
   const publicarHref = concesionaria ? '/panel' : user ? '/mi-cuenta' : '/registro'
 
   return (
@@ -121,48 +114,28 @@ export default function Home() {
         </div>
       )}
 
-      <HomeHero principal={principal} secundarios={secundarios} esFijado={!!autoFijado} total={total} loading={loading} publicarHref={publicarHref} />
+      <HomeHero principal={principal} esFijado={!!autoFijado} stock={stock} loading={loading} />
 
-      {/* TIPOS */}
-      {tiposConStock.length > 0 && (
+      {/* TIPO Y PRESUPUESTO */}
+      {tipos.length > 0 && (
         <section className="home-section" aria-labelledby="home-tipos">
-          <h2 id="home-tipos" className="home-titulo">¿Qué estás buscando?</h2>
+          <h2 id="home-tipos" className="home-titulo">Elegí por tipo</h2>
           <div className="home-tipos">
-            {tiposConStock.map(({ tipo, icono, grupo }) => {
-              const n = stockPorTipo.get(tipo)
-              return (
-                <Link key={tipo} to={`/catalogo?categoria=${encodeURIComponent(tipo)}`} className="home-tipo">
-                  <svg width="44" height="28" viewBox="0 0 44 28" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONOS[icono]}</svg>
-                  <span className="home-tipo__nombre">{tipo}</span>
-                  <span className="home-tipo__cantidad">{n} {NOMBRES[grupo][n === 1 ? 0 : 1]}</span>
-                </Link>
-              )
-            })}
-            <Link to="/catalogo" className="home-tipo home-tipo--todo">
-              <svg width="44" height="28" viewBox="0 0 44 28" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M10 14h24M22 3v22" /></svg>
-              <span className="home-tipo__nombre">Ver todo</span>
-              <span className="home-tipo__cantidad">{total} {total === 1 ? 'vehículo' : 'vehículos'}</span>
-            </Link>
+            {tipos.map(t => (
+              <Link key={t.clave} to={t.href} className="home-tipo">
+                <SiluetaTipo tipo={t.clave} />
+                <span className="home-tipo__nombre">{t.nombre}</span>
+                <span className="home-tipo__cantidad">{t.n}</span>
+              </Link>
+            ))}
           </div>
+          {presupuestos.length > 1 && (
+            <div className="home-presupuestos" aria-label="Por presupuesto">
+              {presupuestos.map(p => <Link key={p.texto} to={p.href}>{p.texto}<small>{p.n}</small></Link>)}
+            </div>
+          )}
         </section>
       )}
-
-      {/* DOS BANNERS: comprador y agencia */}
-      <section className="home-section home-promos">
-        <Link to="/catalogo" className="home-promo home-promo--rojo">
-          <strong>¿Cuánto pagarías por mes?</strong>
-          <span>Cada publicación tiene simulador de cuotas: elegí plazo y tasa y mirá la cuota antes de llamar.</span>
-          <span className="home-promo__cta">Elegir un vehículo →</span>
-        </Link>
-        <div className="home-promo home-promo--negro">
-          <strong>¿Tenés una concesionaria?</strong>
-          <span>Publicá tu stock gratis y recibí consultas de compradores de Salta y el NOA.</span>
-          <div className="home-promo__acciones">
-            <Link to={publicarHref} className="home-promo__cta">Sumar mi agencia →</Link>
-            <GuiaBoton seccion="vendedores" style={{ color: '#d6d6d6', borderColor: '#555', borderRadius: '100px' }} />
-          </div>
-        </div>
-      </section>
 
       {/* RECIÉN PUBLICADOS */}
       <section className="home-section" aria-labelledby="home-recientes">
@@ -172,7 +145,7 @@ export default function Home() {
         </div>
         {loading ? (
           <div className="market-vehicle-grid">
-            {[1, 2, 3, 4, 5, 6].map(i => <CarCardSkeleton key={i} />)}
+            {[1, 2, 3, 4, 5, 6, 7, 8].map(i => <CarCardSkeleton key={i} />)}
           </div>
         ) : cargaError ? (
           <ErrorState onRetry={fetchAll} />
@@ -206,7 +179,7 @@ export default function Home() {
             </div>
           )}
           {banners.length > 0 && (
-            <Link to={`/concesionaria/${banners[bottomIdx]?.id}`} className="market-banner" style={{ backgroundImage: `url("${banners[bottomIdx]?.portada_url || FONDO_SHOWROOM_DEFAULT}")` }}>
+            <Link to={`/concesionaria/${banners[bottomIdx]?.id}`} className="market-banner" style={banners[bottomIdx]?.portada_url ? { backgroundImage: `url("${banners[bottomIdx].portada_url}")` } : undefined}>
               {banners[bottomIdx]?.logo_url
                 ? <img className="market-banner__logo" src={banners[bottomIdx].logo_url} alt="" />
                 : <span className="market-banner__logo market-banner__logo--inicial" aria-hidden="true">{banners[bottomIdx]?.nombre?.[0]?.toUpperCase()}</span>}
@@ -221,7 +194,7 @@ export default function Home() {
       )}
 
       {/* CONCESIONARIAS */}
-      <section className="home-banda" aria-labelledby="home-dealers">
+      <section className="home-agencias" aria-labelledby="home-dealers">
         <div className="home-section">
           <div className="home-section__cabecera">
             <h2 id="home-dealers" className="home-titulo">Concesionarias verificadas</h2>
@@ -232,16 +205,28 @@ export default function Home() {
             : concesionarias.length === 0
             ? <p className="home-vacio">Todavía no hay concesionarias registradas.</p>
             : <div className="home-dealers">
-                {concesionarias.map((c, i) => (
-                  <Link key={c.id} to={`/concesionaria/${c.id}`} className="home-dealer">
-                    <LogoConcesionaria c={c} i={i} />
-                    <div className="home-dealer__datos">
-                      <strong>{c.nombre}</strong>
-                      {c.ciudad && <span>{c.ciudad}</span>}
-                    </div>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803d" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="Verificada"><path d="M20 6L9 17l-5-5" /></svg>
-                  </Link>
-                ))}
+                {concesionarias.map((c, i) => {
+                  const n = cuantos(a => a.concesionaria_id === c.id)
+                  const foto = c.portada_url || autos.find(a => a.concesionaria_id === c.id && a.fotos?.[0])?.fotos[0]
+                  return (
+                    <Link key={c.id} to={`/concesionaria/${c.id}`} className="home-dealer">
+                      {foto ? <img className="home-dealer__portada" src={foto} alt="" loading="lazy" /> : <div className="home-dealer__portada" />}
+                      <LogoConcesionaria c={c} i={i} />
+                      <div className="home-dealer__datos">
+                        <strong>{c.nombre}</strong>
+                        <span>{[c.ciudad?.split(',')[0], n > 0 && `${n} ${n === 1 ? 'vehículo' : 'vehículos'}`].filter(Boolean).join(' · ')}</span>
+                      </div>
+                    </Link>
+                  )
+                })}
+                <div className="home-sumate">
+                  <strong>¿Tenés una agencia?</strong>
+                  <span>Publicá tu stock gratis y recibí consultas de compradores de Salta y el NOA.</span>
+                  <div>
+                    <Link to={publicarHref} className="pill-btn pill-btn--blanco">Sumar mi agencia</Link>
+                    <GuiaBoton seccion="vendedores" style={{ color: '#d6d6d6', borderColor: '#555', borderRadius: '100px' }} />
+                  </div>
+                </div>
               </div>
           }
         </div>

@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { useComparador } from '../context/ComparadorContext'
 import PageHeader from '../components/PageHeader'
+import { EmptyState } from '../components/Estados'
 
 const SPECS = [
   ['Marca', a => a.marca],
@@ -20,43 +21,41 @@ export default function Comparador() {
   const { lista, quitar, limpiar } = useComparador()
 
   if (lista.length === 0) return (
-    <div className="page-wrapper" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 'calc(100vh - 58px)' }}>
-      <div style={{ textAlign: 'center' }}>
-        <div style={{ fontFamily: 'var(--font-display)', fontSize: '40px', marginBottom: '1rem' }}>Comparador</div>
-        <p style={{ color: 'var(--gray4)', fontSize: '15px', marginBottom: '2rem' }}>Agregá vehículos desde el catálogo para compararlos.</p>
-        <button className="btn-primary" onClick={() => navigate('/catalogo')}>Ir al catálogo →</button>
+    <div className="page-wrapper">
+      <PageHeader compacto titulo="Comparador">
+        <p>Poné hasta 3 vehículos lado a lado: precio, año, kilómetros y más.</p>
+      </PageHeader>
+      <div className="cat-contenedor pagina-cuerpo">
+        <EmptyState titulo="Todavía no elegiste vehículos" texto="Tocá “Comparar” en las tarjetas del catálogo para sumarlos acá." accion="Ir al catálogo" to="/catalogo" />
       </div>
     </div>
   )
 
   return (
     <div className="page-wrapper">
-      <PageHeader etiqueta="Hasta 3 vehículos" titulo="Comparador" aside={
-        <div style={{ display: 'flex', gap: '10px' }}>
-          <button className="btn-secondary" onClick={() => navigate('/catalogo')} style={{ fontSize: '13px', padding: '8px 18px' }}>+ Agregar vehículo</button>
-          <button className="btn-secondary" onClick={limpiar} style={{ fontSize: '13px', padding: '8px 18px', borderColor: 'rgba(230,51,41,0.4)', color: 'var(--accent)' }}>Limpiar</button>
+      <PageHeader compacto titulo="Comparador" aside={
+        <div className="comp-acciones">
+          {lista.length < 3 && <button className="pill-btn pill-btn--blanco" onClick={() => navigate('/catalogo')}>+ Agregar vehículo</button>}
+          <button className="cabecera__boton" onClick={limpiar}>Limpiar</button>
         </div>
       }>
-        <div className="page-head__dato">{lista.length} vehículo{lista.length !== 1 ? 's' : ''} seleccionado{lista.length !== 1 ? 's' : ''}</div>
+        <p>{lista.length} de 3 vehículos</p>
       </PageHeader>
 
-      <div className="responsive-section" style={{ overflowX: 'auto', padding: '2rem 4rem' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '600px' }}>
+      <div className="cat-contenedor pagina-cuerpo">
+        <div className="comp-caja">
+        <table className="comp-tabla" style={{ minWidth: `${130 + lista.length * 200}px` }}>
           <thead>
             <tr>
-              <th style={{ width: '160px', padding: '16px 20px', textAlign: 'left', fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', letterSpacing: '.1em', textTransform: 'uppercase', borderBottom: '1px solid var(--gray2)' }}>Especificación</th>
+              <th><span className="sr-only">Característica</span></th>
               {lista.map(a => (
-                <th key={a.id} style={{ padding: '16px 20px', borderBottom: '1px solid var(--gray2)', minWidth: '220px' }}>
-                  <div style={{ position: 'relative' }}>
-                    {a.fotos?.[0] && (
-                      <img src={a.fotos[0]} alt={a.modelo} style={{ width: '100%', height: '140px', objectFit: 'cover', borderRadius: 'var(--radius)', marginBottom: '12px', display: 'block' }} />
-                    )}
-                    <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent)', marginBottom: '4px' }}>{a.marca}</div>
-                    <div style={{ fontFamily: 'var(--font-display)', fontSize: '19px', lineHeight: 1, marginBottom: '8px' }}>{a.modelo}</div>
-                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                      <button className="btn-primary" onClick={() => navigate(`/auto/${a.id}`)} style={{ padding: '6px 14px', fontSize: '11px' }}>Ver detalle</button>
-                      <button onClick={() => quitar(a.id)} style={{ padding: '6px 14px', fontSize: '11px', borderRadius: 'var(--radius)', border: '1px solid var(--gray3)', background: 'transparent', color: 'var(--gray4)', cursor: 'pointer' }}>Quitar</button>
-                    </div>
+                <th key={a.id}>
+                  {a.fotos?.[0] && <img src={a.fotos[0]} alt="" />}
+                  <span>{a.marca}</span>
+                  <strong>{a.modelo}</strong>
+                  <div>
+                    <button className="pill-btn pill-btn--negro" onClick={() => navigate(`/auto/${a.id}`)}>Ver detalle</button>
+                    <button className="pill-btn pill-btn--borde" onClick={() => quitar(a.id)}>Quitar</button>
                   </div>
                 </th>
               ))}
@@ -67,18 +66,15 @@ export default function Comparador() {
               const values = lista.map(a => getter(a))
               const allSame = values.every(v => v === values[0])
               return (
-                <tr key={label} style={{ borderBottom: '1px solid var(--gray2)' }}>
-                  <td style={{ padding: '14px 20px', fontSize: '12px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', textTransform: 'uppercase', letterSpacing: '.08em' }}>{label}</td>
-                  {lista.map((a, i) => (
-                    <td key={a.id} style={{ padding: '14px 20px', fontSize: '14px', fontWeight: 600, color: !allSame && label === 'Precio ARS' ? 'var(--accent)' : 'var(--white)', background: i % 2 === 0 ? 'rgba(0,0,0,0.02)' : 'transparent' }}>
-                      {getter(a)}
-                    </td>
-                  ))}
+                <tr key={label}>
+                  <th scope="row">{label}</th>
+                  {lista.map(a => <td key={a.id} className={!allSame && label === 'Precio ARS' ? 'is-distinto' : undefined}>{getter(a)}</td>)}
                 </tr>
               )
             })}
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   )

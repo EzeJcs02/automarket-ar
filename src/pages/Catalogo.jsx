@@ -8,11 +8,8 @@ import { setPageMeta } from '../lib/seo'
 import { GuiaBoton } from '../components/GuiaModal'
 import PageHeader from '../components/PageHeader'
 import { EmptyState, ErrorState } from '../components/Estados'
+import { GRUPOS, NOMBRE_GRUPO } from '../lib/tipos'
 
-const CAT_AUTOS = ['SUV', 'Hatchback', 'Sedán', 'Pickup', 'Minivan', 'Coupé']
-const CAT_MOTOS = ['Naked', 'Deportiva', 'Touring', 'Scooter', 'Enduro', 'Custom']
-const CAT_NAUTICA = ['Lancha', 'Velero', 'Yate', 'Moto de Agua', 'Semi-rígido']
-const GRUPOS = { autos: CAT_AUTOS, motos: CAT_MOTOS, nautica: CAT_NAUTICA }
 const PAGE_SIZE = 24
 const VACIO = { busqueda: '', tipo: '', grupo: '', categoria: '', marca: '', precioMin: '', precioMax: '', anioDesde: '', anioHasta: '', concesionaria: '', combustible: '', ciudad: '', kmMax: '', transmision: '' }
 
@@ -58,7 +55,10 @@ export default function Catalogo() {
   const [loading, setLoading] = useState(true)
   const [favoritoIds, setFavoritoIds] = useState(new Set())
   const [page, setPage] = useState(1)
-  const [filtros, setFiltros] = useState({ ...VACIO, busqueda: searchParams.get('q') || '', categoria: searchParams.get('categoria') || '', ciudad: searchParams.get('ciudad') || '' })
+  const [filtros, setFiltros] = useState(() => {
+    const url = k => searchParams.get(k) || ''
+    return { ...VACIO, busqueda: url('q'), categoria: url('categoria'), ciudad: url('ciudad'), grupo: GRUPOS[url('grupo')] ? url('grupo') : '', precioMin: url('precioMin'), precioMax: url('precioMax') }
+  })
   const [texto, setTexto] = useState(searchParams.get('q') || '')
   const [ciudadTexto, setCiudadTexto] = useState(searchParams.get('ciudad') || '')
   const [alertaError, setAlertaError] = useState('')
@@ -142,8 +142,11 @@ export default function Catalogo() {
     if (f.transmision) q = q.eq('transmision', f.transmision)
     if (f.kmMax) q = q.lte('kilometraje', f.kmMax)
     if (f.busqueda) {
-      const safe = f.busqueda.replace(/[%_,()]/g, '\\$&')
-      q = q.or(`marca.ilike.%${safe}%,modelo.ilike.%${safe}%`)
+      // Palabra por palabra, para que "Ford Focus" encuentre marca Ford + modelo Focus.
+      for (const palabra of f.busqueda.split(/\s+/)) {
+        const safe = palabra.replace(/[%_,()]/g, '\\$&')
+        q = q.or(`marca.ilike.%${safe}%,modelo.ilike.%${safe}%`)
+      }
     }
     if (f.ciudad) {
       const safe = f.ciudad.replace(/[%_,()]/g, '\\$&')
@@ -220,7 +223,6 @@ export default function Catalogo() {
     }
   }, [stock])
 
-  const NOMBRE_GRUPO = { autos: 'Autos', motos: 'Motos', nautica: 'Náutica' }
   const etiqueta = {
     busqueda: v => `“${v}”`, tipo: v => (v === 'nuevo' ? 'Nuevos' : 'Usados'), grupo: v => NOMBRE_GRUPO[v], categoria: v => v, marca: v => v,
     precioMin: v => `Desde ${pesos(v)}`, precioMax: v => `Hasta ${pesos(v)}`, anioDesde: v => `Desde ${v}`, anioHasta: v => `Hasta ${v}`,

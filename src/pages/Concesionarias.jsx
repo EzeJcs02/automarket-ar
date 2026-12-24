@@ -68,6 +68,8 @@ export function Concesionarias() {
   const q = busqueda.trim().toLowerCase()
   const filtradas = q ? lista.filter(c => c.nombre?.toLowerCase().includes(q) || c.ciudad?.toLowerCase().includes(q)) : lista
   const destacadas = q ? [] : lista.filter(c => c.destacada)
+  // La destacada ya se ve arriba: no se repite en la grilla.
+  const resto = filtradas.filter(c => !destacadas.includes(c))
   const totalAutos = Object.values(stock).reduce((s, x) => s + x.n, 0)
   const datos = c => ({ stock: stock[c.id] || { n: 0, fotos: [] }, resena: resenas[c.id] })
 
@@ -97,14 +99,14 @@ export function Concesionarias() {
 
             <section>
               <div className="sec-titulo">
-                <h2>{q ? `${filtradas.length} resultado${filtradas.length !== 1 ? 's' : ''}` : 'Todas las agencias'}</h2>
+                <h2>{q ? `${filtradas.length} resultado${filtradas.length !== 1 ? 's' : ''}` : destacadas.length > 0 ? 'Más agencias' : 'Todas las agencias'}</h2>
                 <GuiaBoton seccion="agencias" />
               </div>
               {q && filtradas.length === 0
                 ? <p style={{ color: 'var(--gray4)', fontSize: '15px', margin: '0 0 56px' }}>No hay agencias que coincidan con “{busqueda.trim()}”.</p>
                 : (
                   <div className="ag-grilla">
-                    {filtradas.map(c => <AgenciaCard key={c.id} c={c} i={lista.indexOf(c)} {...datos(c)} />)}
+                    {resto.map(c => <AgenciaCard key={c.id} c={c} i={lista.indexOf(c)} {...datos(c)} />)}
                     {!q && (
                       <div className="ag-sumate">
                         <strong>¿Tenés una agencia en Salta o el NOA?</strong>
@@ -248,8 +250,10 @@ export function ConcesionariaDetalle() {
   return (
     <div className="page-wrapper">
       {/* VOLVER */}
-      <div className="cat-contenedor ad-volver">
-        <button onClick={() => navigate('/concesionarias')} className="ad-volver__btn">← Volver a concesionarias</button>
+      <div className="conc-volver zona-oscura">
+        <div className="cat-contenedor ad-volver">
+          <button onClick={() => navigate('/concesionarias')} className="ad-volver__btn">← Volver a concesionarias</button>
+        </div>
       </div>
 
       {/* PORTADA PERSONALIZABLE */}

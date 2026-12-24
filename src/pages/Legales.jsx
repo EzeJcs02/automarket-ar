@@ -1,12 +1,11 @@
 ﻿import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import PageHeader from '../components/PageHeader'
 
 const Section = ({ num, title, children }) => (
-  <section style={{ marginBottom: '3rem' }}>
-    <h2 style={{ color: 'var(--accent)', fontSize: '13px', marginBottom: '1rem' }}>
-      {num}. {title}
-    </h2>
-    <div style={{ color: 'var(--gray4)', lineHeight: '1.9', fontSize: '15px' }}>{children}</div>
+  <section>
+    <h3>{Number(num)}. {title}</h3>
+    <div>{children}</div>
   </section>
 )
 
@@ -14,17 +13,16 @@ export default function Legales() {
   useEffect(() => { window.scrollTo(0, 0) }, [])
 
   return (
-    <div style={{ background: 'var(--black)', minHeight: '100vh', padding: '6rem 1.5rem 4rem' }}>
-      <div style={{ maxWidth: '780px', margin: '0 auto' }}>
-        <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent)', marginBottom: '1rem' }}>
-          Información legal
-        </div>
-        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(27px,4.6vw,49px)', lineHeight: 1, marginBottom: '1rem' }}>
-          Términos y<br />condiciones
-        </h1>
-        <p style={{ color: 'var(--gray4)', fontSize: '13px', marginBottom: '4rem' }}>
-          Última actualización: abril 2026 · FIORA MARKET — Salta, Argentina
-        </p>
+    <div className="page-wrapper">
+      <PageHeader titulo="Información legal">
+        <p>Última actualización: abril 2026 · FIORA MARKET — Salta, Argentina</p>
+        <nav className="pl-saltos" aria-label="Ir a">
+          <a href="#terminos" className="pill-btn pill-btn--blanco">Términos y condiciones</a>
+          <a href="#privacidad" className="pill-btn pill-btn--blanco">Política de privacidad</a>
+        </nav>
+      </PageHeader>
+      <div className="cat-contenedor pagina-cuerpo legal">
+        <h2 id="terminos">Términos y condiciones</h2>
 
         <Section num="01" title="Aceptación de los términos">
           Al acceder y utilizar el sitio web <strong style={{ color: 'var(--white)' }}>fioramarket.store</strong> (en adelante "FIORA MARKET" o "la Plataforma"), el usuario acepta en su totalidad los presentes Términos y Condiciones. Si no está de acuerdo con alguno de los términos aquí expuestos, deberá abstenerse de utilizar la Plataforma.
@@ -66,14 +64,7 @@ export default function Legales() {
           FIORA MARKET no garantiza la exactitud, integridad o actualidad de la información publicada por los vendedores. La Plataforma no es responsable por daños directos o indirectos derivados del uso de la información contenida en las publicaciones.
         </Section>
 
-        <div style={{ borderTop: '1px solid var(--gray2)', paddingTop: '4rem', marginTop: '2rem' }}>
-          <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent)', marginBottom: '1rem' }}>
-            Información legal
-          </div>
-          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(24px,3.8vw,36px)', lineHeight: 1, marginBottom: '3rem' }}>
-            Política de<br />privacidad
-          </h2>
-        </div>
+        <h2 id="privacidad">Política de privacidad</h2>
 
         <Section num="01" title="Responsable del tratamiento">
           FIORA MARKET, con sede en Salta, Argentina, es responsable del tratamiento de los datos personales recolectados a través de la Plataforma, en cumplimiento de la Ley 25.326 de Protección de Datos Personales de la República Argentina.

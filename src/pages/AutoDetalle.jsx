@@ -241,7 +241,7 @@ export default function AutoDetalle() {
             role={fotos.length > 0 ? 'button' : undefined}
             tabIndex={fotos.length > 0 ? 0 : undefined}
             aria-label={fotos.length > 0 ? 'Ampliar foto' : undefined}
-            style={{ width: '100%', height: 'clamp(200px, 45vw, 450px)', background: 'linear-gradient(135deg, var(--gray2), var(--gray1))', borderRadius: 'var(--radius-lg)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem', overflow: 'hidden', boxShadow: '0 10px 30px rgba(0,0,0,0.08)', cursor: fotos.length > 0 ? 'zoom-in' : 'default', position: 'relative' }}>
+            style={{ width: '100%', height: 'clamp(200px, 45vw, 450px)', background: 'linear-gradient(135deg, var(--gray2), var(--gray1))', borderRadius: 'var(--radius-lg)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem', overflow: 'hidden', cursor: fotos.length > 0 ? 'zoom-in' : 'default', position: 'relative' }}>
             {fotos.length > 0
               ? <img src={fotos[fotoIdx]} alt={auto.modelo} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
               : <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="var(--gray3)" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" opacity=".2"><path d="M5 17H3a2 2 0 01-2-2v-4l2.5-6h13L19 11v4a2 2 0 01-2 2h-2"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="17.5" r="2.5"/></svg></div>
@@ -255,7 +255,7 @@ export default function AutoDetalle() {
 
           {/* MINIATURAS */}
           {fotos.length > 1 && (
-            <div style={{ display: 'flex', gap: '10px', overflowX: 'auto', paddingBottom: '4px' }}>
+            <div className="ad-minis">
               {fotos.map((f, i) => (
                 <div key={i} onClick={() => setFotoIdx(i)}
                   onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setFotoIdx(i) } }}
@@ -285,7 +285,7 @@ export default function AutoDetalle() {
             </div>
             {esParticular && (
               <button onClick={toggleFavorito} aria-pressed={isFavorito}
-                style={{ background: isFavorito ? 'var(--accent)' : 'var(--gray1)', color: isFavorito ? '#fff' : 'var(--white)', border: '1px solid var(--gray2)', borderRadius: '50%', width: '42px', height: '42px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontSize: '18px', transition: 'all .2s', flexShrink: 0 }}
+                style={{ background: isFavorito ? 'var(--accent)' : '#fff', color: isFavorito ? '#fff' : 'var(--white)', border: 0, borderRadius: '50%', width: '42px', height: '42px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontSize: '18px', transition: 'all .2s', flexShrink: 0 }}
                 title={isFavorito ? 'Quitar de favoritos' : 'Guardar en favoritos'} aria-label={isFavorito ? 'Quitar de favoritos' : 'Guardar en favoritos'}>
                 {isFavorito ? '♥' : '♡'}
               </button>
@@ -402,7 +402,7 @@ export default function AutoDetalle() {
             const cuota = tem === 0 ? capital / cuotasMeses : capital * (tem * Math.pow(1 + tem, cuotasMeses)) / (Math.pow(1 + tem, cuotasMeses) - 1)
             const cuotaDisplay = isFinite(cuota) && cuota > 0 ? `$${Math.round(cuota).toLocaleString('es-AR')}` : '—'
             return (
-              <div style={{ background: 'var(--gray1)', borderRadius: 'var(--radius-lg)', padding: '1.25rem', marginBottom: '1.5rem' }}>
+              <div className="ad-caja">
                 <div className="ad-subtitulo">Calculadora de cuotas</div>
                 <div className="form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '12px' }}>
                   <label style={{ fontSize: '12px', color: 'var(--gray4)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
@@ -422,7 +422,7 @@ export default function AutoDetalle() {
                       min="0" max="500" />
                   </label>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--black)', padding: '12px 14px', borderRadius: 'var(--radius)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--fondo)', padding: '12px 14px', borderRadius: 'var(--radius)' }}>
                   <div style={{ fontSize: '13px', color: 'var(--gray4)' }}>{cuotasMeses} cuotas de</div>
                   <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '20px', color: 'var(--white)' }}>{cuotaDisplay}</div>
                 </div>
@@ -435,7 +435,7 @@ export default function AutoDetalle() {
         {/* DETALLES */}
         <div className="autodetalle-detalles">
           <h2 className="ad-seccion">Especificaciones</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '10px' }}>
+          <dl className="ad-bloque ad-specs">
             {[['Año', auto.anio],
               ['Kilometraje', auto.kilometraje === 0 ? '0 km' : `${Number(auto.kilometraje).toLocaleString('es-AR')} km`],
               ['Combustible', auto.combustible],
@@ -443,17 +443,14 @@ export default function AutoDetalle() {
               ['Color', auto.color],
               ['Estado', auto.tipo === 'nuevo' ? 'Nuevo' : 'Usado']]
               .filter(([, v]) => v).map(([label, val]) => (
-              <div key={label} style={{ background: 'var(--gray1)', padding: '16px', borderRadius: 'var(--radius-lg)' }}>
-                <div style={{ fontSize: '13px', color: 'var(--gray4)', marginBottom: '4px' }}>{label}</div>
-                <div style={{ fontSize: '17px', fontWeight: 700, color: 'var(--white)' }}>{val}</div>
-              </div>
+              <div key={label}><dt>{label}</dt><dd>{val}</dd></div>
             ))}
-          </div>
+          </dl>
 
           {auto.descripcion && (
             <>
               <h2 className="ad-seccion">Descripción</h2>
-              <p style={{ fontSize: '15px', color: 'var(--gray5)', lineHeight: 1.8, background: 'var(--gray1)', padding: '1.5rem', borderRadius: 'var(--radius-lg)', whiteSpace: 'pre-wrap', margin: 0 }}>
+              <p className="ad-bloque ad-descripcion">
                 {auto.descripcion}
               </p>
             </>

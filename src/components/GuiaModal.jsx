@@ -226,7 +226,7 @@ function SeccionGuia({ s }) {
       )}
       {s.boton && (
         <a href={s.boton.url} target="_blank" rel="noopener noreferrer"
-          style={{ display: 'inline-block', marginTop: '1rem', padding: '8px 20px', background: 'var(--accent)', color: '#fff', borderRadius: 'var(--radius)', fontSize: '13px', fontWeight: 600, textDecoration: 'none', letterSpacing: '.03em' }}>
+          style={{ display: 'inline-block', marginTop: '1rem', padding: '8px 20px', background: '#141414', color: '#fff', borderRadius: '100px', fontSize: '14px', fontWeight: 700, textDecoration: 'none' }}>
           {s.boton.label} →
         </a>
       )}
@@ -283,7 +283,7 @@ export function GuiaBoton({ seccion, style = {} }) {
       {open && (
         <div
           onClick={() => setOpen(false)}
-          style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.85)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px 16px' }}
+          style={{ position: 'fixed', inset: 0, background: 'rgba(20,20,20,.6)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px 16px' }}
         >
           <div
             ref={modalRef}
@@ -291,7 +291,7 @@ export function GuiaBoton({ seccion, style = {} }) {
             role="dialog"
             aria-modal="true"
             aria-label={data?.titulo}
-            style={{ background: 'var(--gray1)', border: '1px solid var(--gray2)', borderRadius: 'var(--radius-lg)', width: '100%', maxWidth: '780px', height: '88vh', display: 'flex', flexDirection: 'column', position: 'relative' }}
+            style={{ background: '#fff', borderRadius: '14px', width: '100%', maxWidth: '780px', height: '88vh', display: 'flex', flexDirection: 'column', position: 'relative' }}
           >
             {/* Header */}
             <div style={{ padding: '2rem 2.5rem', borderBottom: '1px solid var(--gray2)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexShrink: 0 }}>
@@ -305,7 +305,7 @@ export function GuiaBoton({ seccion, style = {} }) {
               </div>
               <button
                 onClick={() => setOpen(false)}
-                style={{ background: 'transparent', border: '1px solid var(--gray2)', borderRadius: 'var(--radius)', color: 'var(--gray4)', cursor: 'pointer', padding: '8px', display: 'flex', alignItems: 'center', flexShrink: 0 }}
+                style={{ background: 'transparent', border: '1px solid var(--gray2)', borderRadius: '50%', color: 'var(--gray4)', cursor: 'pointer', padding: '9px', display: 'flex', alignItems: 'center', flexShrink: 0 }}
               >
                 <IconClose />
               </button>

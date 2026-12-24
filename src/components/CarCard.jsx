@@ -1,89 +1,66 @@
 import { useNavigate } from 'react-router-dom'
 import { useComparador } from '../context/ComparadorContext'
+import { kmDe, precioDe } from '../lib/vehiculo'
 
 export default function CarCard({ auto, isFavorito = false, onToggleFavorito }) {
   const navigate = useNavigate()
   const { agregar, quitar, estaEnLista, lista } = useComparador()
   const enComparador = estaEnLista(auto.id)
-  const foto = auto.fotos?.[0]
-  const plan = auto.concesionarias?.plan
-  const esVerificada = plan === 'premium'
-
-  function formatPrice(n) {
-    if (!n) return 'Consultar'
-    return '$' + Number(n).toLocaleString('es-AR')
-  }
+  const comparadorLleno = !enComparador && lista.length >= 3
+  const fotos = auto.fotos || []
+  const agencia = auto.concesionarias
+  const ver = () => navigate(`/auto/${auto.id}`)
 
   return (
-    <div
+    <article
       className="car-card"
-      onClick={() => navigate(`/auto/${auto.id}`)}
-      onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate(`/auto/${auto.id}`) } }}
+      onClick={ver}
+      onKeyDown={e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ver() } }}
       role="link"
       tabIndex={0}
       aria-label={`Ver ${auto.marca} ${auto.modelo}`}
-      style={{ position: 'relative' }}
     >
-      {/* BADGE BOOST — arriba izquierda, flush con el borde */}
-      {auto.urgente ? (
-        <div style={{ position: 'absolute', top: '12px', left: '12px', zIndex: 10, fontSize: '12px', fontWeight: 700, padding: '5px 10px', borderRadius: '100px', background: 'var(--accent)', color: '#fff' }}>
-          Urgente
+      <div className="car-foto">
+        {fotos[0]
+          ? <img className="car-img-real" src={fotos[0]} alt={`${auto.marca} ${auto.modelo} ${auto.anio}`} loading="lazy" decoding="async" />
+          : <div className="car-img-placeholder">Sin fotos todavía</div>}
+        <div className="car-sellos">
+          {auto.urgente ? <span className="car-sello car-sello--urgente">Urgente</span> : auto.destacado ? <span className="car-sello">Destacado</span> : null}
+          {auto.tipo === 'nuevo' && <span className="car-sello car-sello--claro">Nuevo</span>}
         </div>
-      ) : auto.destacado ? (
-        <div style={{ position: 'absolute', top: '12px', left: '12px', zIndex: 10, fontSize: '12px', fontWeight: 700, padding: '5px 10px', borderRadius: '100px', background: '#141414', color: '#fff' }}>
-          Destacado
-        </div>
-      ) : null}
-
-      {/* BOTÓN FAVORITO */}
-      {onToggleFavorito && (
-        <button
-          onClick={e => { e.stopPropagation(); onToggleFavorito(auto.id) }}
-          style={{ position: 'absolute', top: '10px', right: '10px', zIndex: 10, background: isFavorito ? 'var(--accent)' : 'rgba(0,0,0,.55)', border: 'none', borderRadius: '50%', width: '32px', height: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontSize: '16px', transition: 'all .2s', backdropFilter: 'blur(4px)' }}
-          title={isFavorito ? 'Quitar de favoritos' : 'Guardar en favoritos'}>
-          {isFavorito ? '♥' : '♡'}
-        </button>
-      )}
-
-      <div style={{ position: 'relative' }}>
-        {foto
-          ? <img className="car-img-real" src={foto} alt={`${auto.marca} ${auto.modelo} ${auto.anio}`} loading="lazy" decoding="async" style={{ outline: auto.urgente ? '2px solid var(--accent)' : auto.destacado ? '2px solid #a07a1c' : 'none' }} />
-          : <div className="car-img-placeholder"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" opacity=".3"><path d="M5 17H3a2 2 0 01-2-2v-4l2.5-6h13L19 11v4a2 2 0 01-2 2h-2"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="17.5" r="2.5"/></svg></div>
-        }
-
-        <span className={`car-badge ${auto.tipo === 'nuevo' ? 'badge-new' : 'badge-used'}`}>
-          {auto.tipo === 'nuevo' ? 'Nuevo' : 'Usado'}
-        </span>
-
-        {/* BOTÓN COMPARADOR — posicionado sobre la imagen */}
-        <button
-          onClick={e => { e.stopPropagation(); enComparador ? quitar(auto.id) : agregar(auto) }}
-          disabled={!enComparador && lista.length >= 3}
-          title={enComparador ? 'Quitar del comparador' : lista.length >= 3 ? 'Comparador lleno (máx. 3)' : 'Agregar al comparador'}
-          style={{ position: 'absolute', bottom: '10px', right: '10px', zIndex: 10, background: enComparador ? 'var(--accent)' : 'rgba(0,0,0,.55)', border: 'none', borderRadius: '100px', padding: '5px 10px', display: 'flex', alignItems: 'center', gap: '4px', cursor: !enComparador && lista.length >= 3 ? 'not-allowed' : 'pointer', fontSize: '12px', color: '#fff', fontWeight: 700, backdropFilter: 'blur(4px)', opacity: !enComparador && lista.length >= 3 ? 0.4 : 1, transition: 'all .2s' }}>
-          ⇄ {enComparador ? 'En comparador' : 'Comparar'}
-        </button>
+        {fotos.length > 1 && <span className="car-cantidad-fotos">{fotos.length} fotos</span>}
+        {onToggleFavorito && (
+          <button
+            className="car-favorito"
+            aria-pressed={isFavorito}
+            aria-label={isFavorito ? 'Quitar de favoritos' : 'Guardar en favoritos'}
+            onClick={e => { e.stopPropagation(); onToggleFavorito(auto.id) }}>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill={isFavorito ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M12 20.5S3.5 15.6 3.5 9.3A4.8 4.8 0 0 1 12 6.3a4.8 4.8 0 0 1 8.5 3c0 6.3-8.5 11.2-8.5 11.2z" /></svg>
+          </button>
+        )}
       </div>
 
       <div className="car-body">
-        <div className="car-brand" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          {auto.marca}
-          {esVerificada && (
-            <span title="Agencia Verificada" style={{ fontSize: '11px', color: 'var(--accent)', fontWeight: 700, background: 'rgba(230,51,41,.1)', padding: '2px 7px', borderRadius: '100px', border: '1px solid rgba(230,51,41,.3)' }}>✓ Verificada</span>
-          )}
+        <h3 className="car-name">{auto.marca?.trim()} {auto.modelo}</h3>
+        <p className="car-specs">{[auto.anio, kmDe(auto), auto.combustible].filter(Boolean).join(' · ')}</p>
+        <div className="car-precios">
+          <span className="car-price">{precioDe(auto)}</span>
+          {auto.precio_ars && auto.precio_usd && <span className="car-usd">USD {Number(auto.precio_usd).toLocaleString('es-AR')}</span>}
         </div>
-        <div className="car-name">{auto.modelo}</div>
-        <div className="car-specs">
-          <span>{auto.anio}</span>
-          <span>{auto.kilometraje === 0 ? '0 km' : `${Number(auto.kilometraje).toLocaleString('es-AR')} km`}</span>
-          {auto.combustible && <span>{auto.combustible}</span>}
+        <div className="car-pie">
+          <span className="car-dealer">{agencia?.nombre || (auto.concesionaria_id ? '' : 'Particular')}
+            {agencia?.plan === 'premium' && <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="Verificada"><path d="M20 6L9 17l-5-5" /></svg>}
+            {agencia?.ciudad && <small>{agencia.ciudad.split(',')[0]}</small>}</span>
+          <button
+            className="car-comparar"
+            aria-pressed={enComparador}
+            disabled={comparadorLleno}
+            title={comparadorLleno ? 'Comparador lleno (máx. 3)' : undefined}
+            onClick={e => { e.stopPropagation(); if (enComparador) quitar(auto.id); else agregar(auto) }}>
+            {enComparador ? 'Comparando' : 'Comparar'}
+          </button>
         </div>
-        <div className="car-price">{formatPrice(auto.precio_ars)}</div>
-        {auto.precio_usd && <div style={{ fontSize: '13px', color: 'var(--gray4)', marginTop: '2px' }}>USD {Number(auto.precio_usd).toLocaleString('es-AR')}</div>}
-        {auto.concesionarias?.nombre && (
-          <div className="car-dealer">{auto.concesionarias.nombre} · {auto.concesionarias.ciudad}</div>
-        )}
       </div>
-    </div>
+    </article>
   )
 }

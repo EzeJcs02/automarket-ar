@@ -201,7 +201,7 @@ export default function Admin() {
     <div className="page-wrapper panel-layout">
 
       {/* SIDEBAR */}
-      <div className="panel-sidebar" style={{ borderRight: '1px solid var(--gray2)', padding: '2rem 0', background: 'var(--gray1)' }}>
+      <div className="panel-sidebar" style={{ padding: '2rem 0' }}>
         <div style={{ padding: '0 1.5rem 1.5rem', fontFamily: 'var(--font-display)', fontSize: '18px', color: 'var(--white)', borderBottom: '1px solid var(--gray2)', marginBottom: '1.5rem', fontWeight: 'bold' }}>
           Administración
         </div>
@@ -234,7 +234,7 @@ export default function Admin() {
                 <div style={{ fontFamily: 'var(--font-display)', fontSize: '32px', marginBottom: '.5rem' }}>Revisión de cuentas</div>
                 <div style={{ fontSize: '14px', color: 'var(--gray5)', marginBottom: '3rem' }}>Aprobá o rechazá las nuevas solicitudes de concesionarias.</div>
                 {pendientes.length === 0
-                  ? <div style={{ padding: '4rem', textAlign: 'center', background: 'var(--gray1)', borderRadius: 'var(--radius-lg)' }}><p style={{ color: 'var(--gray4)', fontSize: '15px' }}>No hay solicitudes de alta pendientes.</p></div>
+                  ? <div style={{ padding: '4rem', textAlign: 'center', background: '#fff', borderRadius: '14px' }}><p style={{ color: 'var(--gray4)', fontSize: '15px' }}>No hay solicitudes de alta pendientes.</p></div>
                   : <div style={{ overflowX: 'auto' }}><table className="panel-table" style={{ minWidth: '600px' }}>
                       <thead><tr>{['Concesionaria','Ubicación','Contacto','Fecha','Resolución'].map(h => <th key={h}>{h}</th>)}</tr></thead>
                       <tbody>
@@ -265,7 +265,7 @@ export default function Admin() {
                 <div style={{ fontFamily: 'var(--font-display)', fontSize: '32px', marginBottom: '.5rem' }}>Publicaciones</div>
                 <div style={{ fontSize: '14px', color: 'var(--gray5)', marginBottom: '3rem' }}>Marcá autos como Destacados o Urgentes con un clic.</div>
                 {publicaciones.length === 0
-                  ? <div style={{ padding: '4rem', textAlign: 'center', background: 'var(--gray1)', borderRadius: 'var(--radius-lg)' }}><p style={{ color: 'var(--gray4)', fontSize: '15px' }}>No hay publicaciones activas.</p></div>
+                  ? <div style={{ padding: '4rem', textAlign: 'center', background: '#fff', borderRadius: '14px' }}><p style={{ color: 'var(--gray4)', fontSize: '15px' }}>No hay publicaciones activas.</p></div>
                   : <div style={{ overflowX: 'auto' }}><table className="panel-table" style={{ minWidth: '650px' }}>
                       <thead>
                         <tr>
@@ -287,7 +287,7 @@ export default function Admin() {
                             </td>
                             <td style={{ padding: '16px 20px' }}>
                               <button onClick={() => toggleDestacadoAuto(a)}
-                                style={{ padding: '6px 14px', borderRadius: '100px', fontSize: '11px', fontWeight: 700, border: 'none', cursor: 'pointer', transition: 'all .2s',
+                                style={{ padding: '6px 14px', borderRadius: '100px', fontSize: '12px', fontWeight: 700, border: 'none', cursor: 'pointer', transition: 'all .2s',
                                   background: a.destacado ? 'rgba(201,168,76,.25)' : 'rgba(0,0,0,.08)',
                                   color: a.destacado ? '#a07a1c' : 'var(--gray4)' }}>
                                 {a.destacado ? 'Destacado' : 'Normal'}
@@ -295,7 +295,7 @@ export default function Admin() {
                             </td>
                             <td style={{ padding: '16px 20px' }}>
                               <button onClick={() => toggleUrgenteAuto(a)}
-                                style={{ padding: '6px 14px', borderRadius: '100px', fontSize: '11px', fontWeight: 700, border: 'none', cursor: 'pointer', transition: 'all .2s',
+                                style={{ padding: '6px 14px', borderRadius: '100px', fontSize: '12px', fontWeight: 700, border: 'none', cursor: 'pointer', transition: 'all .2s',
                                   background: a.urgente ? 'rgba(230,51,41,.25)' : 'rgba(0,0,0,.08)',
                                   color: a.urgente ? 'var(--accent)' : 'var(--gray4)' }}>
                                 {a.urgente ? 'Urgente' : 'Normal'}
@@ -303,7 +303,7 @@ export default function Admin() {
                             </td>
                             <td style={{ padding: '16px 20px' }}>
                               <button onClick={() => toggleFijado(a)}
-                                style={{ padding: '6px 14px', borderRadius: '100px', fontSize: '11px', fontWeight: 700, border: 'none', cursor: 'pointer', transition: 'all .2s',
+                                style={{ padding: '6px 14px', borderRadius: '100px', fontSize: '12px', fontWeight: 700, border: 'none', cursor: 'pointer', transition: 'all .2s',
                                   background: a.fijado_home ? 'rgba(230,51,41,.25)' : 'rgba(0,0,0,.08)',
                                   color: a.fijado_home ? 'var(--accent)' : 'var(--gray4)' }}>
                                 {a.fijado_home ? 'Fijado' : 'Normal'}
@@ -323,7 +323,7 @@ export default function Admin() {
                 <div style={{ fontFamily: 'var(--font-display)', fontSize: '32px', marginBottom: '.5rem' }}>Agencias activas</div>
                 <div style={{ fontSize: '14px', color: 'var(--gray5)', marginBottom: '3rem' }}>Gestión de concesionarias, planes y publicidad.</div>
                 {aprobadas.length === 0
-                  ? <div style={{ padding: '4rem', textAlign: 'center', background: 'var(--gray1)', borderRadius: 'var(--radius-lg)' }}><p style={{ color: 'var(--gray4)', fontSize: '15px' }}>No hay agencias activas actualmente.</p></div>
+                  ? <div style={{ padding: '4rem', textAlign: 'center', background: '#fff', borderRadius: '14px' }}><p style={{ color: 'var(--gray4)', fontSize: '15px' }}>No hay agencias activas actualmente.</p></div>
                   : <div style={{ overflowX: 'auto' }}><table className="panel-table" style={{ minWidth: '600px' }}>
                       <thead><tr>{['Concesionaria','Ciudad','Vehículos','Destacada','Banner Home','Acciones'].map(h => <th key={h}>{h}</th>)}</tr></thead>
                       <tbody>
@@ -333,12 +333,12 @@ export default function Admin() {
                             <td style={{ padding: '16px 20px', color: 'var(--gray4)', fontSize: '13px' }}>{c.ciudad}</td>
                             <td style={{ padding: '16px 20px', color: 'var(--gray4)', fontSize: '13px', fontFamily: 'var(--font-mono)' }}>{c.autos?.[0]?.count ?? 0}</td>
                             <td style={{ padding: '16px 20px' }}>
-                              <button onClick={() => toggleDestacada(c)} style={{ padding: '4px 12px', borderRadius: '100px', fontSize: '11px', fontWeight: 600, border: 'none', cursor: 'pointer', background: c.destacada ? 'rgba(230,51,41,.2)' : 'rgba(0,0,0,.06)', color: c.destacada ? 'var(--accent)' : 'var(--gray4)', transition: 'all .2s' }}>
+                              <button onClick={() => toggleDestacada(c)} style={{ padding: '4px 12px', borderRadius: '100px', fontSize: '12px', fontWeight: 600, border: 'none', cursor: 'pointer', background: c.destacada ? 'rgba(230,51,41,.2)' : 'rgba(0,0,0,.06)', color: c.destacada ? 'var(--accent)' : 'var(--gray4)', transition: 'all .2s' }}>
                                 {c.destacada ? 'Destacada' : 'Normal'}
                               </button>
                             </td>
                             <td style={{ padding: '16px 20px' }}>
-                              <button onClick={() => toggleBanner(c)} style={{ padding: '4px 12px', borderRadius: '100px', fontSize: '11px', fontWeight: 600, border: 'none', cursor: 'pointer', background: c.banner_activo ? 'rgba(230,51,41,.2)' : 'rgba(0,0,0,.06)', color: c.banner_activo ? 'var(--accent)' : 'var(--gray4)', transition: 'all .2s' }}>
+                              <button onClick={() => toggleBanner(c)} style={{ padding: '4px 12px', borderRadius: '100px', fontSize: '12px', fontWeight: 600, border: 'none', cursor: 'pointer', background: c.banner_activo ? 'rgba(230,51,41,.2)' : 'rgba(0,0,0,.06)', color: c.banner_activo ? 'var(--accent)' : 'var(--gray4)', transition: 'all .2s' }}>
                                 {c.banner_activo ? 'Activo' : 'Inactivo'}
                               </button>
                             </td>
@@ -393,8 +393,8 @@ export default function Admin() {
                           { label: 'Este mes', value: '$' + mesActual.toLocaleString('es-AR'), sub: new Date().toLocaleString('es-AR', { month: 'long', year: 'numeric' }) },
                           { label: 'Ticket promedio', value: aprobados.length ? '$' + Math.round(total / aprobados.length).toLocaleString('es-AR') : '—', sub: 'por pago aprobado' },
                         ].map(({ label, value, sub }) => (
-                          <div key={label} style={{ background: 'var(--gray1)', border: '1px solid var(--gray2)', borderRadius: 'var(--radius-lg)', padding: '1.5rem 2rem' }}>
-                            <div style={{ fontSize: '11px', color: 'var(--gray5)', fontFamily: 'var(--font-mono)', marginBottom: '8px' }}>{label}</div>
+                          <div key={label} style={{ background: '#fff', borderRadius: '14px', padding: '1.5rem 2rem' }}>
+                            <div style={{ fontSize: '12px', color: 'var(--gray5)', fontFamily: 'var(--font-mono)', marginBottom: '8px' }}>{label}</div>
                             <div style={{ fontSize: '24px', fontFamily: 'var(--font-display)', color: 'var(--white)', marginBottom: '4px' }}>{value}</div>
                             <div style={{ fontSize: '12px', color: 'var(--gray4)' }}>{sub}</div>
                           </div>
@@ -404,8 +404,8 @@ export default function Admin() {
                       <div className="form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
                         {/* Gráfico por tipo */}
                         {top.length > 0 && (
-                          <div style={{ background: 'var(--gray1)', border: '1px solid var(--gray2)', borderRadius: 'var(--radius-lg)', padding: '1.5rem 2rem' }}>
-                            <div style={{ fontSize: '11px', color: 'var(--gray5)', fontFamily: 'var(--font-mono)', marginBottom: '1.25rem' }}>Ingresos por tipo de servicio</div>
+                          <div style={{ background: '#fff', borderRadius: '14px', padding: '1.5rem 2rem' }}>
+                            <div style={{ fontSize: '12px', color: 'var(--gray5)', fontFamily: 'var(--font-mono)', marginBottom: '1.25rem' }}>Ingresos por tipo de servicio</div>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                               {top.map(([tipo, monto]) => (
                                 <div key={tipo} style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -421,8 +421,8 @@ export default function Admin() {
                         )}
 
                         {/* Gráfico evolución mensual */}
-                        <div style={{ background: 'var(--gray1)', border: '1px solid var(--gray2)', borderRadius: 'var(--radius-lg)', padding: '1.5rem 2rem' }}>
-                          <div style={{ fontSize: '11px', color: 'var(--gray5)', fontFamily: 'var(--font-mono)', marginBottom: '1.25rem' }}>Evolución mensual</div>
+                        <div style={{ background: '#fff', borderRadius: '14px', padding: '1.5rem 2rem' }}>
+                          <div style={{ fontSize: '12px', color: 'var(--gray5)', fontFamily: 'var(--font-mono)', marginBottom: '1.25rem' }}>Evolución mensual</div>
                           {meses.length === 0 ? (
                             <div style={{ height: '150px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--gray4)', fontSize: '13px' }}>Sin datos históricos</div>
                           ) : (
@@ -432,13 +432,13 @@ export default function Admin() {
                                   <div style={{ flex: 1, width: '100%', background: 'var(--gray2)', borderRadius: '4px', position: 'relative', display: 'flex', alignItems: 'flex-end' }}>
                                     <div style={{ width: '100%', background: 'linear-gradient(to top, var(--accent), #f05040)', borderRadius: '4px', height: `${Math.round((monto / maxMes) * 100)}%`, transition: 'height .4s' }}>
                                       {monto > 0 && (
-                                        <div style={{ position: 'absolute', top: '-20px', left: '50%', transform: 'translateX(-50%)', fontSize: '10px', fontFamily: 'var(--font-mono)', color: 'var(--white)', fontWeight: 700 }}>
+                                        <div style={{ position: 'absolute', top: '-20px', left: '50%', transform: 'translateX(-50%)', fontSize: '12px', fontFamily: 'var(--font-mono)', color: 'var(--white)', fontWeight: 700 }}>
                                           ${Math.round(monto/1000)}k
                                         </div>
                                       )}
                                     </div>
                                   </div>
-                                  <div style={{ fontSize: '10px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)' }}>{mes}</div>
+                                  <div style={{ fontSize: '12px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)' }}>{mes}</div>
                                 </div>
                               ))}
                             </div>
@@ -450,7 +450,7 @@ export default function Admin() {
                 })()}
 
                 {pagos.length === 0
-                  ? <div style={{ padding: '4rem', textAlign: 'center', background: 'var(--gray1)', borderRadius: 'var(--radius-lg)' }}><p style={{ color: 'var(--gray4)', fontSize: '15px' }}>No hay pagos registrados aún.</p></div>
+                  ? <div style={{ padding: '4rem', textAlign: 'center', background: '#fff', borderRadius: '14px' }}><p style={{ color: 'var(--gray4)', fontSize: '15px' }}>No hay pagos registrados aún.</p></div>
                   : <div style={{ overflowX: 'auto' }}><table className="panel-table" style={{ minWidth: '620px' }}>
                       <thead><tr>{['Fecha','Tipo','Vehículo / Agencia','Monto','Estado','MP ID'].map(h => <th key={h}>{h}</th>)}</tr></thead>
                       <tbody>
@@ -458,7 +458,7 @@ export default function Admin() {
                           <tr key={p.id}>
                             <td style={{ padding: '16px 20px', color: 'var(--gray5)', fontSize: '12px', fontFamily: 'var(--font-mono)', whiteSpace: 'nowrap' }}>{new Date(p.created_at).toLocaleString('es-AR')}</td>
                             <td style={{ padding: '16px 20px' }}>
-                              <span style={{ background: 'rgba(201,168,76,.15)', color: '#a07a1c', padding: '3px 10px', borderRadius: '100px', fontSize: '11px', fontWeight: 700, fontFamily: 'var(--font-mono)', textTransform: 'capitalize' }}>{p.tipo?.replace(/_/g, ' ')}</span>
+                              <span style={{ background: 'rgba(201,168,76,.15)', color: '#a07a1c', padding: '3px 10px', borderRadius: '100px', fontSize: '12px', fontWeight: 700, fontFamily: 'var(--font-mono)', textTransform: 'capitalize' }}>{p.tipo?.replace(/_/g, ' ')}</span>
                             </td>
                             <td style={{ padding: '16px 20px' }}>
                               {p.autos ? <div style={{ color: 'var(--white)', fontSize: '13px', fontWeight: 600 }}>{p.autos.marca} {p.autos.modelo}</div> : null}
@@ -469,13 +469,13 @@ export default function Admin() {
                               {p.monto ? '$' + Number(p.monto).toLocaleString('es-AR') : '—'}
                             </td>
                             <td style={{ padding: '16px 20px' }}>
-                              <span style={{ padding: '3px 10px', borderRadius: '100px', fontSize: '11px', fontWeight: 700,
+                              <span style={{ padding: '3px 10px', borderRadius: '100px', fontSize: '12px', fontWeight: 700,
                                 background: p.estado === 'approved' ? 'rgba(74,222,128,.15)' : 'rgba(0,0,0,.08)',
                                 color: p.estado === 'approved' ? '#15803d' : 'var(--gray4)' }}>
                                 {estadoPago(p.estado)}
                               </span>
                             </td>
-                            <td style={{ padding: '16px 20px', color: 'var(--gray5)', fontSize: '11px', fontFamily: 'var(--font-mono)' }}>{p.mp_payment_id || '—'}</td>
+                            <td style={{ padding: '16px 20px', color: 'var(--gray5)', fontSize: '12px', fontFamily: 'var(--font-mono)' }}>{p.mp_payment_id || '—'}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -491,7 +491,7 @@ export default function Admin() {
                 <div style={{ fontSize: '14px', color: 'var(--gray5)', marginBottom: '3rem' }}>Ads externas (mecánicos, lubricentros, etc.) que aparecen en la columna derecha del home.</div>
 
                 {/* FORM NUEVA AD */}
-                <div style={{ background: 'var(--gray1)', border: '1px solid var(--gray2)', borderRadius: 'var(--radius-lg)', padding: '2rem', marginBottom: '2rem' }}>
+                <div style={{ background: '#fff', borderRadius: '14px', padding: '2rem', marginBottom: '2rem' }}>
                   <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent)', marginBottom: '1.5rem' }}>Agregar nueva publicidad</div>
                   <div className="form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 2fr 2fr', gap: '12px', marginBottom: '12px' }}>
                     <div className="form-field" style={{ margin: 0 }}>
@@ -512,7 +512,7 @@ export default function Admin() {
                     <div style={{ display: 'flex', gap: '8px' }}>
                       {['oscuro', 'claro'].map(f => (
                         <button key={f} onClick={() => setNuevaAd(p => ({ ...p, fondo: f }))}
-                          style={{ padding: '7px 20px', borderRadius: 'var(--radius)', fontSize: '13px', fontWeight: 500, border: '1px solid', cursor: 'pointer', fontFamily: 'var(--font-body)', transition: 'all .2s',
+                          style={{ padding: '7px 20px', borderRadius: '100px', fontWeight: 700, fontSize: '13px', border: '1px solid', cursor: 'pointer', fontFamily: 'var(--font-body)', transition: 'all .2s',
                             background: nuevaAd.fondo === f ? (f === 'oscuro' ? '#111' : '#fff') : 'transparent',
                             color: nuevaAd.fondo === f ? (f === 'oscuro' ? '#fff' : '#111') : 'var(--gray4)',
                             borderColor: nuevaAd.fondo === f ? (f === 'oscuro' ? 'var(--gray3)' : '#ccc') : 'var(--gray2)',
@@ -524,7 +524,7 @@ export default function Admin() {
                   </div>
                   {nuevaAd.imagen_url && (
                     <div style={{ marginBottom: '12px' }}>
-                      <div style={{ fontSize: '11px', color: 'var(--gray4)', marginBottom: '6px' }}>Preview:</div>
+                      <div style={{ fontSize: '12px', color: 'var(--gray4)', marginBottom: '6px' }}>Preview:</div>
                       <img src={nuevaAd.imagen_url} alt="preview" style={{ width: '90px', height: '100px', objectFit: 'cover', borderRadius: 'var(--radius)', border: '1px solid var(--gray2)' }} onError={e => e.target.style.display='none'} />
                     </div>
                   )}
@@ -535,22 +535,22 @@ export default function Admin() {
 
                 {/* LISTA */}
                 {publicidades.length === 0
-                  ? <div style={{ padding: '4rem', textAlign: 'center', background: 'var(--gray1)', borderRadius: 'var(--radius-lg)' }}><p style={{ color: 'var(--gray4)', fontSize: '15px' }}>No hay publicidades cargadas aún.</p></div>
+                  ? <div style={{ padding: '4rem', textAlign: 'center', background: '#fff', borderRadius: '14px' }}><p style={{ color: 'var(--gray4)', fontSize: '15px' }}>No hay publicidades cargadas aún.</p></div>
                   : <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '1rem' }}>
                       {publicidades.map(ad => (
-                        <div key={ad.id} style={{ background: 'var(--gray1)', border: `1px solid ${ad.activo ? 'rgba(230,51,41,0.3)' : 'var(--gray2)'}`, borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}>
+                        <div key={ad.id} style={{ background: '#fff', border: `1px solid ${ad.activo ? 'rgba(230,51,41,0.3)' : 'var(--gray2)'}`, borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}>
                           {ad.imagen_url
                             ? <img src={ad.imagen_url} alt={ad.nombre} style={{ width: '100%', height: '130px', objectFit: 'cover', display: 'block' }} />
-                            : <div style={{ width: '100%', height: '130px', background: 'var(--gray2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px', color: 'var(--gray4)' }}>Sin imagen</div>
+                            : <div style={{ width: '100%', height: '130px', background: 'var(--gray2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', color: 'var(--gray4)' }}>Sin imagen</div>
                           }
                           <div style={{ padding: '12px' }}>
                             <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--white)', marginBottom: '4px' }}>{ad.nombre}</div>
-                            {ad.link_url && <div style={{ fontSize: '10px', color: 'var(--gray4)', marginBottom: '8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ad.link_url}</div>}
+                            {ad.link_url && <div style={{ fontSize: '12px', color: 'var(--gray4)', marginBottom: '8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ad.link_url}</div>}
                             <div style={{ display: 'flex', gap: '6px', marginTop: '8px' }}>
-                              <button onClick={() => toggleAd(ad)} style={{ flex: 1, padding: '5px 0', borderRadius: '100px', fontSize: '11px', fontWeight: 700, border: 'none', cursor: 'pointer', background: ad.activo ? 'rgba(74,222,128,.15)' : 'rgba(0,0,0,.08)', color: ad.activo ? '#15803d' : 'var(--gray4)', transition: 'all .2s' }}>
+                              <button onClick={() => toggleAd(ad)} style={{ flex: 1, padding: '5px 0', borderRadius: '100px', fontSize: '12px', fontWeight: 700, border: 'none', cursor: 'pointer', background: ad.activo ? 'rgba(74,222,128,.15)' : 'rgba(0,0,0,.08)', color: ad.activo ? '#15803d' : 'var(--gray4)', transition: 'all .2s' }}>
                                 {ad.activo ? 'Activa' : 'Inactiva'}
                               </button>
-                              <button aria-label="Eliminar publicidad" onClick={() => eliminarAd(ad.id)} style={{ padding: '5px 10px', borderRadius: '100px', fontSize: '11px', fontWeight: 700, border: '1px solid rgba(230,51,41,0.3)', cursor: 'pointer', background: 'transparent', color: 'var(--accent)', transition: 'all .2s' }}>
+                              <button aria-label="Eliminar publicidad" onClick={() => eliminarAd(ad.id)} style={{ padding: '5px 10px', borderRadius: '100px', fontSize: '12px', fontWeight: 700, border: '1px solid rgba(230,51,41,0.3)', cursor: 'pointer', background: 'transparent', color: 'var(--accent)', transition: 'all .2s' }}>
                                 ✕
                               </button>
                             </div>
@@ -566,29 +566,29 @@ export default function Admin() {
             {tab === 'consultas-admin' && (
               <div>
                 {consultaDetalle && (
-                  <div onClick={() => setConsultaDetalle(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.85)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem' }}>
-                    <div ref={consultaModalRef} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Detalle de consulta" style={{ background: 'var(--gray1)', borderRadius: 'var(--radius-lg)', padding: '2.5rem', width: '100%', maxWidth: '500px', border: '1px solid var(--gray2)' }}>
+                  <div onClick={() => setConsultaDetalle(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(20,20,20,.6)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem' }}>
+                    <div ref={consultaModalRef} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Detalle de consulta" style={{ background: '#fff', borderRadius: '14px', padding: '2.5rem', width: '100%', maxWidth: '500px', border: '1px solid var(--gray2)' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
                         <div style={{ fontFamily: 'var(--font-display)', fontSize: '21px' }}>Consulta</div>
                         <button aria-label="Cerrar" onClick={() => setConsultaDetalle(null)} style={{ background: 'transparent', border: 'none', color: 'var(--gray4)', fontSize: '24px', cursor: 'pointer' }}>✕</button>
                       </div>
-                      <div style={{ background: 'var(--gray2)', borderRadius: 'var(--radius)', padding: '1rem', marginBottom: '1rem' }}>
-                        <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>Vehículo</div>
+                      <div style={{ background: 'var(--fondo)', borderRadius: 'var(--radius)', padding: '1rem', marginBottom: '1rem' }}>
+                        <div style={{ fontSize: '12px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>Vehículo</div>
                         <div style={{ fontWeight: 600 }}>{consultaDetalle.autos?.marca} {consultaDetalle.autos?.modelo}</div>
                         <div style={{ fontSize: '12px', color: 'var(--gray4)', marginTop: '2px' }}>Concesionaria: {consultaDetalle.concesionarias?.nombre || '—'}</div>
                       </div>
                       <div className="form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
-                        <div style={{ background: 'var(--gray2)', borderRadius: 'var(--radius)', padding: '1rem' }}>
-                          <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>Nombre</div>
+                        <div style={{ background: 'var(--fondo)', borderRadius: 'var(--radius)', padding: '1rem' }}>
+                          <div style={{ fontSize: '12px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>Nombre</div>
                           <div style={{ fontSize: '14px' }}>{consultaDetalle.nombre_comprador}</div>
                         </div>
-                        <div style={{ background: 'var(--gray2)', borderRadius: 'var(--radius)', padding: '1rem' }}>
-                          <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>Email</div>
+                        <div style={{ background: 'var(--fondo)', borderRadius: 'var(--radius)', padding: '1rem' }}>
+                          <div style={{ fontSize: '12px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>Email</div>
                           <div style={{ fontSize: '13px', color: 'var(--accent)' }}>{consultaDetalle.email_comprador}</div>
                         </div>
                       </div>
-                      <div style={{ background: 'var(--gray2)', borderRadius: 'var(--radius)', padding: '1rem', marginBottom: '1.5rem' }}>
-                        <div style={{ fontSize: '11px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '8px' }}>Mensaje</div>
+                      <div style={{ background: 'var(--fondo)', borderRadius: 'var(--radius)', padding: '1rem', marginBottom: '1.5rem' }}>
+                        <div style={{ fontSize: '12px', color: 'var(--gray4)', fontFamily: 'var(--font-mono)', marginBottom: '8px' }}>Mensaje</div>
                         <p style={{ fontSize: '14px', lineHeight: 1.7, margin: 0 }}>{consultaDetalle.mensaje}</p>
                       </div>
                       <button className="btn-primary" style={{ width: '100%' }}
@@ -601,7 +601,7 @@ export default function Admin() {
                 <div style={{ fontFamily: 'var(--font-display)', fontSize: '32px', marginBottom: '.5rem' }}>Consultas globales</div>
                 <div style={{ fontSize: '14px', color: 'var(--gray5)', marginBottom: '3rem' }}>Todas las consultas recibidas en la plataforma ({consultasAdmin.length} total).</div>
                 {consultasAdmin.length === 0
-                  ? <div style={{ padding: '4rem', textAlign: 'center', background: 'var(--gray1)', borderRadius: 'var(--radius-lg)' }}><p style={{ color: 'var(--gray4)', fontSize: '15px' }}>No hay consultas registradas.</p></div>
+                  ? <div style={{ padding: '4rem', textAlign: 'center', background: '#fff', borderRadius: '14px' }}><p style={{ color: 'var(--gray4)', fontSize: '15px' }}>No hay consultas registradas.</p></div>
                   : <table className="panel-table">
                       <thead><tr>{['Fecha','Vehículo','Agencia','Comprador','Mensaje',''].map(h => <th key={h}>{h}</th>)}</tr></thead>
                       <tbody>
@@ -614,15 +614,15 @@ export default function Admin() {
                             aria-label={`Ver consulta de ${c.autos?.marca || ''} ${c.autos?.modelo || ''}`}
                             onMouseEnter={e => e.currentTarget.style.background = 'var(--gray1)'}
                             onMouseLeave={e => e.currentTarget.style.background = c.leido ? 'transparent' : 'rgba(230,51,41,0.04)'}>
-                            <td style={{ padding: '14px 20px', color: 'var(--gray5)', fontSize: '11px', fontFamily: 'var(--font-mono)', whiteSpace: 'nowrap' }}>{new Date(c.created_at).toLocaleDateString('es-AR')}</td>
+                            <td style={{ padding: '14px 20px', color: 'var(--gray5)', fontSize: '12px', fontFamily: 'var(--font-mono)', whiteSpace: 'nowrap' }}>{new Date(c.created_at).toLocaleDateString('es-AR')}</td>
                             <td style={{ padding: '14px 20px', color: 'var(--white)', fontSize: '13px', fontWeight: 600 }}>{c.autos?.marca} {c.autos?.modelo}</td>
                             <td style={{ padding: '14px 20px', color: 'var(--gray4)', fontSize: '12px' }}>{c.concesionarias?.nombre || '—'}</td>
                             <td style={{ padding: '14px 20px' }}>
                               <div style={{ color: 'var(--white)', fontSize: '13px' }}>{c.nombre_comprador}</div>
-                              <div style={{ color: 'var(--accent)', fontSize: '11px' }}>{c.email_comprador}</div>
+                              <div style={{ color: 'var(--accent)', fontSize: '12px' }}>{c.email_comprador}</div>
                             </td>
                             <td style={{ padding: '14px 20px', color: 'var(--gray4)', fontSize: '12px', maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.mensaje}</td>
-                            <td style={{ padding: '14px 20px' }}><span style={{ fontSize: '11px', color: 'var(--accent)', fontFamily: 'var(--font-mono)' }}>Ver →</span></td>
+                            <td style={{ padding: '14px 20px' }}><span style={{ fontSize: '12px', color: 'var(--accent)', fontFamily: 'var(--font-mono)' }}>Ver →</span></td>
                           </tr>
                         ))}
                       </tbody>
@@ -643,11 +643,11 @@ export default function Admin() {
                 const c = concByUser[u.id]
                 if (c) return c.aprobada
                   ? <span style={{ color: '#15803d', fontWeight: 600 }}>Agencia</span>
-                  : <span style={{ color: 'var(--gold)', fontWeight: 600 }}>Agencia <span style={{ fontWeight: 400, fontSize: '11px' }}>(pendiente)</span></span>
+                  : <span style={{ color: 'var(--gold)', fontWeight: 600 }}>Agencia <span style={{ fontWeight: 400, fontSize: '12px' }}>(pendiente)</span></span>
                 const p = profByUser[u.id]
                 if (p) return p.aprobado
                   ? <span style={{ color: '#2563eb', fontWeight: 600 }}>Profesional</span>
-                  : <span style={{ color: 'var(--gold)', fontWeight: 600 }}>Profesional <span style={{ fontWeight: 400, fontSize: '11px' }}>(pendiente)</span></span>
+                  : <span style={{ color: 'var(--gold)', fontWeight: 600 }}>Profesional <span style={{ fontWeight: 400, fontSize: '12px' }}>(pendiente)</span></span>
                 return <span style={{ color: 'var(--gray4)' }}>Particular</span>
               }
               return (
@@ -655,7 +655,7 @@ export default function Admin() {
                   <div style={{ fontFamily: 'var(--font-display)', fontSize: '32px', marginBottom: '.5rem' }}>Usuarios registrados</div>
                   <div style={{ fontSize: '14px', color: 'var(--gray5)', marginBottom: '3rem' }}>Todos los usuarios registrados en la plataforma.</div>
                   {usuarios.length === 0
-                    ? <div style={{ padding: '4rem', textAlign: 'center', background: 'var(--gray1)', borderRadius: 'var(--radius-lg)' }}><p style={{ color: 'var(--gray4)', fontSize: '15px' }}>No hay usuarios registrados aún.</p></div>
+                    ? <div style={{ padding: '4rem', textAlign: 'center', background: '#fff', borderRadius: '14px' }}><p style={{ color: 'var(--gray4)', fontSize: '15px' }}>No hay usuarios registrados aún.</p></div>
                     : <table className="panel-table">
                         <thead><tr>{['Nombre','Email','Tipo','Registro','Último acceso',''].map(h => <th key={h}>{h}</th>)}</tr></thead>
                         <tbody>
@@ -671,7 +671,7 @@ export default function Admin() {
                                 <td style={{ padding: '16px 20px', color: 'var(--gray5)', fontSize: '12px', fontFamily: 'var(--font-mono)' }}>{new Date(u.created_at).toLocaleDateString('es-AR')}</td>
                                 <td style={{ padding: '16px 20px', color: 'var(--gray5)', fontSize: '12px', fontFamily: 'var(--font-mono)' }}>{u.last_sign_in_at ? new Date(u.last_sign_in_at).toLocaleDateString('es-AR') : '—'}</td>
                                 <td style={{ padding: '16px 20px', textAlign: 'right' }}>
-                                  <button onClick={() => eliminarUsuario(u.id, u.email)} style={{ padding: '5px 12px', borderRadius: '6px', fontSize: '11px', fontWeight: 700, border: '1px solid rgba(230,51,41,0.3)', cursor: 'pointer', background: 'transparent', color: 'var(--accent)', transition: 'all .2s' }}>
+                                  <button onClick={() => eliminarUsuario(u.id, u.email)} style={{ padding: '5px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: 700, border: '1px solid rgba(230,51,41,0.3)', cursor: 'pointer', background: 'transparent', color: 'var(--accent)', transition: 'all .2s' }}>
                                     Eliminar
                                   </button>
                                 </td>
@@ -690,7 +690,7 @@ export default function Admin() {
                 <div style={{ fontFamily: 'var(--font-display)', fontSize: '32px', marginBottom: '.5rem' }}>Profesionales pendientes</div>
                 <div style={{ fontSize: '14px', color: 'var(--gray5)', marginBottom: '3rem' }}>Solicitudes de alta de profesionales automotores.</div>
                 {profesionalesPendientes.length === 0
-                  ? <div style={{ padding: '4rem', textAlign: 'center', background: 'var(--gray1)', borderRadius: 'var(--radius-lg)' }}><p style={{ color: 'var(--gray4)', fontSize: '15px' }}>No hay solicitudes pendientes.</p></div>
+                  ? <div style={{ padding: '4rem', textAlign: 'center', background: '#fff', borderRadius: '14px' }}><p style={{ color: 'var(--gray4)', fontSize: '15px' }}>No hay solicitudes pendientes.</p></div>
                   : <table className="panel-table">
                       <thead><tr>{['Nombre','Categoría','Ciudad','Email','Fecha','Resolución'].map(h => <th key={h}>{h}</th>)}</tr></thead>
                       <tbody>
@@ -719,7 +719,7 @@ export default function Admin() {
                 <div style={{ fontFamily: 'var(--font-display)', fontSize: '32px', marginBottom: '.5rem' }}>Profesionales activos</div>
                 <div style={{ fontSize: '14px', color: 'var(--gray5)', marginBottom: '3rem' }}>Gestión de profesionales del directorio.</div>
                 {profesionalesActivos.length === 0
-                  ? <div style={{ padding: '4rem', textAlign: 'center', background: 'var(--gray1)', borderRadius: 'var(--radius-lg)' }}><p style={{ color: 'var(--gray4)', fontSize: '15px' }}>No hay profesionales activos aún.</p></div>
+                  ? <div style={{ padding: '4rem', textAlign: 'center', background: '#fff', borderRadius: '14px' }}><p style={{ color: 'var(--gray4)', fontSize: '15px' }}>No hay profesionales activos aún.</p></div>
                   : <table className="panel-table">
                       <thead><tr>{['Nombre','Categoría','Ciudad','Plan','Verificado','Destacado','Acciones'].map(h => <th key={h}>{h}</th>)}</tr></thead>
                       <tbody>
@@ -729,7 +729,7 @@ export default function Admin() {
                             <td style={{ padding: '16px 20px', color: 'var(--gray4)', fontSize: '13px' }}>{p.categoria}</td>
                             <td style={{ padding: '16px 20px', color: 'var(--gray4)', fontSize: '13px' }}>{p.ciudad || '—'}</td>
                             <td style={{ padding: '16px 20px' }}>
-                              <span style={{ padding: '3px 10px', borderRadius: '100px', fontSize: '11px', fontWeight: 700,
+                              <span style={{ padding: '3px 10px', borderRadius: '100px', fontSize: '12px', fontWeight: 700,
                                 background: p.plan === 'destacado' ? 'rgba(201,168,76,.2)' : 'rgba(0,0,0,.08)',
                                 color: p.plan === 'destacado' ? '#a07a1c' : 'var(--gray4)' }}>
                                 {(p.plan || 'base').toUpperCase()}
@@ -737,7 +737,7 @@ export default function Admin() {
                             </td>
                             <td style={{ padding: '16px 20px' }}>
                               <button onClick={() => toggleVerificadoProfesional(p)}
-                                style={{ padding: '4px 12px', borderRadius: '100px', fontSize: '11px', fontWeight: 600, border: 'none', cursor: 'pointer',
+                                style={{ padding: '4px 12px', borderRadius: '100px', fontSize: '12px', fontWeight: 600, border: 'none', cursor: 'pointer',
                                   background: p.verificado ? 'rgba(74,222,128,.2)' : 'rgba(0,0,0,.06)',
                                   color: p.verificado ? '#15803d' : 'var(--gray4)', transition: 'all .2s' }}>
                                 {p.verificado ? 'Verificado ✔' : 'No'}
@@ -745,7 +745,7 @@ export default function Admin() {
                             </td>
                             <td style={{ padding: '16px 20px' }}>
                               <button onClick={() => toggleDestacadoProfesional(p)}
-                                style={{ padding: '4px 12px', borderRadius: '100px', fontSize: '11px', fontWeight: 600, border: 'none', cursor: 'pointer',
+                                style={{ padding: '4px 12px', borderRadius: '100px', fontSize: '12px', fontWeight: 600, border: 'none', cursor: 'pointer',
                                   background: p.destacado ? 'rgba(201,168,76,.2)' : 'rgba(0,0,0,.06)',
                                   color: p.destacado ? '#a07a1c' : 'var(--gray4)', transition: 'all .2s' }}>
                                 {p.destacado ? 'Destacado' : 'Normal'}

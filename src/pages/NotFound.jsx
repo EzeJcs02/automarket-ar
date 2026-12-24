@@ -1,17 +1,27 @@
-import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
+import PageHeader from '../components/PageHeader'
+
+const DESTINOS = [
+  ['/catalogo', 'Catálogo', 'Autos y motos publicados hoy, con filtros por precio, marca y año.'],
+  ['/concesionarias', 'Concesionarias', 'Las agencias verificadas de Salta y todo su stock.'],
+  ['/planes', 'Planes', 'Publicá gratis y mirá los extras para que se vea más.'],
+]
 
 export default function NotFound() {
-  const navigate = useNavigate()
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '2rem', textAlign: 'center' }}>
-      <div style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(68px,12.8vw,136px)', color: 'var(--accent)', lineHeight: 1, marginBottom: '1rem', opacity: .3 }}>404</div>
-      <div style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(22px,3vw,30px)', marginBottom: '1rem' }}>Página no encontrada</div>
-      <p style={{ color: 'var(--gray4)', fontSize: '15px', maxWidth: '400px', lineHeight: 1.7, marginBottom: '2.5rem' }}>
-        La página que buscás no existe o fue movida.
-      </p>
-      <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', justifyContent: 'center' }}>
-        <button className="btn-primary" onClick={() => navigate('/')}>Ir al inicio →</button>
-        <button className="btn-secondary" onClick={() => navigate('/catalogo')}>Ver catálogo</button>
+    <div className="page-wrapper">
+      <PageHeader etiqueta="Error 404" titulo="No encontramos esta página">
+        <p>La dirección no existe o la página se movió.</p>
+        <div className="page-head__fila">
+          <Link to="/" className="pill-btn pill-btn--blanco">Ir al inicio</Link>
+        </div>
+      </PageHeader>
+      <div className="cat-contenedor pagina-cuerpo">
+        <nav className="destinos" aria-label="Seguí por acá">
+          {DESTINOS.map(([to, titulo, texto]) => (
+            <Link key={to} to={to}><strong>{titulo} →</strong><span>{texto}</span></Link>
+          ))}
+        </nav>
       </div>
     </div>
   )

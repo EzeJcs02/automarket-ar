@@ -1,5 +1,7 @@
+import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import PageHeader from '../components/PageHeader'
+import { setPageMeta } from '../lib/seo'
 
 const DESTINOS = [
   ['/catalogo', 'Catálogo', 'Autos y motos publicados hoy, con filtros por precio, marca y año.'],
@@ -8,6 +10,8 @@ const DESTINOS = [
 ]
 
 export default function NotFound() {
+  useEffect(() => { setPageMeta({ title: 'Página no encontrada' }) }, [])
+
   return (
     <div className="page-wrapper">
       <PageHeader etiqueta="Error 404" titulo="No encontramos esta página">

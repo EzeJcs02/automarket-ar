@@ -15,7 +15,7 @@ export default function Legales() {
   return (
     <div className="page-wrapper">
       <PageHeader titulo="Información legal">
-        <p>Última actualización: abril 2026 · FIORA MARKET — Salta, Argentina</p>
+        <p>Última actualización: diciembre 2026 · FIORA MARKET — Salta, Argentina</p>
         <nav className="pl-saltos" aria-label="Ir a">
           <a href="#terminos" className="pill-btn pill-btn--blanco">Términos y condiciones</a>
           <a href="#privacidad" className="pill-btn pill-btn--blanco">Política de privacidad</a>

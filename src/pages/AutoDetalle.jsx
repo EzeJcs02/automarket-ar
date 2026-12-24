@@ -70,7 +70,7 @@ export default function AutoDetalle() {
         setMeta('twitter:title', title)
         setMeta('twitter:description', desc)
         setMeta('twitter:image', img)
-        setCanonical(url)
+        setCanonical(`/auto/${data.id}`)
 
         // JSON-LD Schema.org
         const jsonld = {

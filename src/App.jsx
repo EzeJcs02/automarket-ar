@@ -8,6 +8,7 @@ import { ToastProvider } from './context/ToastContext'
 import { ConfirmProvider } from './context/ConfirmContext'
 import { useEffect, useState, lazy, Suspense } from 'react'
 import Navbar from './components/Navbar'
+import { setPageMeta } from './lib/seo'
 
 // Home se carga eager (es la primera vista)
 import Home from './pages/Home'
@@ -38,6 +39,28 @@ function PageLoader() {
   return <div className="page-wrapper"><div className="spinner" /></div>
 }
 
+
+// Páginas que no definen sus propios metadatos
+const TITULOS = {
+  '/login': 'Ingresar',
+  '/registro': 'Crear cuenta',
+  '/restablecer-password': 'Restablecer contraseña',
+  '/favoritos': 'Mis favoritos',
+  '/comparador': 'Comparador',
+  '/legales': 'Información legal',
+  '/mi-cuenta': 'Mi cuenta',
+  '/panel': 'Panel de agencia',
+  '/panel-profesional': 'Panel profesional',
+  '/admin': 'Administración',
+}
+
+function TituloDePagina() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    if (TITULOS[pathname]) setPageMeta({ title: TITULOS[pathname], path: pathname })
+  }, [pathname])
+  return null
+}
 
 function ScrollToTop() {
   const [visible, setVisible] = useState(false)
@@ -104,6 +127,7 @@ export default function App() {
       <ConfirmProvider>
       <ComparadorProvider>
       <BrowserRouter>
+        <TituloDePagina />
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/registro" element={<Registro />} />

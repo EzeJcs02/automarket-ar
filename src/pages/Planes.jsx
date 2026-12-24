@@ -173,7 +173,7 @@ export default function Planes() {
           <div className="pl-prof">
             <article className="pub-producto">
               <span className="pub-producto__tag">Base</span>
-              <div className="pub-precio">$10.000 <small>/ mes</small></div>
+              <div className="pub-precio">Gratis</div>
               <p>Tu perfil activo en el directorio.</p>
               <ul className="pub-lista">
                 <li>Perfil visible en Profesionales</li>
@@ -181,8 +181,8 @@ export default function Planes() {
                 <li>Descripción y horarios</li>
                 <li className="pl-no">Sin prioridad en los resultados</li>
               </ul>
-              <button className="pill-btn pill-btn--borde" onClick={() => handlePlanProfesional('plan_profesional_base')}>
-                {profesional ? 'Contratar con MercadoPago →' : 'Registrarme como profesional →'}
+              <button className="pill-btn pill-btn--borde" onClick={() => navigate(profesional ? '/panel-profesional' : '/registro')}>
+                {profesional ? 'Ir a mi panel →' : 'Registrarme como profesional →'}
               </button>
             </article>
             <article className="pub-producto pub-producto--principal">

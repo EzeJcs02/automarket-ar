@@ -271,9 +271,8 @@ export default async function handler(req, res) {
       )
     }
 
-    // 🔧 PLANES PROFESIONALES
-    if (['plan_profesional_base', 'plan_profesional_destacado'].includes(tipo) && profesional_id) {
-      const esDestacado = tipo === 'plan_profesional_destacado'
+    // 🔧 PLAN PROFESIONAL DESTACADO (el Base es gratis)
+    if (tipo === 'plan_profesional_destacado' && profesional_id) {
       const [prof] = await safeFetch(
         `${supabaseUrl}/rest/v1/profesionales?id=eq.${encodeURIComponent(profesional_id)}&select=plan_vence_at`,
         { headers }
@@ -284,9 +283,9 @@ export default async function handler(req, res) {
           method: 'PATCH',
           headers,
           body: JSON.stringify({
-            plan: esDestacado ? 'destacado' : 'base',
-            destacado: esDestacado,
-            plan_vence_at: esDestacado ? vence(prof?.plan_vence_at) : null,
+            plan: 'destacado',
+            destacado: true,
+            plan_vence_at: vence(prof?.plan_vence_at),
           }),
         }
       )

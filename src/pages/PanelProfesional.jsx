@@ -133,7 +133,7 @@ export default function PanelProfesional() {
             color: planActivo === 'destacado' ? '#e0b84f' : '#cfcfcf',
             border: `1px solid ${planActivo === 'destacado' ? 'rgba(201,168,76,.35)' : 'var(--gray2)'}`,
           }}>
-            {planActivo === 'destacado' ? '★ Destacado' : 'Plan base'}
+            {planActivo === 'destacado' ? '★ Destacado' : 'Plan gratuito'}
           </span>
           <span style={{
             fontFamily: 'var(--font-mono)', fontSize: '12px', fontWeight: 700, padding: '3px 10px', borderRadius: '100px',
@@ -353,13 +353,6 @@ export default function PanelProfesional() {
             <button className="btn-secondary" onClick={() => pay('plan_profesional_destacado')}
               style={{ width: '100%', padding: '10px', fontSize: '13px' }}>
               Renovar plan Destacado
-            </button>
-          )}
-
-          {planActivo === 'base' && (
-            <button onClick={() => pay('plan_profesional_base')}
-              style={{ width: '100%', padding: '10px', fontSize: '12px', background: 'none', border: '1px solid var(--gray3)', color: 'var(--gray4)', borderRadius: '100px', fontWeight: 700, cursor: 'pointer' }}>
-              Activar Plan Base · $10.000/mes
             </button>
           )}
         </div>

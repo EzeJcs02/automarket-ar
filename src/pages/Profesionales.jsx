@@ -287,7 +287,7 @@ export default function Profesionales() {
           </div>
           <div className="banda-prof__acciones">
             <Link to="/registro" className="pill-btn pill-btn--blanco">Sumar mi servicio →</Link>
-            <span>Planes desde $10.000/mes</span>
+            <span>Sumarte es gratis</span>
           </div>
         </div>
 

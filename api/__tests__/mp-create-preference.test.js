@@ -204,8 +204,9 @@ describe('mp-create-preference — no cobra por algo que no sirve', () => {
     expect((await pedir({ tipo: 'banner_home', concesionaria_id: CONCESIONARIA_ID }, '3.0.0.5')).statusCode).toBe(409)
   })
 
-  it('rechaza el plan Base a un profesional que ya tiene Destacado', async () => {
-    mockFila('profesionales', { user_id: USER_ID, plan: 'destacado' })
-    expect((await pedir({ tipo: 'plan_profesional_base', profesional_id: 'p' }, '3.0.0.6')).statusCode).toBe(409)
+  it('no cobra el plan Base profesional, que es gratis, y sí el Destacado', async () => {
+    mockFila('profesionales', { user_id: USER_ID })
+    expect((await pedir({ tipo: 'plan_profesional_base', profesional_id: 'p' }, '3.0.0.6')).statusCode).toBe(400)
+    expect((await pedir({ tipo: 'plan_profesional_destacado', profesional_id: 'p' }, '3.0.0.7')).statusCode).toBe(200)
   })
 })

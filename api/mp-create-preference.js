@@ -63,15 +63,12 @@ export default async function handler(req, res) {
     // Validar ownership: si se provee profesional_id, debe pertenecer al usuario autenticado
     if (profesional_id) {
       const profRes = await fetch(
-        `${supabaseUrl}/rest/v1/profesionales?id=eq.${encodeURIComponent(profesional_id)}&select=user_id,plan,plan_vence_at`,
+        `${supabaseUrl}/rest/v1/profesionales?id=eq.${encodeURIComponent(profesional_id)}&select=user_id`,
         { headers: sbHeaders }
       )
       const [prof] = await profRes.json().catch(() => [])
       if (!prof || prof.user_id !== userId) {
         return res.status(403).json({ error: 'No tenés permiso para usar este recurso' })
-      }
-      if (tipo === 'plan_profesional_base' && prof.plan === 'destacado') {
-        return res.status(409).json({ error: 'Ya tenés el plan Destacado, que incluye todo lo del Base.' })
       }
     }
 

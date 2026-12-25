@@ -13,7 +13,9 @@
 // sin autenticación que envían emails (arrepentimiento, notify, send-email),
 // un fail-open convierte cualquier caída/hiccup de Upstash en una ventana sin
 // límite para hacer spam/email-bombing desde el dominio — ahí se pasa
-// `failClosed: true` para cortar en vez de permitir.
+// `failClosed: true` para seguir limitando con el contador en memoria.
+// (Hasta 2026-12 bloqueaba todo: con la base de Upstash caída, nadie podía
+// mandar una solicitud de arrepentimiento ni salía ningún aviso de consulta.)
 
 import { Ratelimit } from '@upstash/ratelimit'
 import { Redis } from '@upstash/redis'
@@ -27,6 +29,7 @@ if (hasUpstash) {
   redis = new Redis({
     url: process.env.UPSTASH_REDIS_REST_URL,
     token: process.env.UPSTASH_REDIS_REST_TOKEN,
+    retry: { retries: 1, backoff: () => 200 }, // por default reintenta casi 5 s antes de rendirse
   })
 } else if (process.env.VERCEL) {
   // Desplegado (prod o preview) sin Upstash configurado: el fallback en
@@ -36,7 +39,7 @@ if (hasUpstash) {
     'El rate-limit cae a memoria por-instancia (fácilmente bypaseable). Configurar Upstash en Vercel.')
 }
 
-// Fallback en memoria — sólo se activa si Upstash no está configurado.
+// Fallback en memoria — si Upstash no está configurado, o si falla y el endpoint pide failClosed.
 const memStore = new Map()
 
 function memRateLimit(key, limit, windowSec) {
@@ -54,8 +57,8 @@ function memRateLimit(key, limit, windowSec) {
 /**
  * @param {string} namespace — identifica el endpoint (ej. 'arrepentimiento', 'send-email')
  * @param {string} identifier — ip o user_id
- * @param {{limit:number, windowSec:number, failClosed?:boolean}} opts — failClosed: bloquear
- *   (en vez de permitir) si Upstash tira error. Default false. Ver comentario arriba.
+ * @param {{limit:number, windowSec:number, failClosed?:boolean}} opts — failClosed: limitar
+ *   en memoria (en vez de permitir todo) si Upstash tira error. Default false. Ver comentario arriba.
  * @returns {Promise<boolean>} true si se permite la request, false si excedió
  */
 export async function rateLimit(namespace, identifier, { limit, windowSec, failClosed = false }) {
@@ -81,7 +84,7 @@ export async function rateLimit(namespace, identifier, { limit, windowSec, failC
     const { success } = await limiter.limit(key)
     return success
   } catch (err) {
-    console.error(`[ratelimit] Upstash error, fail-${failClosed ? 'closed' : 'open'}:`, err.message)
-    return !failClosed
+    console.error(`[ratelimit] Upstash error, ${failClosed ? 'límite en memoria' : 'fail-open'}:`, err.message)
+    return failClosed ? memRateLimit(key, limit, windowSec) : true
   }
 }

@@ -46,9 +46,10 @@ describe('rateLimit — Upstash cae (H-05/H-06)', () => {
     expect(ok).toBe(true)
   })
 
-  it('fail-closed cuando el endpoint pide failClosed:true (arrepentimiento/notify/send-email)', async () => {
-    limitMock.mockRejectedValueOnce(new Error('ECONNRESET'))
-    const ok = await rateLimit('test-ns', '2.2.2.2', { limit: 5, windowSec: 60, failClosed: true })
-    expect(ok).toBe(false)
+  it('con failClosed:true deja pasar hasta el límite y después corta (arrepentimiento/notify/send-email)', async () => {
+    limitMock.mockRejectedValue(new Error('fetch failed'))
+    const pedir = ip => rateLimit('test-ns', ip, { limit: 3, windowSec: 60, failClosed: true })
+    expect([await pedir('2.2.2.2'), await pedir('2.2.2.2'), await pedir('2.2.2.2'), await pedir('2.2.2.2')]).toEqual([true, true, true, false])
+    expect(await pedir('2.2.2.3')).toBe(true)
   })
 })

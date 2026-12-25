@@ -149,6 +149,22 @@ export default async function handler(req, res) {
         await run(supabase.from('resenas').delete().eq('id', params.id))
         break
 
+      // La tabla sólo la lee el servidor: tiene datos personales de quien pide la baja.
+      case 'listarArrepentimientos': {
+        const { data, error } = await supabase.from('arrepentimientos')
+          .select('id, nombre, email, telefono, nro_operacion, motivo, fecha_operacion, monto_pagado, estado, fecha_limite_resolucion, resuelto_at, created_at')
+          .order('created_at', { ascending: false }).limit(300)
+        if (error) throw error
+        return res.status(200).json({ arrepentimientos: data })
+      }
+
+      case 'resolverArrepentimiento':
+        await run(supabase.from('arrepentimientos').update({
+          estado: params.value ? 'resuelto' : 'pendiente',
+          resuelto_at: params.value ? new Date().toISOString() : null,
+        }).eq('id', params.id))
+        break
+
       // Operaciones de profesionales
       case 'aprobarProfesional':
         await run(supabase.from('profesionales').update({ aprobado: true, activo: true }).eq('id', params.id))

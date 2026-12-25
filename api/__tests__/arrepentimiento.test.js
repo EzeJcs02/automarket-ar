@@ -46,6 +46,13 @@ describe('arrepentimiento', () => {
     expect((await enviar())._json.warning).toBeDefined()
   })
 
+  it('sin casilla de admin configurada igual registra la solicitud y manda el comprobante', async () => {
+    delete process.env.ADMIN_EMAIL
+    const res = await enviar()
+    expect(res._json).toEqual({ ok: true })
+    expect(mails()).toHaveLength(1)
+  })
+
   it('no dice que quedó registrado si la base lo rechaza', async () => {
     mockFetch.mockImplementation(async () => new Response('error', { status: 400 }))
     expect((await enviar()).statusCode).toBe(500)

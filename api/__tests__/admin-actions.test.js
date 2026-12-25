@@ -138,6 +138,37 @@ describe('admin-actions — moderación de reseñas', () => {
   })
 })
 
+describe('admin-actions — solicitudes de arrepentimiento', () => {
+  const pedir = async (role, body) => {
+    const llamadas = []
+    mockFetch.mockImplementation(async (url, opts) => {
+      if (String(url).includes('/auth/v1/user')) return new Response(JSON.stringify({ app_metadata: { role } }), { status: 200 })
+      llamadas.push({ url: decodeURIComponent(String(url)), metodo: opts?.method, body: opts?.body && JSON.parse(opts.body) })
+      return opts?.method === 'PATCH' ? new Response(null, { status: 204 }) : new Response('[{"id":"a1"}]', { status: 200, headers: { 'Content-Type': 'application/json' } })
+    })
+    const res = makeRes()
+    await handler(makeReq({ body }), res)
+    return { res, llamadas }
+  }
+
+  it('sólo el admin las lee', async () => {
+    const no = await pedir(undefined, { action: 'listarArrepentimientos' })
+    expect(no.res.statusCode).toBe(403)
+    expect(no.llamadas).toHaveLength(0)
+    const si = await pedir('admin', { action: 'listarArrepentimientos' })
+    expect(si.res._json.arrepentimientos).toEqual([{ id: 'a1' }])
+  })
+
+  it('marcar resuelta guarda la fecha y reabrir la borra', async () => {
+    const ok = (await pedir('admin', { action: 'resolverArrepentimiento', id: 'a1', value: true })).llamadas[0]
+    expect(ok.url).toContain('/arrepentimientos?id=eq.a1')
+    expect(ok.body.estado).toBe('resuelto')
+    expect(ok.body.resuelto_at).toBeTruthy()
+    const no = (await pedir('admin', { action: 'resolverArrepentimiento', id: 'a1', value: false })).llamadas[0]
+    expect(no.body).toEqual({ estado: 'pendiente', resuelto_at: null })
+  })
+})
+
 describe('admin-actions — aviso de aprobación', () => {
   const aprobar = async (resend) => {
     process.env.RESEND_API_KEY = 're_test'

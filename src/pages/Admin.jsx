@@ -21,6 +21,7 @@ export default function Admin() {
   const [publicidades, setPublicidades] = useState([])
   const [consultasAdmin, setConsultasAdmin] = useState([])
   const [resenas, setResenas] = useState([])
+  const [arrepentimientos, setArrepentimientos] = useState([])
   const [profesionalesPendientes, setProfesionalesPendientes] = useState([])
   const [profesionalesActivos, setProfesionalesActivos] = useState([])
   const [dataLoading, setDataLoading] = useState(true)
@@ -51,7 +52,7 @@ export default function Admin() {
   async function loadData() {
     try {
       const { data: { session } } = await supabase.auth.getSession()
-      const [p, a, pub, pag, usersRes, ads, cons, profPend, profActivos, res] = await Promise.all([
+      const [p, a, pub, pag, usersRes, ads, cons, profPend, profActivos, res, arr] = await Promise.all([
         supabase.from('concesionarias').select('*').eq('aprobada', false).order('created_at'),
         supabase.from('concesionarias').select('*, autos(count)').eq('aprobada', true).order('nombre'),
         supabase.from('autos').select('*, concesionarias(nombre)').eq('activo', true).order('created_at', { ascending: false }).limit(200),
@@ -62,6 +63,11 @@ export default function Admin() {
         supabase.from('profesionales').select('*').eq('aprobado', false).order('created_at'),
         supabase.from('profesionales').select('*').eq('aprobado', true).order('nombre'),
         supabase.from('resenas').select('*').order('created_at', { ascending: false }).limit(300),
+        fetch('/api/admin-actions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token}` },
+          body: JSON.stringify({ action: 'listarArrepentimientos' }),
+        }).then(r => r.ok ? r.json() : {}).catch(() => ({})),
       ])
       const fallo = [p, a, pub, pag, ads, cons, profPend, profActivos, res].find(r => r.error)
       if (fallo) throw fallo.error
@@ -76,6 +82,8 @@ export default function Admin() {
       setProfesionalesPendientes(profPend.data || [])
       setProfesionalesActivos(profActivos.data || [])
       setResenas(res.data || [])
+      // null = no se pudieron leer: no es lo mismo que no tener solicitudes.
+      setArrepentimientos(arr.arrepentimientos || null)
     } catch (err) {
       console.error('Admin loadData failed:', err)
       setCargaError(true)
@@ -194,6 +202,12 @@ export default function Admin() {
       setResenas(prev => prev.filter(r => r.id !== id))
   }
 
+  async function resolverArrepentimiento(a) {
+    const value = a.estado !== 'resuelto'
+    if (await adminAction('resolverArrepentimiento', { id: a.id, value }))
+      setArrepentimientos(prev => prev.map(x => x.id === a.id ? { ...x, estado: value ? 'resuelto' : 'pendiente' } : x))
+  }
+
   const navItems = [
     { id: 'pendientes', label: 'Solicitudes pendientes', count: pendientes.length },
     { id: 'aprobadas', label: 'Agencias activas', count: aprobadas.length },
@@ -202,6 +216,7 @@ export default function Admin() {
     { id: 'usuarios', label: 'Usuarios registrados', count: usuarios.length },
     { id: 'publicidades', label: 'Publicidades laterales', count: publicidades.filter(a => a.activo).length },
     { id: 'consultas-admin', label: 'Consultas globales', count: consultasAdmin.filter(c => !c.leido).length },
+    { id: 'arrepentimientos', label: 'Arrepentimientos', count: (arrepentimientos || []).filter(a => a.estado !== 'resuelto').length },
     { id: 'resenas', label: 'Reseñas', count: resenas.length },
     { id: 'prof-pendientes', label: 'Profesionales pendientes', count: profesionalesPendientes.length },
     { id: 'profesionales', label: 'Profesionales activos', count: profesionalesActivos.length },
@@ -647,6 +662,47 @@ export default function Admin() {
               </div>
             )}
 
+            {/* ARREPENTIMIENTOS */}
+            {tab === 'arrepentimientos' && (
+              <div>
+                <div style={{ fontFamily: 'var(--font-display)', fontSize: '32px', marginBottom: '.5rem' }}>Arrepentimientos</div>
+                <div style={{ fontSize: '14px', color: 'var(--gray5)', marginBottom: '3rem' }}>Solicitudes del botón de arrepentimiento. Respondé cada una antes de su fecha límite.</div>
+                {!arrepentimientos
+                  ? <ErrorState texto="No pudimos cargar las solicitudes. Revisá tu conexión." onRetry={() => { setDataLoading(true); loadData() }} />
+                  : arrepentimientos.length === 0
+                  ? <div style={{ padding: '4rem', textAlign: 'center', background: '#fff', borderRadius: '14px' }}><p style={{ color: 'var(--gray4)', fontSize: '15px' }}>No hay solicitudes de arrepentimiento.</p></div>
+                  : <table className="panel-table">
+                      <thead><tr>{['Recibida','Solicitante','Operación','Motivo','Fecha límite'].map(h => <th key={h}>{h}</th>)}</tr></thead>
+                      <tbody>
+                        {arrepentimientos.map(a => {
+                          const resuelta = a.estado === 'resuelto'
+                          const vencida = !resuelta && a.fecha_limite_resolucion && new Date(a.fecha_limite_resolucion) < new Date()
+                          return (
+                            <tr key={a.id}>
+                              <td style={{ padding: '14px 20px', color: 'var(--gray5)', fontSize: '12px', whiteSpace: 'nowrap' }}>{new Date(a.created_at).toLocaleDateString('es-AR')}</td>
+                              <td style={{ padding: '14px 20px', fontSize: '13px' }}>
+                                <div style={{ color: 'var(--white)', fontWeight: 600 }}>{a.nombre}</div>
+                                <a href={`mailto:${a.email}`} style={{ color: 'var(--accent)', fontSize: '12px', overflowWrap: 'anywhere' }}>{a.email}</a>
+                                {a.telefono && <div style={{ color: 'var(--gray4)', fontSize: '12px' }}>{a.telefono}</div>}
+                              </td>
+                              <td style={{ padding: '14px 20px', fontSize: '13px' }}>
+                                <div style={{ color: 'var(--white)', overflowWrap: 'anywhere' }}>{a.nro_operacion}</div>
+                                {a.monto_pagado && <div style={{ color: 'var(--gray4)', fontSize: '12px' }}>${Number(a.monto_pagado).toLocaleString('es-AR')}</div>}
+                              </td>
+                              <td style={{ padding: '14px 20px', color: 'var(--gray4)', fontSize: '13px' }}><div style={{ minWidth: '160px', whiteSpace: 'normal', overflowWrap: 'break-word' }}>{a.motivo || '—'}</div></td>
+                              <td style={{ padding: '14px 20px', fontSize: '13px', color: vencida ? 'var(--accent)' : undefined, fontWeight: vencida ? 700 : undefined }}>
+                                <div style={{ marginBottom: '8px' }}>{resuelta ? 'Resuelta' : a.fecha_limite_resolucion ? new Date(a.fecha_limite_resolucion).toLocaleDateString('es-AR') : '—'}{vencida && ' · vencida'}</div>
+                                <button className="btn-secondary" style={{ padding: '6px 14px', fontSize: '12px', whiteSpace: 'nowrap' }} onClick={() => resolverArrepentimiento(a)}>{resuelta ? 'Reabrir' : 'Marcar resuelta'}</button>
+                              </td>
+                            </tr>
+                          )
+                        })}
+                      </tbody>
+                    </table>
+                }
+              </div>
+            )}
+
             {/* RESEÑAS */}
             {tab === 'resenas' && (
               <div>
@@ -666,7 +722,7 @@ export default function Admin() {
                               <div style={{ color: 'var(--gray4)', fontSize: '12px' }}>{r.user_id ? 'Con cuenta' : 'Sin cuenta'}</div>
                             </td>
                             <td style={{ padding: '14px 20px', fontSize: '13px', whiteSpace: 'nowrap' }}>{r.rating} de 5</td>
-                            <td style={{ padding: '14px 20px', color: 'var(--gray4)', fontSize: '13px', overflowWrap: 'anywhere' }}>{r.comentario}</td>
+                            <td style={{ padding: '14px 20px', color: 'var(--gray4)', fontSize: '13px' }}><div style={{ minWidth: '160px', whiteSpace: 'normal', overflowWrap: 'break-word' }}>{r.comentario}</div></td>
                             <td style={{ padding: '14px 20px' }}><button className="btn-secondary" style={{ padding: '6px 14px', fontSize: '12px', color: 'var(--accent)' }} aria-label={`Eliminar la reseña de ${r.nombre}`} onClick={() => eliminarResena(r.id)}>Eliminar</button></td>
                           </tr>
                         ))}

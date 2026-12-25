@@ -62,10 +62,8 @@ export default async function handler(req, res) {
   const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY
   const RESEND_KEY = process.env.RESEND_API_KEY
   const ADMIN_EMAIL = process.env.ADMIN_EMAIL
-  if (!ADMIN_EMAIL) {
-    console.error('[arrepentimiento] CRITICAL: ADMIN_EMAIL env var not set')
-    return res.status(500).json({ error: 'Server misconfiguration' })
-  }
+  // Sin casilla de admin la solicitud se registra igual: queda en Admin → Arrepentimientos.
+  if (!ADMIN_EMAIL) console.error('[arrepentimiento] CRITICAL: ADMIN_EMAIL env var not set')
 
   const sbHeaders = {
     apikey: supabaseKey,

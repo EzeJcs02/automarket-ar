@@ -113,6 +113,31 @@ describe('admin-actions — aprobar y suspender no pisan las pausas de la conces
   })
 })
 
+describe('admin-actions — moderación de reseñas', () => {
+  const borrar = async (role) => {
+    const borrados = []
+    mockFetch.mockImplementation(async (url, opts) => {
+      if (String(url).includes('/auth/v1/user')) return new Response(JSON.stringify({ app_metadata: { role } }), { status: 200 })
+      if (opts?.method === 'DELETE') borrados.push(decodeURIComponent(String(url)))
+      return new Response(null, { status: 204 })
+    })
+    const res = makeRes()
+    await handler(makeReq({ body: { action: 'eliminarResena', id: 'r1' } }), res)
+    return { status: res.statusCode, borrados }
+  }
+
+  it('el admin borra sólo la reseña elegida', async () => {
+    const { status, borrados } = await borrar('admin')
+    expect(status).toBe(200)
+    expect(borrados).toHaveLength(1)
+    expect(borrados[0]).toContain('/rest/v1/resenas?id=eq.r1')
+  })
+
+  it('quien no es admin no puede borrar reseñas', async () => {
+    expect(await borrar(undefined)).toEqual({ status: 403, borrados: [] })
+  })
+})
+
 describe('admin-actions — aviso de aprobación', () => {
   const aprobar = async (resend) => {
     process.env.RESEND_API_KEY = 're_test'

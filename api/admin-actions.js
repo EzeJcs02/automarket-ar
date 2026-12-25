@@ -145,6 +145,10 @@ export default async function handler(req, res) {
         await run(supabase.from('publicidades').delete().eq('id', params.id))
         break
 
+      case 'eliminarResena':
+        await run(supabase.from('resenas').delete().eq('id', params.id))
+        break
+
       // Operaciones de profesionales
       case 'aprobarProfesional':
         await run(supabase.from('profesionales').update({ aprobado: true, activo: true }).eq('id', params.id))
